@@ -13,6 +13,7 @@
    ?a=preklad    POST   výrobna – {id, lang, title, text, engine}
 */
 header('X-Robots-Tag: noindex');
+require __DIR__.'/../lib/vstore.php';
 const VYR_KEY_HASH='3756e8b573b3baba29a16ae38aa36008fb787d5e33473736b8686eda7ec2ea36';
 const GUARD="<?php http_response_code(404);exit;?>\n";
 const KEEP_DAYS=7, PUBLIC_HOURS=48, MAX_ITEMS=600, MAX_MP3=4194304;
@@ -42,6 +43,7 @@ $a=(string)($_GET['a']??'seznam');
 
 /* ---------- veřejné ---------- */
 if($a==='seznam'){
+  vs_kick_if_due();
   $idx=read_index();$cut=time()-PUBLIC_HOURS*3600;$L=[];
   foreach($idx['items'] as $it){if($it['ts']<$cut)continue;
     $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>$it['host']];
@@ -64,6 +66,24 @@ if($a==='zvuk'){
     http_response_code(206);header("Content-Range: bytes $start-$end/$len");}
   header('Content-Length: '.($end-$start+1));
   $h=fopen($f,'rb');fseek($h,$off+$start);$left=$end-$start+1;while($left>0&&!feof($h)){$c=fread($h,min(65536,$left));echo $c;$left-=strlen($c);}fclose($h);exit;
+}
+
+/* ---------- schválení citlivé zprávy z e-mailu (podepsaný odkaz, potvrzení jedním klikem) ---------- */
+function page($title,$body){header('Content-Type: text/html; charset=utf-8');header('Cache-Control: no-store');
+  echo '<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'.htmlspecialchars($title).'</title>'
+  .'<body style="font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 18px;color:#1f2937"><p style="color:#6b7280;margin:0">Naše TV · autopilot vysílání</p>'.$body.'</body></html>';exit;}
+function decide($id,$ok){$res=null;vs_locked(function(&$idx,&$pend)use($id,$ok,&$res){$p=$pend['items'][$id]??null;if(!$p){$res=isset($idx['items'][$id])?'uz':'nic';return false;}
+    unset($pend['items'][$id]);if($ok){[$nid,$item]=vs_item($p['x'],null);$item['ts']=time();$item['schvaleno']=1;$idx['items'][$nid]=$item;}$res=$ok?'ok':'ne';});return $res;}
+if($a==='schvalit'){
+  $id=slug($_GET['id']??'');$no=!empty($_GET['ne']);$sig=(string)($_GET['s']??'');
+  if($id===''||!hash_equals(vs_sig($id,$no?'no':'ok'),$sig))page('Neplatný odkaz','<h1>Odkaz neplatí</h1><p>Odkaz je poškozený nebo neúplný. Zprávu můžete schválit ve studiu na Pultu.</p>');
+  $pend=vs_json($VS.'/pending.json.php',['items'=>[]]);$p=$pend['items'][$id]??null;
+  if($_SERVER['REQUEST_METHOD']==='POST'){$r=decide($id,!$no);
+    page('Hotovo',$r==='ok'?'<h1 style="color:#15803d">Schváleno</h1><p>Zpráva je ve vysílání. Domácí výrobna ji namluví při dalším průchodu.</p>':($r==='ne'?'<h1>Nebude se vysílat</h1><p>Zprávu jsem vyřadil.</p>':'<h1>Už vyřízeno</h1><p>O této zprávě už bylo rozhodnuto.</p>'));}
+  if(!$p)page('Už vyřízeno','<h1>Už vyřízeno</h1><p>O této zprávě už bylo rozhodnuto, nebo vypršela (po 7 dnech).</p>');
+  $x=$p['x'];
+  page($no?'Nevysílat zprávu':'Schválit zprávu','<h1 style="font-size:24px">'.htmlspecialchars($x['title']).'</h1><p>'.htmlspecialchars($x['text']).'</p><p style="color:#6b7280;font-size:14px">Zdroj: '.htmlspecialchars($x['src']).' · citlivé téma: „'.htmlspecialchars($p['why']).'“</p>'
+    .'<form method="post"><button style="font:inherit;font-weight:700;border:0;border-radius:10px;padding:14px 26px;cursor:pointer;color:#fff;background:'.($no?'#6b7280':'#16a34a').'">'.($no?'Ano, nevysílat':'Schválit do vysílání').'</button></form>');
 }
 
 /* ---------- přihlášení: relace studia nebo klíč výrobny ---------- */
@@ -102,9 +122,29 @@ if($a==='stav'){
   out(['ok'=>true,'polozek'=>$n,'s_hlasem'=>$au,'preklady'=>$tr,'vyrobna'=>$idx['vyrobna'],'stav'=>$st]);
 }
 
+if($a==='autopilot'){
+  if(!$studio)fail('Jen pro studio.');
+  $c=vs_config();
+  if($_SERVER['REQUEST_METHOD']==='POST'){$in=body();
+    if(isset($in['email'])){$e=trim((string)$in['email']);if($e!==''&&!filter_var($e,FILTER_VALIDATE_EMAIL))fail('E-mail nemá správný tvar.');$c['email']=$e;}
+    if(isset($in['enabled']))$c['enabled']=!empty($in['enabled']);
+    if(isset($in['every_h']))$c['every_h']=max(1,min(24,(float)$in['every_h']));
+    if(isset($in['per_run']))$c['per_run']=max(1,min(40,(int)$in['per_run']));
+    vs_config_save($c);
+    if(!empty($in['run'])){$ch=curl_init(vs_base().'/api/auto.php?force=1&k='.vs_sig('cron','run'));curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>58]);$r=json_decode((string)curl_exec($ch),true);curl_close($ch);
+      $c=vs_config();if(!$r||empty($r['ok']))fail('Autopilot neproběhl: '.($r['error']??'žádná odpověď'));}
+    if(!empty($in['decide'])){$r=decide(slug($in['decide']),!empty($in['ok']));if($r==='nic')fail('Zpráva už není ve frontě.');}
+  }
+  $pend=vs_json($VS.'/pending.json.php',['items'=>[]]);$L=array_values(array_map(function($p){return ['id'=>$p['id'],'ts'=>$p['ts'],'why'=>$p['why'],'title'=>$p['x']['title'],'text'=>$p['x']['text'],'src'=>$p['x']['src']];},$pend['items']));
+  usort($L,function($x,$y){return $y['ts']<=>$x['ts'];});
+  out(['ok'=>true,'nastaveni'=>['enabled'=>$c['enabled'],'every_h'=>$c['every_h'],'email'=>$c['email'],'per_run'=>$c['per_run'],'last_run'=>$c['last_run'],'last'=>$c['last']],
+    'cron'=>vs_base().'/api/auto.php?k='.vs_sig('cron','run'),'cekajici'=>$L]);
+}
+
 /* ---------- výrobna ---------- */
 if(!$vyr)fail('Neplatný klíč výrobny.');
 if($a==='ukoly'){
+  vs_kick_if_due();
   $hl=array_filter(array_map('trim',explode(',',(string)($_GET['hlasy']??''))));
   $jz=array_filter(array_map(function($x){return preg_replace('/[^a-z]/','',$x);},explode(',',(string)($_GET['jazyky']??''))));
   $L=[];
