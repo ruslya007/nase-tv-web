@@ -2,7 +2,7 @@
 /* Naše TV – společné úložiště vysílání (index zveřejněných zpráv, čekající ke schválení, nastavení autopilota).
    Soubory jsou .php s GUARD hlavičkou, takže je webserver nikdy nevydá jako data. */
 if (!defined('VS_GUARD')) define('VS_GUARD', "<?php http_response_code(404);exit;?>\n");
-const VS_KEEP_DAYS = 7, VS_MAX_ITEMS = 600;
+const VS_KEEP_DAYS = 30, VS_AUDIO_DAYS = 7, VS_MAX_ITEMS = 2500;
 $VS = __DIR__ . '/../data/vysilani';
 if (!is_dir("$VS/hlas")) @mkdir("$VS/hlas", 0755, true);
 
@@ -30,7 +30,9 @@ function vs_locked($fn) { global $VS; $lock = fopen("$VS/index.lock", 'c'); floc
   $r = $fn($idx, $pend);
   if ($r !== false) {
     $cut = time() - VS_KEEP_DAYS * 86400;
-    foreach ($idx['items'] as $id => $it) if ($it['ts'] < $cut) { unset($idx['items'][$id]); @unlink("$VS/hlas/$id.mp3.php"); }
+    $acut = time() - VS_AUDIO_DAYS * 86400;
+    foreach ($idx['items'] as $id => $it) { if ($it['ts'] < $cut) { unset($idx['items'][$id]); @unlink("$VS/hlas/$id.mp3.php"); }
+      elseif ($it['ts'] < $acut && !empty($it['audio'])) { $idx['items'][$id]['audio'] = null; @unlink("$VS/hlas/$id.mp3.php"); } }
     if (count($idx['items']) > VS_MAX_ITEMS) { uasort($idx['items'], function ($a, $b) { return $b['ts'] <=> $a['ts']; });
       foreach (array_slice(array_keys($idx['items']), VS_MAX_ITEMS) as $id) { unset($idx['items'][$id]); @unlink("$VS/hlas/$id.mp3.php"); } }
     foreach ($pend['items'] as $id => $p) if ($p['ts'] < $cut) unset($pend['items'][$id]);

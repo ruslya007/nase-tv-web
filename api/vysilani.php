@@ -16,7 +16,7 @@ header('X-Robots-Tag: noindex');
 require __DIR__.'/../lib/vstore.php';
 const VYR_KEY_HASH='3756e8b573b3baba29a16ae38aa36008fb787d5e33473736b8686eda7ec2ea36';
 const GUARD="<?php http_response_code(404);exit;?>\n";
-const KEEP_DAYS=7, PUBLIC_HOURS=48, MAX_ITEMS=600, MAX_MP3=4194304;
+const KEEP_DAYS=30, AUDIO_DAYS=7, PUBLIC_HOURS=48, MAX_ITEMS=2500, MAX_MP3=4194304;
 $D=__DIR__.'/../data/vysilani';
 if(!is_dir("$D/hlas"))@mkdir("$D/hlas",0755,true);
 
@@ -31,8 +31,9 @@ function slug($s,$max=24){return substr(preg_replace('/[^a-z0-9_-]/i','',(string
 /* index: celé pole položek v jednom souboru; zápis pod zámkem */
 function with_index($fn){global $D;$lock=fopen("$D/index.lock",'c');flock($lock,LOCK_EX);
   $idx=json_decode((string)rd("$D/index.json.php"),true);if(!is_array($idx))$idx=['items'=>[],'vyrobna'=>null];
-  $r=$fn($idx);if($r!==false){$cut=time()-KEEP_DAYS*86400;
-    foreach($idx['items'] as $id=>$it){if($it['ts']<$cut){unset($idx['items'][$id]);@unlink("$D/hlas/$id.mp3.php");}}
+  $r=$fn($idx);if($r!==false){$cut=time()-KEEP_DAYS*86400;$acut=time()-AUDIO_DAYS*86400;
+    foreach($idx['items'] as $id=>$it){if($it['ts']<$cut){unset($idx['items'][$id]);@unlink("$D/hlas/$id.mp3.php");}
+      elseif($it['ts']<$acut&&!empty($it['audio'])){$idx['items'][$id]['audio']=null;@unlink("$D/hlas/$id.mp3.php");}}
     if(count($idx['items'])>MAX_ITEMS){uasort($idx['items'],function($a,$b){return $b['ts']<=>$a['ts'];});
       foreach(array_slice(array_keys($idx['items']),MAX_ITEMS) as $id){unset($idx['items'][$id]);@unlink("$D/hlas/$id.mp3.php");}}
     wr("$D/index.json.php",json_encode($idx,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));}
