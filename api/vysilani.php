@@ -97,7 +97,7 @@ $studio=false;if(!$vyr){session_start();$studio=!empty($_SESSION['ntv_ok']);sess
 if($a==='publikuj'){
   if(!$studio)fail('Publikovat může jen přihlášené studio.');
   $in=body();$items=array_slice((array)($in['items']??[]),0,80);if(!$items)fail('Žádné položky.');
-  $C=['domaci','zahranici','region','zdravi','ekonomika','kultura','sport','pocasi','ostatni'];
+  $C=['domaci','zahranici','region','zdravi','ekonomika','kultura','film','show','sport','pocasi','ostatni'];
   $n=0;$new=0;$ids=[];
   with_index(function(&$idx)use($items,$C,&$n,&$new,&$ids){
     foreach($items as $x){$title=clean($x['title']??'',300);$text=clean($x['text']??'',3000);if($title==='')continue;

@@ -84,4 +84,9 @@ return [
   'bbc-sport-cycling'=>['name'=>'BBC Sport – cyklistika','pub'=>'BBC','url'=>'https://feeds.bbci.co.uk/sport/cycling/rss.xml','cat'=>'sport','region'=>'Velká Británie','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>30],
   'idnes-sport'=>['name'=>'iDNES.cz – sport','pub'=>'MAFRA','url'=>'http://servis.idnes.cz/rss.asp?c=sport','cat'=>'sport','region'=>'ČR','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>30],
   'timesofisrael'=>['name'=>'The Times of Israel','pub'=>'The Times of Israel','url'=>'https://www.timesofisrael.com/feed/','cat'=>'svet','region'=>'Izrael','lang'=>'en','trust'=>2,'owner'=>'soukromé / ostatní','every'=>30],
+  'idnes-kultura'=>['name'=>'iDNES.cz – kultura','pub'=>'MAFRA','url'=>'http://servis.idnes.cz/rss.asp?c=kultura','cat'=>'kultura','region'=>'ČR','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>30],
+  'idnes-lide'=>['name'=>'iDNES.cz – lidé a show-byznys','pub'=>'MAFRA','url'=>'http://servis.idnes.cz/rss.asp?c=lidicz','cat'=>'kultura','region'=>'ČR','lang'=>'cs','trust'=>1,'owner'=>'soukromé / ostatní','every'=>30],
+  'bbc-ent'=>['name'=>'BBC News – zábava a umění','pub'=>'BBC','url'=>'https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml','cat'=>'kultura','region'=>'Velká Británie','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>30],
+  'guardian-film'=>['name'=>'The Guardian – film','pub'=>'Guardian News & Media','url'=>'https://www.theguardian.com/film/rss','cat'=>'kultura','region'=>'Velká Británie','lang'=>'en','trust'=>2,'owner'=>'soukromé / ostatní','every'=>30],
+  'guardian-music'=>['name'=>'The Guardian – hudba','pub'=>'Guardian News & Media','url'=>'https://www.theguardian.com/music/rss','cat'=>'kultura','region'=>'Velká Británie','lang'=>'en','trust'=>2,'owner'=>'soukromé / ostatní','every'=>30],
 ];

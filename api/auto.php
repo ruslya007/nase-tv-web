@@ -24,7 +24,7 @@ build_channels(20);
 /* 2) kandidáti z kanálů (jen česky psané zprávy – cizí jazyk by moderátor četl česky) */
 $PLAN = [ // kanál => [kolik, kategorie]
   'hlavni' => [6, 'domaci'], 'liberecko' => [4, 'region'], 'pocasi' => [2, 'pocasi'], 'zdravi' => [2, 'zdravi'],
-  'ekonomika' => [2, 'ekonomika'], 'sport' => [2, 'sport'], 'domov' => [3, 'domaci'], 'svet' => [2, 'zahranici'], 'kraj-pha' => [2, 'region'], 'kraj-jhc' => [2, 'region'], 'kraj-plk' => [2, 'region'], 'kraj-kvk' => [2, 'region'], 'kraj-ulk' => [2, 'region'], 'kraj-hkk' => [2, 'region'], 'kraj-pak' => [2, 'region'], 'kraj-vys' => [2, 'region'], 'kraj-jhm' => [2, 'region'], 'kraj-olk' => [2, 'region'], 'kraj-msk' => [2, 'region'], 'kraj-zlk' => [2, 'region']];
+  'ekonomika' => [2, 'ekonomika'], 'sport' => [2, 'sport'], 'kultura' => [2, 'kultura'], 'film' => [2, 'film'], 'show' => [2, 'show'], 'domov' => [3, 'domaci'], 'svet' => [2, 'zahranici'], 'kraj-pha' => [2, 'region'], 'kraj-jhc' => [2, 'region'], 'kraj-plk' => [2, 'region'], 'kraj-kvk' => [2, 'region'], 'kraj-ulk' => [2, 'region'], 'kraj-hkk' => [2, 'region'], 'kraj-pak' => [2, 'region'], 'kraj-vys' => [2, 'region'], 'kraj-jhm' => [2, 'region'], 'kraj-olk' => [2, 'region'], 'kraj-msk' => [2, 'region'], 'kraj-zlk' => [2, 'region']];
 $REGCODE = ['liberecko' => 'LBK', 'kraj-pha' => 'PHA', 'kraj-jhc' => 'JHC', 'kraj-plk' => 'PLK', 'kraj-kvk' => 'KVK', 'kraj-ulk' => 'ULK', 'kraj-hkk' => 'HKK', 'kraj-pak' => 'PAK', 'kraj-vys' => 'VYS', 'kraj-jhm' => 'JHM', 'kraj-olk' => 'OLK', 'kraj-msk' => 'MSK', 'kraj-zlk' => 'ZLK'];
 $RE_SENS = '/zemř|zahyn|úmrt|mrtv|obět|tragéd|tragick|popra|vražd|zabil|zabit|smrt|pohřb|sebevra|znásil|sexuál|pedofil|zneuží|týrán|teror|útok|střelb|bomb|výbuch|válk|vojsk|armád|raket|dron|ukrajin|rusk|putin|izrael|gaz|hamás|íránu|migra|uprchl|islám|náboženst|soud|obžal|obvin|policie|zadrž|kriminal|podvod|korupc|úplat|vazb|vězen|babiš|fiala|okamura|rakušan|vláda|vládní|premiér|ministr|prezident|poslan|senát|sněmovn|opozic|koalic|volb|hnutí ano|pirát|stačilo!|politi|demonstr|protest|stávk|česká televiz|poplat|dezinform|epidemi|očkov/iu';
 $RE_PARTY = '/\b(ODS|SPD|STAN|ANO|TOP 09|KDU-ČSL|ČSSD)\b/u'; /* zkratky stran jen jako celá slova a velkými písmeny */
@@ -47,7 +47,7 @@ function news_text($title, $desc) {
 $weekend = in_array((int)date('N'), [6, 7], true);
 function host_for($c, $p, $weekend, $text) { global $RE_KUL;
   if ($weekend && $c !== 'sport' && ($c === 'kultura' || $p === 'radost' || preg_match($RE_KUL, $text))) return 'simona';
-  return ['domaci' => 'tereza', 'region' => 'adela', 'pocasi' => 'adela', 'zahranici' => 'ondrej', 'ekonomika' => 'ondrej', 'sport' => 'marek', 'zdravi' => 'vera', 'kultura' => 'vera'][$c] ?? 'tereza'; }
+  return ['domaci' => 'tereza', 'region' => 'adela', 'pocasi' => 'adela', 'zahranici' => 'ondrej', 'ekonomika' => 'ondrej', 'sport' => 'marek', 'zdravi' => 'vera', 'kultura' => 'vera', 'film' => 'simona', 'show' => 'simona'][$c] ?? 'tereza'; }
 
 $cand = []; $used = [];
 /* stejná událost s jiným titulkem (dva zdroje, dva kanály): porovnání slovních kmenů titulku i textu */
