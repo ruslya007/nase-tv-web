@@ -2,7 +2,7 @@
 /* Naše TV – Agregátor zdrojů: stahování kanálů z registru, mezipaměť, rozbor RSS/Atom/RDF, slučování duplicit a výstup našich kanálů.
    Používají ho: studio/feed.php (načítač pro studio), zdroje/rss.php (naše RSS kanály), zdroje/index.php (přehled). */
 if(basename($_SERVER['SCRIPT_FILENAME']??'')===basename(__FILE__)){http_response_code(404);exit;}
-const NTV_NS='https://libertv.cz/ns/ntv';
+const NTV_NS='https://freecztv.online/ns/ntv';
 const MAX_BYTES=3145728;
 const GUARD="<?php http_response_code(404);exit;?>\n";
 const CHANNEL_TTL=600;     /* jak často se kanály přestavují (s) */
