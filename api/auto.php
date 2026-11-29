@@ -24,7 +24,8 @@ build_channels(20);
 /* 2) kandidáti z kanálů (jen česky psané zprávy – cizí jazyk by moderátor četl česky) */
 $PLAN = [ // kanál => [kolik, kategorie]
   'hlavni' => [6, 'domaci'], 'liberecko' => [4, 'region'], 'pocasi' => [2, 'pocasi'], 'zdravi' => [2, 'zdravi'],
-  'ekonomika' => [2, 'ekonomika'], 'sport' => [2, 'sport'], 'domov' => [3, 'domaci'], 'svet' => [2, 'zahranici']];
+  'ekonomika' => [2, 'ekonomika'], 'sport' => [2, 'sport'], 'domov' => [3, 'domaci'], 'svet' => [2, 'zahranici'], 'kraj-pha' => [2, 'region'], 'kraj-jhc' => [2, 'region'], 'kraj-plk' => [2, 'region'], 'kraj-kvk' => [2, 'region'], 'kraj-ulk' => [2, 'region'], 'kraj-hkk' => [2, 'region'], 'kraj-pak' => [2, 'region'], 'kraj-vys' => [2, 'region'], 'kraj-jhm' => [2, 'region'], 'kraj-olk' => [2, 'region'], 'kraj-msk' => [2, 'region'], 'kraj-zlk' => [2, 'region']];
+$REGCODE = ['liberecko' => 'LBK', 'kraj-pha' => 'PHA', 'kraj-jhc' => 'JHC', 'kraj-plk' => 'PLK', 'kraj-kvk' => 'KVK', 'kraj-ulk' => 'ULK', 'kraj-hkk' => 'HKK', 'kraj-pak' => 'PAK', 'kraj-vys' => 'VYS', 'kraj-jhm' => 'JHM', 'kraj-olk' => 'OLK', 'kraj-msk' => 'MSK', 'kraj-zlk' => 'ZLK'];
 $RE_SENS = '/zemř|zahyn|úmrt|mrtv|obět|tragéd|tragick|popra|vražd|zabil|zabit|smrt|pohřb|sebevra|znásil|sexuál|pedofil|zneuží|týrán|teror|útok|střelb|bomb|výbuch|válk|vojsk|armád|raket|dron|ukrajin|rusk|putin|izrael|gaz|hamás|íránu|migra|uprchl|islám|náboženst|soud|obžal|obvin|policie|zadrž|kriminal|podvod|korupc|úplat|vazb|vězen|babiš|fiala|okamura|rakušan|vláda|vládní|premiér|ministr|prezident|poslan|senát|sněmovn|opozic|koalic|volb|hnutí ano|pirát|stačilo!|politi|demonstr|protest|stávk|česká televiz|poplat|dezinform|epidemi|očkov/iu';
 $RE_PARTY = '/\b(ODS|SPD|STAN|ANO|TOP 09|KDU-ČSL|ČSSD)\b/u'; /* zkratky stran jen jako celá slova a velkými písmeny */
 $RE_POS = '/vyhrál|vítěz|zvítěz|ocenění|cen[auy] za|úspěch|rekord|otevř|výstav|festival|koncert|oslav|jubile|narodil|pomoc|sbírk|dobrovol|zachránil|nový park|obnov|opraven|zdarma|vánoč|advent|jarmark|tradic/iu';
@@ -77,7 +78,7 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $sens = (bool)preg_match($RE_SENS, $all) || (bool)preg_match($RE_PARTY, $all);
     $used[$guid] = 1; $got++;
     $cand[] = ['guid' => $guid, 'sens' => $sens, 'why' => $sens ? (preg_match($RE_SENS, $all, $mm) || preg_match($RE_PARTY, $all, $mm) ? $mm[0] : '') : '',
-      'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'host' => host_for($c, $p, $weekend, $all), 'auto' => 1]];
+      'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'host' => host_for($c, $p, $weekend, $all), 'auto' => 1, 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']];
   }
 }
 

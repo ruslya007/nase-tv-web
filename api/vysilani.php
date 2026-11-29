@@ -47,6 +47,7 @@ if($a==='seznam'){
   $idx=read_index();$cut=time()-PUBLIC_HOURS*3600;$L=[];
   foreach($idx['items'] as $it){if($it['ts']<$cut)continue;
     $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>$it['host']];
+    if(!empty($it['reg']))$o['reg']=$it['reg'];
     if(!empty($it['brk']))$o['brk']=1;if(!empty($it['mt']))$o['mt']=$it['mt'];
     if(!empty($it['audio']))$o['audio']=['url'=>'api/vysilani.php?a=zvuk&id='.$it['id'].'&v='.$it['audio']['v'],'dur'=>$it['audio']['dur'],'words'=>$it['audio']['words']];
     /* jen překlady, které prošly kontrolou jmen ve výrobně (engine argos2); vynechané a staré neukazujeme */

@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reklama ve vysílání – Naše TV</title>
+<meta name="description" content="Objednejte krátkou reklamu ve vysílání Naší TV podle kraje nebo pro Čechy v zahraničí. Každou reklamu schvaluje správce."><link rel="canonical" href="https://freecztv.online/reklama/">
+<style>:root{--ink:#11203a;--mut:#56627a;--line:#d9e0ec;--brand:#0d2f57;--b2:#1f4fbf;--acc:#f2b84b}*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:#f5f7fb}
+header{background:var(--brand);color:#fff;padding:14px 0}header .w,main{max-width:760px;margin:0 auto;padding:0 18px}header a{color:#fff;text-decoration:none;font-weight:800;font-size:1.1em}
+h1{font-size:1.7em;line-height:1.2;margin:26px 0 6px}h2{font-size:1.15em;margin:26px 0 8px}p{margin:8px 0}.mut{color:var(--mut)}.small{font-size:.9em}
+.pozn{background:#fff;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:12px 14px;margin:14px 0}
+form{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;margin:16px 0 40px}label{display:block;font-weight:600;margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;padding:9px 11px;border:1px solid #b9c4d6;border-radius:8px;background:#fff;color:var(--ink)}textarea{min-height:96px;resize:vertical}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.r2{grid-template-columns:1fr}}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:12px 0;padding:8px 12px}legend{font-weight:600;padding:0 6px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 10px}.g label{font-weight:400;margin:4px 0;display:flex;gap:7px;align-items:center}.g input{width:auto}
+.chk{display:flex;gap:9px;align-items:flex-start;font-weight:400}.chk input{width:auto;margin-top:6px}
+button{font:inherit;font-weight:800;padding:12px 20px;border:0;border-radius:8px;background:var(--acc);color:#1b1405;cursor:pointer;margin-top:14px}button:disabled{opacity:.6}
+#msg{margin-top:12px;padding:10px 12px;border-radius:8px;display:none}#msg.ok{display:block;background:#dcfce7;color:#14532d}#msg.err{display:block;background:#fee2e2;color:#7f1d1d}
+.hp{position:absolute;left:-9999px}#cnt{float:right;font-weight:400}</style></head><body>
+<header><div class="w"><a href="../">← Naše TV</a></div></header>
+<main>
+<h1>Reklama ve vysílání Naší TV</h1>
+<p class="mut">Krátký spot s textem a odkazem, který uvidí diváci ve vybraných krajích nebo Češi v zahraničí. Vysíláme v celém Česku, nikoli jen v jednom městě.</p>
+<div class="pozn"><b>Jak to funguje.</b> Objednávku vyplníte tady. Každou reklamu před vysíláním prohlédne a schválí správce stanice. Pak se vysílá v zadaných dnech a regionech, vždy zřetelně označená slovem „REKLAMA“. <b>Právě běží testovací provoz: reklama je zdarma.</b> Ostrý provoz bude placený podle ceníku, o změně vás předem uvědomíme.</div>
+<form id="f" novalidate>
+<label>Firma nebo jméno zadavatele <input name="firma" maxlength="120" required autocomplete="organization"></label>
+<div class="r2"><label>Kontaktní osoba <input name="osoba" maxlength="80" required autocomplete="name"></label><label>E-mail <input name="email" type="email" required autocomplete="email"></label></div>
+<label>Telefon (nepovinné) <input name="tel" maxlength="30" autocomplete="tel"></label>
+<label>Nadpis reklamy <input name="nazev" maxlength="60" required placeholder="Například: Zimní pneumatiky se slevou"></label>
+<label>Text reklamy <span id="cnt" class="mut small">0 / 240</span><textarea name="text" maxlength="240" required placeholder="Jedna až dvě věty. Co nabízíte, kde a za jakých podmínek."></textarea></label>
+<label>Odkaz na váš web (nepovinné) <input name="web" type="url" placeholder="https://"></label>
+<fieldset><legend>Kde se má vysílat</legend><div class="g">
+<label><input type="checkbox" name="reg" value="CR" checked> Celé Česko</label>
+<label><input type="checkbox" name="reg" value="PHA"> Praha</label><label><input type="checkbox" name="reg" value="STC"> Středočeský kraj</label><label><input type="checkbox" name="reg" value="JHC"> Jihočeský kraj</label><label><input type="checkbox" name="reg" value="PLK"> Plzeňský kraj</label><label><input type="checkbox" name="reg" value="KVK"> Karlovarský kraj</label><label><input type="checkbox" name="reg" value="ULK"> Ústecký kraj</label><label><input type="checkbox" name="reg" value="LBK"> Liberecký kraj</label><label><input type="checkbox" name="reg" value="HKK"> Královéhradecký kraj</label><label><input type="checkbox" name="reg" value="PAK"> Pardubický kraj</label><label><input type="checkbox" name="reg" value="VYS"> Kraj Vysočina</label><label><input type="checkbox" name="reg" value="JHM"> Jihomoravský kraj</label><label><input type="checkbox" name="reg" value="OLK"> Olomoucký kraj</label><label><input type="checkbox" name="reg" value="MSK"> Moravskoslezský kraj</label><label><input type="checkbox" name="reg" value="ZLK"> Zlínský kraj</label></div>
+<p class="small mut" style="margin:8px 0 2px">Čeští diváci v zahraničí:</p><div class="g">
+<label><input type="checkbox" name="reg" value="FR"> Francie</label><label><input type="checkbox" name="reg" value="IT"> Itálie</label><label><input type="checkbox" name="reg" value="DE"> Německo</label><label><input type="checkbox" name="reg" value="AT"> Rakousko</label><label><input type="checkbox" name="reg" value="ES"> Španělsko</label><label><input type="checkbox" name="reg" value="HR"> Chorvatsko</label><label><input type="checkbox" name="reg" value="GR"> Řecko</label><label><input type="checkbox" name="reg" value="SK"> Slovensko</label><label><input type="checkbox" name="reg" value="PL"> Polsko</label><label><input type="checkbox" name="reg" value="EU"> Jiná země EU</label><label><input type="checkbox" name="reg" value="XX"> Země mimo EU</label></div></fieldset>
+<div class="r2"><label>Od <input type="date" name="od" required></label><label>Do <input type="date" name="do" required></label></div>
+<div class="r2"><label>Délka spotu <select name="delka"><option value="10">10 sekund</option><option value="15" selected>15 sekund</option><option value="20">20 sekund</option></select></label>
+<label>Kolikrát denně <select name="denne"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option></select></label></div>
+<input class="hp" name="web2" tabindex="-1" autocomplete="off" aria-hidden="true">
+<div class="pozn small"><b>Nepřijímáme:</b> tabák a e-cigarety, zbraně, hazard a sázky, erotiku, politickou a volební reklamu, zavádějící zdravotní a finanční sliby. Alkohol a léčivé přípravky jen po individuálním posouzení. Správce může reklamu bez udání důvodu odmítnout.</div>
+<label class="chk"><input type="checkbox" name="souhlas" required> <span>Souhlasím, že reklama bude ve vysílání označena jako reklama, a že Naše TV zpracuje mé kontaktní údaje jen pro vyřízení této objednávky (e-mail se schválením a případně platbou). Údaje nepředáváme dál.</span></label>
+<button id="go" type="submit">Odeslat ke schválení</button><div id="msg" role="status"></div>
+</form></main>
+<script>
+var f=document.getElementById("f"),m=document.getElementById("msg"),t=new Date(),iso=function(d){return d.toISOString().slice(0,10);};
+f.od.min=f.do.min=iso(t);f.od.value=iso(t);var e=new Date(t.getTime()+14*864e5);f.do.value=iso(e);
+f.text.oninput=function(){document.getElementById("cnt").textContent=f.text.value.length+" / 240";};
+f.onsubmit=function(ev){ev.preventDefault();m.className="";m.style.display="none";
+ var reg=[].map.call(f.querySelectorAll('input[name=reg]:checked'),function(i){return i.value;});
+ var b={firma:f.firma.value,osoba:f.osoba.value,email:f.email.value,tel:f.tel.value,nazev:f.nazev.value,text:f.text.value,web:f.web.value,reg:reg.length?reg:["CR"],od:f.od.value,"do":f["do"].value,delka:+f.delka.value,denne:+f.denne.value,souhlas:f.souhlas.checked,web2:f.web2.value};
+ var go=document.getElementById("go");go.disabled=true;
+ fetch("../api/reklama.php?a=objednat",{method:"POST",body:JSON.stringify(b)}).then(function(r){return r.json();}).then(function(j){go.disabled=false;
+  if(j.ok){m.className="ok";m.textContent="Děkujeme, objednávku jsme přijali"+(j.mode==="test"?" (testovací provoz – zdarma)":"")+". Správce ji schválí a ozveme se vám e-mailem.";f.reset();f.od.value=iso(t);f["do"].value=iso(e);}
+  else{m.className="err";m.textContent=j.error||"Odeslání se nepodařilo.";}}).catch(function(){go.disabled=false;m.className="err";m.textContent="Odeslání se nepodařilo. Zkuste to prosím znovu.";});};
+</script></body></html>

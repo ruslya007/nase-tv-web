@@ -66,7 +66,7 @@ function vs_item($x, $old = null) {
   return [$id, ['id' => $id, 'ts' => $old['ts'] ?? time(), 'c' => in_array($x['c'] ?? '', $C, true) ? $x['c'] : 'ostatni',
     'p' => vs_slug($x['p'] ?? 'info', 16) ?: 'info', 't' => vs_slug($x['t'] ?? 'neutral', 16) ?: 'neutral', 'title' => $title, 'text' => $text,
     'src' => vs_clean($x['src'] ?? '', 300), 'host' => $host, 'brk' => !empty($x['brk']), 'mt' => vs_clean($x['mt'] ?? '', 40),
-    'auto' => !empty($x['auto']), 'audio' => $old['audio'] ?? null, 'tr' => $old['tr'] ?? new stdClass()]];
+    'auto' => !empty($x['auto']), 'reg' => vs_slug($x['reg'] ?? '', 4), 'audio' => $old['audio'] ?? null, 'tr' => $old['tr'] ?? new stdClass()]];
 }
 function vs_base() { $s = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' ? 'https' : 'http';
   return $s . '://' . ($_SERVER['HTTP_HOST'] ?? 'freecztv.online'); }

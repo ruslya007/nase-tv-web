@@ -22,9 +22,21 @@ $KW=[
  'sachy'=>['šach','chess','fide','grandmaster','velmistr'],
 ];
 $CHANNELS=[
- 'hlavni'=>['g'=>'Zprávy','n'=>'Hlavní zprávy','d'=>'Nejdůležitější zprávy z Česka a kraje – řazené podle toho, kolik nezávislých zdrojů je potvrzuje.','rule'=>'top'],
+ 'hlavni'=>['g'=>'Zprávy','n'=>'Hlavní zprávy','d'=>'Nejdůležitější zprávy z Česka – řazené podle toho, kolik nezávislých zdrojů je potvrzuje.','rule'=>'top'],
  'domov'=>['g'=>'Zprávy','n'=>'Z domova','d'=>'Zprávy z Česka z nezávislých a soukromých médií.','cats'=>['zpravy-cr'],'langs'=>['cs']],
- 'liberecko'=>['g'=>'Zprávy','n'=>'Liberecký kraj','d'=>'Liberec, Jablonec, Českolipsko, Semilsko a Jizerské hory.','cats'=>['region'],'kw'=>'region','langs'=>['cs']],
+ 'liberecko'=>['g'=>'Zprávy','n'=>'Liberecký kraj','d'=>'Liberec, Jablonec, Českolipsko, Semilsko a Jizerské hory.','regions'=>['Liberecký kraj','Liberec'],'kw'=>'region','langs'=>['cs']],
+ 'kraj-pha'=>['g'=>'Kraje','n'=>'Hlavní město Praha','d'=>'Zprávy z kraje.','regions'=>['Hlavní město Praha'],'langs'=>['cs']],
+ 'kraj-jhc'=>['g'=>'Kraje','n'=>'Jihočeský kraj','d'=>'Zprávy z kraje.','regions'=>['Jihočeský kraj'],'langs'=>['cs']],
+ 'kraj-plk'=>['g'=>'Kraje','n'=>'Plzeňský kraj','d'=>'Zprávy z kraje.','regions'=>['Plzeňský kraj'],'langs'=>['cs']],
+ 'kraj-kvk'=>['g'=>'Kraje','n'=>'Karlovarský kraj','d'=>'Zprávy z kraje.','regions'=>['Karlovarský kraj'],'langs'=>['cs']],
+ 'kraj-ulk'=>['g'=>'Kraje','n'=>'Ústecký kraj','d'=>'Zprávy z kraje.','regions'=>['Ústecký kraj'],'langs'=>['cs']],
+ 'kraj-hkk'=>['g'=>'Kraje','n'=>'Královéhradecký kraj','d'=>'Zprávy z kraje.','regions'=>['Královéhradecký kraj'],'langs'=>['cs']],
+ 'kraj-pak'=>['g'=>'Kraje','n'=>'Pardubický kraj','d'=>'Zprávy z kraje.','regions'=>['Pardubický kraj'],'langs'=>['cs']],
+ 'kraj-vys'=>['g'=>'Kraje','n'=>'Kraj Vysočina','d'=>'Zprávy z kraje.','regions'=>['Kraj Vysočina'],'langs'=>['cs']],
+ 'kraj-jhm'=>['g'=>'Kraje','n'=>'Jihomoravský kraj','d'=>'Zprávy z kraje.','regions'=>['Jihomoravský kraj'],'langs'=>['cs']],
+ 'kraj-olk'=>['g'=>'Kraje','n'=>'Olomoucký kraj','d'=>'Zprávy z kraje.','regions'=>['Olomoucký kraj'],'langs'=>['cs']],
+ 'kraj-msk'=>['g'=>'Kraje','n'=>'Moravskoslezský kraj','d'=>'Zprávy z kraje.','regions'=>['Moravskoslezský kraj'],'langs'=>['cs']],
+ 'kraj-zlk'=>['g'=>'Kraje','n'=>'Zlínský kraj','d'=>'Zprávy z kraje.','regions'=>['Zlínský kraj'],'langs'=>['cs']],
  'svet'=>['g'=>'Zprávy','n'=>'Ze světa','d'=>'Zahraniční zpravodajství v původním jazyce zdroje.','cats'=>['svet']],
  'evropa'=>['g'=>'Svět podle regionů','n'=>'Evropa','d'=>'Německo, Francie, Velká Británie a evropské instituce.','regions'=>['Evropa','Německo','Francie','Velká Británie']],
  'usa'=>['g'=>'Svět podle regionů','n'=>'USA','d'=>'Americké agentury, deníky a rozhlas.','regions'=>['USA']],
@@ -141,7 +153,7 @@ function build_channels($refreshBudget=15){
   $out=[];
   foreach($CHANNELS as $k=>$ch){$sel=[];
     foreach($cl as $c){$m=$REG[$c['main']];$text=$c['title'].' '.$c['desc'];$hit=false;
-      if(($ch['rule']??'')==='top'){ if($c['lang']==='cs'&&in_array($m['cat'],['zpravy-cr','region'],true)&&$now-$c['last']<18*3600)$hit=true; }
+      if(($ch['rule']??'')==='top'){ if($c['lang']==='cs'&&$m['cat']==='zpravy-cr'&&$now-$c['last']<18*3600)$hit=true; }
       else{ foreach($c['srcs'] as $s){$r=$REG[$s];if(in_array($r['cat'],$ch['cats']??[],true)||in_array($r['region'],$ch['regions']??[],true)){$hit=true;break;}}
         if(!$hit&&!empty($ch['kw'])&&kw_hit($text,$KW[$ch['kw']]))$hit=true;
         if($hit&&!empty($ch['langs'])&&!in_array($c['lang'],$ch['langs'],true))$hit=false;
