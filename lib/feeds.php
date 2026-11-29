@@ -20,11 +20,17 @@ $KW=[
  'pocasi'=>['výstrah','počasí','sníh','vichřic','povod','čhmú','mráz','náledí','bouř','vítr','teplot','smog','weather','storm','flood'],
  'ekonomika'=>['inflac','hdp','koruna','ekonomik','rozpočet','daň','daně','ceny','mzd','úrok','čnb','burz','akci','firm','market','stocks','economy','inflation','gdp','shares','earnings'],
  'sachy'=>['šach','chess','fide','grandmaster','velmistr'],
+ 'hokej'=>['hokej','hockey','nhl','extralig','khl','bílí tygři','ledn'],
+ 'fotbal'=>['fotbal','football','soccer','premier league','liga mistrů','champions league','fortuna liga','ligy mistrů','bundesliga','la liga','serie a'],
+ 'tenis'=>['tenis','tennis','wimbledon','roland garros','australian open','us open','atp','wta','grand slam','davis cup'],
+ 'zimni'=>['lyž','lyží','ski ','skiing','biatlon','biathlon','snowboard','skoky na lyžích','sáňk','bob ','krasobrus','figure skating','curling','rychlobruslen','zimní olympi','winter olympic','sjezd','slalom','alpine'],
+ 'letni'=>['atletik','athletics','plavání','swimming','cyklist','cycling','tour de france','veslov','rowing','triatlon','gymnastik','volejbal','basketbal','házen','box ','formul','motogp','letní olympi','olympijsk','maraton'],
 ];
 $CHANNELS=[
  'hlavni'=>['g'=>'Zprávy','n'=>'Hlavní zprávy','d'=>'Nejdůležitější zprávy z Česka – řazené podle toho, kolik nezávislých zdrojů je potvrzuje.','rule'=>'top'],
  'domov'=>['g'=>'Zprávy','n'=>'Z domova','d'=>'Zprávy z Česka z nezávislých a soukromých médií.','cats'=>['zpravy-cr'],'langs'=>['cs']],
  'liberecko'=>['g'=>'Zprávy','n'=>'Liberecký kraj','d'=>'Liberec, Jablonec, Českolipsko, Semilsko a Jizerské hory.','regions'=>['Liberecký kraj','Liberec'],'kw'=>'region','langs'=>['cs']],
+ 'svet'=>['g'=>'Zprávy','n'=>'Ze světa','d'=>'Zahraniční zpravodajství v původním jazyce zdroje.','cats'=>['svet']],
  'kraj-pha'=>['g'=>'Kraje','n'=>'Hlavní město Praha','d'=>'Zprávy z kraje.','regions'=>['Hlavní město Praha'],'langs'=>['cs']],
  'kraj-jhc'=>['g'=>'Kraje','n'=>'Jihočeský kraj','d'=>'Zprávy z kraje.','regions'=>['Jihočeský kraj'],'langs'=>['cs']],
  'kraj-plk'=>['g'=>'Kraje','n'=>'Plzeňský kraj','d'=>'Zprávy z kraje.','regions'=>['Plzeňský kraj'],'langs'=>['cs']],
@@ -37,16 +43,32 @@ $CHANNELS=[
  'kraj-olk'=>['g'=>'Kraje','n'=>'Olomoucký kraj','d'=>'Zprávy z kraje.','regions'=>['Olomoucký kraj'],'langs'=>['cs']],
  'kraj-msk'=>['g'=>'Kraje','n'=>'Moravskoslezský kraj','d'=>'Zprávy z kraje.','regions'=>['Moravskoslezský kraj'],'langs'=>['cs']],
  'kraj-zlk'=>['g'=>'Kraje','n'=>'Zlínský kraj','d'=>'Zprávy z kraje.','regions'=>['Zlínský kraj'],'langs'=>['cs']],
- 'svet'=>['g'=>'Zprávy','n'=>'Ze světa','d'=>'Zahraniční zpravodajství v původním jazyce zdroje.','cats'=>['svet']],
- 'evropa'=>['g'=>'Svět podle regionů','n'=>'Evropa','d'=>'Německo, Francie, Velká Británie a evropské instituce.','regions'=>['Evropa','Německo','Francie','Velká Británie']],
- 'usa'=>['g'=>'Svět podle regionů','n'=>'USA','d'=>'Americké agentury, deníky a rozhlas.','regions'=>['USA']],
- 'vychod'=>['g'=>'Svět podle regionů','n'=>'Ukrajina a Rusko','d'=>'Ukrajinská a ruská média – státem řízená vždy označená.','regions'=>['Ukrajina','Rusko']],
- 'asie'=>['g'=>'Svět podle regionů','n'=>'Asie a Blízký východ','d'=>'Japonsko, Korea, Čína, jihovýchodní Asie a arabský svět.','regions'=>['Japonsko','Čína','Jižní Korea','Jihovýchodní Asie','Arabský svět']],
+ 'britanie'=>['g'=>'Evropa','n'=>'Velká Británie','d'=>'Britská média včetně veřejnoprávní BBC.','regions'=>['Velká Británie']],
+ 'nemecko'=>['g'=>'Evropa','n'=>'Německo','d'=>'Německá média (Deutsche Welle, Der Spiegel).','regions'=>['Německo']],
+ 'francie'=>['g'=>'Evropa','n'=>'Francie','d'=>'Francouzská média (France 24).','regions'=>['Francie']],
+ 'eu'=>['g'=>'Evropa','n'=>'Evropská unie a instituce','d'=>'Euronews a tiskové zprávy evropských institucí.','regions'=>['Evropa']],
+ 'usa'=>['g'=>'Amerika','n'=>'USA','d'=>'Americké agentury, deníky a rozhlas.','regions'=>['USA']],
+ 'ukrajina'=>['g'=>'Východní Evropa','n'=>'Ukrajina','d'=>'Ukrajinská média. Informace z válečné zóny jsou vždy z jedné strany konfliktu.','regions'=>['Ukrajina']],
+ 'rusko'=>['g'=>'Východní Evropa','n'=>'Rusko','d'=>'Ruská média – státem řízená jsou vždy označená a doplňujeme je druhou stranou.','regions'=>['Rusko']],
+ 'japonsko'=>['g'=>'Asie','n'=>'Japonsko','d'=>'Japonská média včetně veřejnoprávní NHK.','regions'=>['Japonsko']],
+ 'korea'=>['g'=>'Asie','n'=>'Jižní Korea','d'=>'Jihokorejská média.','regions'=>['Jižní Korea']],
+ 'cina'=>['g'=>'Asie','n'=>'Čína','d'=>'Čínská a hongkongská média – státní agentury jsou označené.','regions'=>['Čína']],
+ 'jvasie'=>['g'=>'Asie','n'=>'Jihovýchodní Asie','d'=>'Singapur, Vietnam a okolí.','regions'=>['Jihovýchodní Asie']],
+ 'blizky-vychod'=>['g'=>'Blízký východ','n'=>'Blízký východ','d'=>'Arabská média a izraelská média vedle sebe, aby bylo vidět víc stran.','regions'=>['Arabský svět','Izrael']],
  'ekonomika'=>['g'=>'Témata','n'=>'Ekonomika a trhy','d'=>'Ekonomika, trhy, ceny a firmy.','cats'=>['ekonomika'],'kw'=>'ekonomika'],
- 'sport'=>['g'=>'Témata','n'=>'Sport','d'=>'Hokej, fotbal a další sporty, doma i ve světě.','cats'=>['sport'],'kw'=>'sport'],
  'zdravi'=>['g'=>'Témata','n'=>'Zdraví','d'=>'Zdravotnictví, léky a prevence.','cats'=>['zdravi'],'kw'=>'zdravi'],
  'pocasi'=>['g'=>'Témata','n'=>'Počasí a varování','d'=>'Výstrahy, počasí a doprava v zimě.','cats'=>['pocasi'],'kw'=>'pocasi','langs'=>['cs']],
- 'sachy'=>['g'=>'Témata','n'=>'Šachy','d'=>'Turnaje, partie a šachový svět.','cats'=>['sachy'],'kw'=>'sachy'],
+ 'sport'=>['g'=>'Sport','n'=>'Sport – vše','d'=>'Všechny sporty, doma i ve světě.','cats'=>['sport'],'kw'=>'sport'],
+ 'hokej'=>['g'=>'Sport','n'=>'Hokej','d'=>'Extraliga, NHL, reprezentace.','srcs'=>['hokej-cz','ceskenoviny-hokej','nhl'],'kw'=>'hokej'],
+ 'fotbal'=>['g'=>'Sport','n'=>'Fotbal','d'=>'Česká liga, evropské soutěže, reprezentace.','srcs'=>['bbc-sport-football'],'kw'=>'fotbal'],
+ 'tenis'=>['g'=>'Sport','n'=>'Tenis','d'=>'Grand Slamy, ATP a WTA, čeští hráči.','srcs'=>['bbc-sport-tennis'],'kw'=>'tenis'],
+ 'zimni'=>['g'=>'Sport','n'=>'Zimní sporty','d'=>'Lyžování, biatlon, skoky, krasobruslení, curling a zimní olympijské sporty.','srcs'=>['bbc-sport-winter'],'kw'=>'zimni'],
+ 'letni'=>['g'=>'Sport','n'=>'Letní sporty','d'=>'Atletika, plavání, cyklistika, míčové a motoristické sporty, letní olympijské sporty.','srcs'=>['bbc-sport-athletics','bbc-sport-cycling'],'kw'=>'letni'],
+ 'sachy'=>['g'=>'Sport','n'=>'Šachy','d'=>'Turnaje, partie a šachový svět.','cats'=>['sachy'],'kw'=>'sachy'],
+ /* staré adresy kanálů zůstávají funkční pro dřívější odběratele, v přehledu se neukazují */
+ 'evropa'=>['hide'=>1,'g'=>'Evropa','n'=>'Evropa (sloučeno)','d'=>'','regions'=>['Evropa','Německo','Francie','Velká Británie']],
+ 'vychod'=>['hide'=>1,'g'=>'Východní Evropa','n'=>'Ukrajina a Rusko (sloučeno)','d'=>'','regions'=>['Ukrajina','Rusko']],
+ 'asie'=>['hide'=>1,'g'=>'Asie','n'=>'Asie a Blízký východ (sloučeno)','d'=>'','regions'=>['Japonsko','Čína','Jižní Korea','Jihovýchodní Asie','Arabský svět','Izrael']],
 ];
 
 /* ---------- pomocné ---------- */
@@ -154,7 +176,7 @@ function build_channels($refreshBudget=15){
   foreach($CHANNELS as $k=>$ch){$sel=[];
     foreach($cl as $c){$m=$REG[$c['main']];$text=$c['title'].' '.$c['desc'];$hit=false;
       if(($ch['rule']??'')==='top'){ if($c['lang']==='cs'&&$m['cat']==='zpravy-cr'&&$now-$c['last']<18*3600)$hit=true; }
-      else{ foreach($c['srcs'] as $s){$r=$REG[$s];if(in_array($r['cat'],$ch['cats']??[],true)||in_array($r['region'],$ch['regions']??[],true)){$hit=true;break;}}
+      else{ foreach($c['srcs'] as $s){$r=$REG[$s];if(in_array($r['cat'],$ch['cats']??[],true)||in_array($r['region'],$ch['regions']??[],true)||in_array($s,$ch['srcs']??[],true)){$hit=true;break;}}
         if(!$hit&&!empty($ch['kw'])&&kw_hit($text,$KW[$ch['kw']]))$hit=true;
         if($hit&&!empty($ch['langs'])&&!in_array($c['lang'],$ch['langs'],true))$hit=false;
         if($hit&&$k==='liberecko'&&$m['cat']!=='region'&&!kw_hit($text,$KW['region']))$hit=false;}

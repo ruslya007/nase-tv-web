@@ -5,7 +5,7 @@ $J=channels_index_fast();$B=base_url();
 function h($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
 if(isset($_GET['opml'])){header('Content-Type: text/x-opml; charset=utf-8');header('Content-Disposition: attachment; filename="nase-tv-kanaly.opml"');
   echo '<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>Kanály Naší TV</title></head><body>';
-  $g=null;foreach($CHANNELS as $k=>$c){if($c['g']!==$g){if($g!==null)echo '</outline>';$g=$c['g'];echo '<outline text="'.h($g).'">';}
+  $g=null;foreach($CHANNELS as $k=>$c){if(!empty($c['hide']))continue;if($c['g']!==$g){if($g!==null)echo '</outline>';$g=$c['g'];echo '<outline text="'.h($g).'">';}
     echo '<outline type="rss" text="'.h($c['n']).'" title="'.h('Naše TV – '.$c['n']).'" xmlUrl="'.h($B.'/zdroje/rss.php?k='.$k).'" htmlUrl="'.h($B.'/zdroje/').'"/>';}
   echo '</outline></body></opml>';exit;}
 $built=$J['built']??time();$S=$J['sources']??[];
@@ -33,6 +33,7 @@ h1{font-size:clamp(38px,6vw,68px);line-height:1;margin:22px 0 14px}.lead{max-wid
 .empty{color:var(--mut);font-style:italic;font-size:.93em}
 table{width:100%;border-collapse:collapse;font-size:.9em;background:var(--card);border-radius:8px;overflow:hidden}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:700}
 .st-ok{color:var(--green);font-weight:700}.st-err{color:#C8364F;font-weight:700}.tag{font-size:.8em;background:color-mix(in srgb,var(--pink) 18%,transparent);border-radius:4px;padding:1px 6px}
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}.jump a{border:2px solid var(--c,var(--blue));border-radius:999px;padding:5px 13px;text-decoration:none;font-weight:700;font-size:.92em;color:var(--ink)}.jump small{color:var(--mut)}
 .rules{background:var(--card);border-radius:8px;padding:16px 20px;margin:46px 0}.rules li{margin:5px 0}
 footer{padding:30px 0 50px;color:var(--mut);font-size:.9em}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
@@ -44,8 +45,10 @@ footer{padding:30px 0 50px;color:var(--mut);font-size:.9em}
 <p class="meta">Aktualizováno <b><?=h(date('j. n. Y H:i',$built))?></b> · <?=intval($J['clusters']??0)?> zpráv za posledních <?=KEEP_HOURS?> hodin · zdroje v pořádku: <?=$ok?>, s chybou: <?=$err?> · <a href="?opml=1">Všechny kanály jako OPML</a></p>
 </header>
 <main>
-<?php $colors=['Zprávy'=>'#3255A4','Svět podle regionů'=>'#1F8A8A','Témata'=>'#6B4FBB'];$g=null;
-foreach($CHANNELS as $k=>$c){ if($c['g']!==$g){ if($g!==null)echo '</section>'; $g=$c['g']; echo '<section class="group"><h2>'.h($g).'</h2>'; }
+<?php $colors=['Zprávy'=>'#3255A4','Kraje'=>'#15803d','Evropa'=>'#1F8A8A','Amerika'=>'#0e7490','Východní Evropa'=>'#b45309','Asie'=>'#9333ea','Blízký východ'=>'#a16207','Témata'=>'#6B4FBB','Sport'=>'#b91c1c'];$g=null;
+$groups=[];foreach($CHANNELS as $k=>$c){if(empty($c['hide']))$groups[$c['g']]=($groups[$c['g']]??0)+1;}
+echo '<nav class="jump" aria-label="Rychlý přechod">';foreach($groups as $gn=>$cnt)echo '<a href="#g-'.md5($gn).'" style="--c:'.h($colors[$gn]??'#3255A4').'">'.h($gn).' <small>'.$cnt.'</small></a>';echo '<a href="#zdroje">Zdroje</a></nav>';
+foreach($CHANNELS as $k=>$c){ if(!empty($c['hide']))continue; if($c['g']!==$g){ if($g!==null)echo '</section>'; $g=$c['g']; echo '<section class="group" id="g-'.md5($g).'"><h2>'.h($g).'</h2>'; }
   $info=$J['channels'][$k]??['n'=>0,'top'=>[],'srcs'=>[]];$url=$B.'/zdroje/rss.php?k='.$k; ?>
   <article class="ch" style="--c:<?=$colors[$c['g']]??'#3255A4'?>">
     <div><h3><?=h($c['n'])?></h3><p><?=h($c['d'])?></p>
@@ -60,9 +63,10 @@ foreach($CHANNELS as $k=>$c){ if($c['g']!==$g){ if($g!==null)echo '</section>'; 
 <li>Média řízená státem jsou v kanálu označená (<code>ntv:source state="1"</code>) a ve vysílání je doplňujeme o další pohled.</li>
 <li>Média zakázaná v EU nestahujeme – blokuje je i server.</li>
 <li>Zdroje se obnovují podle intervalu v registru (nejčastěji 15 minut), kanály se přestavují nejvýš jednou za <?=CHANNEL_TTL/60?> minut.</li></ul></section>
-<section class="group"><h2>Zdroje v registru</h2><div style="overflow-x:auto"><table><thead><tr><th>Zdroj</th><th>Vydavatel</th><th>Region</th><th>Jazyk</th><th>Vlastník</th><th>Zpráv (<?=KEEP_HOURS?> h)</th><th>Stav</th></tr></thead><tbody>
+<section class="group" id="zdroje"><h2>Zdroje v registru</h2><p class="n" style="max-width:70ch">U každého zdroje uvádíme, komu patří, jak mu věříme (3 = agenturní nebo ověřený zdroj, 1 = zdroj řízený státem nebo s vyhraněným názorem), jazyk a které naše kanály z něj čerpají. Adresa kanálu zdroje je odkaz, takže si je může každý ověřit.</p><div style="overflow-x:auto"><table><thead><tr><th>Zdroj</th><th>Vydavatel</th><th>Region</th><th>Jazyk</th><th>Vlastník</th><th>Důvěra</th><th>Naše kanály</th><th>Zpráv (<?=KEEP_HOURS?> h)</th><th>Stav</th></tr></thead><tbody>
 <?php foreach($REG as $id=>$r){$s=$S[$id]??[];$bad=!empty($s['err'])&&empty($s['items']);
-  echo '<tr><td><b>'.h($r['name']).'</b></td><td>'.h($r['pub']).'</td><td>'.h($r['region']).'</td><td>'.h($r['lang']).'</td><td>'.h($r['owner']).(mb_stripos($r['owner'],'stát')!==false?' <span class="tag">označeno</span>':'').'</td><td>'.intval($s['items']??0).'</td><td>'.
+  $chs=[];foreach($CHANNELS as $ck=>$cc){if(!empty($cc['hide']))continue;if(in_array($r['cat'],$cc['cats']??[],true)||in_array($r['region'],$cc['regions']??[],true)||in_array($id,$cc['srcs']??[],true))$chs[]='<a href="'.h($B.'/zdroje/rss.php?k='.$ck).'">'.h($cc['n']).'</a>';}
+  echo '<tr><td><b><a href="'.h($r['url']).'" rel="noopener">'.h($r['name']).'</a></b></td><td>'.h($r['pub']).'</td><td>'.h($r['region']).'</td><td>'.h($r['lang']).'</td><td>'.h($r['owner']).(mb_stripos($r['owner'],'stát')!==false?' <span class="tag">státem řízené</span>':'').'</td><td title="1 = nejnižší, 3 = nejvyšší">'.str_repeat('●',(int)$r['trust']).str_repeat('○',3-(int)$r['trust']).'</td><td class="n">'.($chs?implode(', ',$chs):'–').'</td><td>'.intval($s['items']??0).'</td><td>'.
   ($bad?'<span class="st-err" title="'.h($s['err']).'">nedostupný</span>':(!empty($s['fetched'])?'<span class="st-ok">v pořádku</span> <span class="n">'.h(ago($s['fetched'])).'</span>':'<span class="n">čeká</span>')).'</td></tr>';} ?>
 </tbody></table></div></section>
 </main>

@@ -77,4 +77,11 @@ return [
   'nhk-radio-en'=>['name'=>'NHK World Radio Japan – English','pub'=>'NHK','url'=>'https://www3.nhk.or.jp/rj/podcast/rss/english.xml','cat'=>'svet','region'=>'Japonsko','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>15],
   'japantimes'=>['name'=>'The Japan Times','pub'=>'The Japan Times','url'=>'https://www.japantimes.co.jp/feed','cat'=>'svet','region'=>'Japonsko','lang'=>'en','trust'=>2,'owner'=>'soukromé','every'=>15],
   'japantoday'=>['name'=>'Japan Today','pub'=>'Japan Today','url'=>'https://japantoday.com/feed/atom','cat'=>'svet','region'=>'Japonsko','lang'=>'en','trust'=>2,'owner'=>'soukromé','every'=>15],
+  'bbc-sport-football'=>['name'=>'BBC Sport – fotbal','pub'=>'BBC','url'=>'https://feeds.bbci.co.uk/sport/football/rss.xml','cat'=>'sport','region'=>'Velká Británie','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>30],
+  'bbc-sport-tennis'=>['name'=>'BBC Sport – tenis','pub'=>'BBC','url'=>'https://feeds.bbci.co.uk/sport/tennis/rss.xml','cat'=>'sport','region'=>'Velká Británie','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>30],
+  'bbc-sport-winter'=>['name'=>'BBC Sport – zimní sporty','pub'=>'BBC','url'=>'https://feeds.bbci.co.uk/sport/winter-sports/rss.xml','cat'=>'sport','region'=>'Velká Británie','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>30],
+  'bbc-sport-athletics'=>['name'=>'BBC Sport – atletika','pub'=>'BBC','url'=>'https://feeds.bbci.co.uk/sport/athletics/rss.xml','cat'=>'sport','region'=>'Velká Británie','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>30],
+  'bbc-sport-cycling'=>['name'=>'BBC Sport – cyklistika','pub'=>'BBC','url'=>'https://feeds.bbci.co.uk/sport/cycling/rss.xml','cat'=>'sport','region'=>'Velká Británie','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>30],
+  'idnes-sport'=>['name'=>'iDNES.cz – sport','pub'=>'MAFRA','url'=>'http://servis.idnes.cz/rss.asp?c=sport','cat'=>'sport','region'=>'ČR','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>30],
+  'timesofisrael'=>['name'=>'The Times of Israel','pub'=>'The Times of Israel','url'=>'https://www.timesofisrael.com/feed/','cat'=>'svet','region'=>'Izrael','lang'=>'en','trust'=>2,'owner'=>'soukromé / ostatní','every'=>30],
 ];
