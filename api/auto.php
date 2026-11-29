@@ -47,6 +47,11 @@ function host_for($c, $p, $weekend, $text) { global $RE_KUL;
   return ['domaci' => 'tereza', 'region' => 'adela', 'pocasi' => 'adela', 'zahranici' => 'ondrej', 'ekonomika' => 'ondrej', 'sport' => 'marek', 'zdravi' => 'vera', 'kultura' => 'vera'][$c] ?? 'tereza'; }
 
 $cand = []; $used = [];
+/* stejná událost s jiným titulkem (dva zdroje, dva kanály): porovnání slovních kmenů titulku i textu */
+$have = []; foreach ((vs_json("$VS/index.json.php", ['items' => []])['items']) as $it) $have[] = norm_tokens($it['title'] . ' ' . $it['text']);
+foreach ((vs_json("$VS/pending.json.php", ['items' => []])['items']) as $it) $have[] = norm_tokens($it['x']['title'] . ' ' . $it['x']['text']);
+function dup_of($tok, $have) { foreach ($have as $h) { $sh = count(array_intersect($tok, $h)); $u = count(array_unique(array_merge($tok, $h)));
+    if ($sh >= 4 && $u && $sh / $u >= 0.22) return true; } return false; }
 foreach ($PLAN as $ch => [$n, $cat]) {
   $xml = rd("$DATA/channels/$ch.xml.php"); if (!$xml) continue;
   $d = new DOMDocument(); if (!@$d->loadXML($xml)) continue;
@@ -58,6 +63,7 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $src = $it->getElementsByTagNameNS(NTV_NS, 'source')->item(0); $lang = $src ? $src->getAttribute('lang') : 'cs';
     if ($lang !== 'cs' || $title === '' || isset($used[$guid]) || foreign($title . ' ' . $g('description'))) continue;
     $text = news_text($title, clean_text($g('description'), 1200));
+    $tok = norm_tokens($title . ' ' . $text); if (dup_of($tok, $have)) { $used[$guid] = 1; continue; } $have[] = $tok;
     $also = $it->getElementsByTagNameNS(NTV_NS, 'also')->item(0);
     $srcName = $g('source') . ($also ? ', ' . trim($also->textContent) : '');
     $all = $title . ' ' . $text;
