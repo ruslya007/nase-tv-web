@@ -1,8 +1,6 @@
 <?php /* Registr zdrojů Naše TV – povolené kanály (generováno ze sources.json). Jiné adresy agregátor ani načítač nestáhnou. */
 if(basename($_SERVER['SCRIPT_FILENAME']??'')===basename(__FILE__)){http_response_code(404);exit;}
 return [
-  'ct24-hlavni'=>['name'=>'ČT24 – hlavní zprávy','pub'=>'Česká televize','url'=>'https://ct24.ceskatelevize.cz/rss/hlavni-zpravy','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>3,'owner'=>'veřejnoprávní','every'=>15],
-  'irozhlas'=>['name'=>'iROZHLAS – zprávy','pub'=>'Český rozhlas','url'=>'https://www.irozhlas.cz/rss/irozhlas','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>3,'owner'=>'veřejnoprávní','every'=>15],
   'ceskenoviny'=>['name'=>'České noviny – zprávy (ČTK)','pub'=>'ČTK','url'=>'https://www.ceskenoviny.cz/sluzby/rss/zpravy.php','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>3,'owner'=>'soukromé / ostatní','every'=>15],
   'idnes-zpravy'=>['name'=>'iDNES.cz – zprávy','pub'=>'MAFRA','url'=>'http://servis.idnes.cz/rss.asp?c=zpravodaj','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>15],
   'lidovky'=>['name'=>'Lidovky.cz – domov i svět','pub'=>'MAFRA','url'=>'https://servis.lidovky.cz/rss.aspx','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>15],
@@ -10,8 +8,6 @@ return [
   'seznamzpravy'=>['name'=>'Seznam Zprávy','pub'=>'Seznam.cz','url'=>'https://www.seznamzpravy.cz/rss','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>15],
   'aktualne'=>['name'=>'Aktuálně.cz – zprávy','pub'=>'Economia','url'=>'https://zpravy.aktualne.cz/rss/','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>15],
   'denikn'=>['name'=>'Deník N','pub'=>'N media','url'=>'https://denikn.cz/feed/','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>15],
-  'rpi-cz'=>['name'=>'Radio Prague International – česky','pub'=>'Český rozhlas','url'=>'https://english.radio.cz/rcz-rss/cz','cat'=>'zpravy-cr','region'=>'ČR','lang'=>'cs','trust'=>3,'owner'=>'veřejnoprávní','every'=>15],
-  'rpi-en'=>['name'=>'Radio Prague International – English','pub'=>'Český rozhlas','url'=>'https://english.radio.cz/rcz-rss/en','cat'=>'zpravy-cr','region'=>'svět','lang'=>'en','trust'=>3,'owner'=>'veřejnoprávní','every'=>15],
   'liberecky-zpravy'=>['name'=>'Liberecký deník – zprávy','pub'=>'VLTAVA LABE MEDIA','url'=>'https://liberecky.denik.cz/rss/zpravy.xml','cat'=>'region','region'=>'Liberecký kraj','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>15],
   'jablonecky-zpravy'=>['name'=>'Jablonecký deník – zprávy','pub'=>'VLTAVA LABE MEDIA','url'=>'https://jablonecky.denik.cz/rss/zpravy.xml','cat'=>'region','region'=>'Liberecký kraj','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>15],
   'ceskolipsky-zpravy'=>['name'=>'Českolipský deník – zprávy','pub'=>'VLTAVA LABE MEDIA','url'=>'https://ceskolipsky.denik.cz/rss/zpravy.xml','cat'=>'region','region'=>'Liberecký kraj','lang'=>'cs','trust'=>2,'owner'=>'soukromé / ostatní','every'=>15],

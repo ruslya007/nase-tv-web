@@ -40,6 +40,24 @@ function vs_locked($fn) { global $VS; $lock = fopen("$VS/index.lock", 'c'); floc
   flock($lock, LOCK_UN); fclose($lock); return $r;
 }
 
+
+/* Konkurence: ČT24 a další veřejnoprávní česká média se nepoužívají. Odstraní je ze všech uložených záznamů. */
+const VS_PUB_RE = '/ČT\s?24|ČT\s?sport|ČT\s?art|Česk[áé]\s+televiz|Česk[ýé]\s+rozhlas|iROZHLAS|Radio\s+Prague|Radiožurnál|ČRo\b|ct24\.|ceskatelevize|irozhlas|radio\.cz/iu';
+function vs_pub_strip($src) { $a = array_values(array_filter(array_map('trim', explode(',', (string)$src)), function ($s) { return $s !== '' && !preg_match(VS_PUB_RE, $s); })); return implode(', ', $a); }
+function vs_purge_public() { global $VS; $n = 0;
+  vs_locked(function (&$idx, &$pend) use (&$n, $VS) {
+    foreach ($idx['items'] as $id => $it) { $s = (string)($it['src'] ?? ''); if ($s === '' || !preg_match(VS_PUB_RE, $s)) continue;
+      $first = trim(explode(',', $s)[0]);
+      if (preg_match(VS_PUB_RE, $first) || vs_pub_strip($s) === '') { unset($idx['items'][$id]); @unlink("$VS/hlas/$id.mp3.php"); $n++; }
+      else { $idx['items'][$id]['src'] = vs_pub_strip($s); $n++; } }
+    foreach ($pend['items'] as $id => $p) { $s = (string)($p['x']['src'] ?? ''); if ($s === '' || !preg_match(VS_PUB_RE, $s)) continue;
+      $first = trim(explode(',', $s)[0]);
+      if (preg_match(VS_PUB_RE, $first) || vs_pub_strip($s) === '') { unset($pend['items'][$id]); $n++; }
+      else { $pend['items'][$id]['x']['src'] = vs_pub_strip($s); $n++; } }
+  });
+  foreach (glob("$VS/../feedcache/{ct24-hlavni,irozhlas,rpi-cz,rpi-en,ct-art,vltava,ct-sport}.xml.php", GLOB_BRACE) ?: [] as $f) @unlink($f);
+  return $n; }
+
 /* jedna zpráva do vysílání (stejný tvar jako zveřejnění ze studia) */
 function vs_item($x, $old = null) {
   $C = ['domaci', 'zahranici', 'region', 'zdravi', 'ekonomika', 'kultura', 'sport', 'pocasi', 'ostatni'];

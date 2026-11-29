@@ -18,6 +18,7 @@ $run = fopen("$VS/auto.lock", 'c'); if (!flock($run, LOCK_EX | LOCK_NB)) done(['
 $cfg['last_run'] = time(); vs_config_save($cfg);   /* hned, ať ho souběžné požadavky nespouští znovu */
 
 /* 1) obnovit zdroje a kanály */
+$purged = vs_purge_public();
 build_channels(20);
 
 /* 2) kandidáti z kanálů (jen česky psané zprávy – cizí jazyk by moderátor četl česky) */
@@ -66,7 +67,8 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $text = news_text($title, clean_text($g('description'), 1200));
     $tok = norm_tokens($title . ' ' . $text); if (dup_of($tok, $have)) { $used[$guid] = 1; continue; } $have[] = $tok;
     $also = $it->getElementsByTagNameNS(NTV_NS, 'also')->item(0);
-    $srcName = $g('source') . ($also ? ', ' . trim($also->textContent) : '');
+    $srcName = vs_pub_strip($g('source') . ($also ? ', ' . trim($also->textContent) : ''));
+    if ($srcName === '' || preg_match(VS_PUB_RE, $g('source') . ' ' . $g('link'))) continue;
     $all = $title . ' ' . $text;
     $c = $cat; if ($ch === 'hlavni' && kw_hit($all, $KW['region'])) $c = 'region';
     if (in_array($c, ['domaci', 'region'], true) && kw_hit($all, $KW['sport'])) $c = 'sport';

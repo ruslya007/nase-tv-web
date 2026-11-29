@@ -23,7 +23,7 @@ $KW=[
 ];
 $CHANNELS=[
  'hlavni'=>['g'=>'Zprávy','n'=>'Hlavní zprávy','d'=>'Nejdůležitější zprávy z Česka a kraje – řazené podle toho, kolik nezávislých zdrojů je potvrzuje.','rule'=>'top'],
- 'domov'=>['g'=>'Zprávy','n'=>'Z domova','d'=>'Zprávy z Česka od veřejnoprávních i soukromých médií.','cats'=>['zpravy-cr'],'langs'=>['cs']],
+ 'domov'=>['g'=>'Zprávy','n'=>'Z domova','d'=>'Zprávy z Česka z nezávislých a soukromých médií.','cats'=>['zpravy-cr'],'langs'=>['cs']],
  'liberecko'=>['g'=>'Zprávy','n'=>'Liberecký kraj','d'=>'Liberec, Jablonec, Českolipsko, Semilsko a Jizerské hory.','cats'=>['region'],'kw'=>'region','langs'=>['cs']],
  'svet'=>['g'=>'Zprávy','n'=>'Ze světa','d'=>'Zahraniční zpravodajství v původním jazyce zdroje.','cats'=>['svet']],
  'evropa'=>['g'=>'Svět podle regionů','n'=>'Evropa','d'=>'Německo, Francie, Velká Británie a evropské instituce.','regions'=>['Evropa','Německo','Francie','Velká Británie']],
