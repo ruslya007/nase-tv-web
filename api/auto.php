@@ -22,16 +22,9 @@ $purged = vs_purge_public();
 build_channels(20);
 
 /* 2) kandidáti z kanálů (jen česky psané zprávy – cizí jazyk by moderátor četl česky) */
-$PLAN = [ // kanál => [kolik, kategorie]
-  'hlavni' => [6, 'domaci'], 'liberecko' => [4, 'region'], 'pocasi' => [2, 'pocasi'], 'zdravi' => [2, 'zdravi'],
-  'ekonomika' => [2, 'ekonomika'], 'sport' => [2, 'sport'], 'kultura' => [2, 'kultura'], 'film' => [2, 'film'], 'show' => [2, 'show'], 'domov' => [3, 'domaci'], 'svet' => [2, 'zahranici'], 'kraj-pha' => [2, 'region'], 'kraj-jhc' => [2, 'region'], 'kraj-plk' => [2, 'region'], 'kraj-kvk' => [2, 'region'], 'kraj-ulk' => [2, 'region'], 'kraj-hkk' => [2, 'region'], 'kraj-pak' => [2, 'region'], 'kraj-vys' => [2, 'region'], 'kraj-jhm' => [2, 'region'], 'kraj-olk' => [2, 'region'], 'kraj-msk' => [2, 'region'], 'kraj-zlk' => [2, 'region']];
-$REGCODE = ['liberecko' => 'LBK', 'kraj-pha' => 'PHA', 'kraj-jhc' => 'JHC', 'kraj-plk' => 'PLK', 'kraj-kvk' => 'KVK', 'kraj-ulk' => 'ULK', 'kraj-hkk' => 'HKK', 'kraj-pak' => 'PAK', 'kraj-vys' => 'VYS', 'kraj-jhm' => 'JHM', 'kraj-olk' => 'OLK', 'kraj-msk' => 'MSK', 'kraj-zlk' => 'ZLK'];
-$RE_SENS = '/zemř|zahyn|úmrt|mrtv|obět|tragéd|tragick|popra|vražd|zabil|zabit|smrt|pohřb|sebevra|znásil|sexuál|pedofil|zneuží|týrán|teror|útok|střelb|bomb|výbuch|válk|vojsk|armád|raket|dron|ukrajin|rusk|putin|izrael|gaz|hamás|íránu|migra|uprchl|islám|náboženst|soud|obžal|obvin|policie|zadrž|kriminal|podvod|korupc|úplat|vazb|vězen|babiš|fiala|okamura|rakušan|vláda|vládní|premiér|ministr|prezident|poslan|senát|sněmovn|opozic|koalic|volb|hnutí ano|pirát|stačilo!|politi|demonstr|protest|stávk|česká televiz|poplat|dezinform|epidemi|očkov/iu';
-$RE_PARTY = '/\b(ODS|SPD|STAN|ANO|TOP 09|KDU-ČSL|ČSSD)\b/u'; /* zkratky stran jen jako celá slova a velkými písmeny */
-$RE_POS = '/vyhrál|vítěz|zvítěz|ocenění|cen[auy] za|úspěch|rekord|otevř|výstav|festival|koncert|oslav|jubile|narodil|pomoc|sbírk|dobrovol|zachránil|nový park|obnov|opraven|zdarma|vánoč|advent|jarmark|tradic/iu';
-$RE_WARN = '/výstrah|varov|uzavř|uzavír|omezen|objížď|nehod|náledí|vichřic|povod|požár|smog|mráz|sněh|kalamit|výpadek|odstáv|nebezpeč/iu';
-$RE_KUL = '/výstav|koncert|divadl|festival|galeri|muze|kniha|film|kino|kultur|hudb/iu';
-/* česky psaná zpráva má vždy českou diakritiku; bez ní (nebo s azbukou, CJK, arabštinou) jde o cizí jazyk */
+require_once __DIR__ . '/../lib/pravidla.php';
+$PR = pr_load();   /* všechna pravidla třídění se nastavují ve studiu: záložka Pravidla zpráv */
+$PLAN = []; $REGCODE = []; foreach ($PR['plan'] as $ch => $q) { if ((int)$q['pocet'] > 0) $PLAN[$ch] = [(int)$q['pocet'], $q['rub']]; if (!empty($q['reg'])) $REGCODE[$ch] = $q['reg']; }
 function foreign($t) { if (preg_match('/[\p{Cyrillic}\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Arabic}]/u', $t)) return true;
   return !preg_match('/[ěščřžýáíéůúňťďĚŠČŘŽÝÁÍÉŮÚŇŤĎ]/u', $t); }
 function sentences_cs($s) { preg_match_all('/[^.!?…]+(?:[.!?…]+|$)/u', $s, $m); $o = [];
@@ -45,9 +38,6 @@ function news_text($title, $desc) {
   return implode(' ', array_slice(array_values($L), 0, 3));
 }
 $weekend = in_array((int)date('N'), [6, 7], true);
-function host_for($c, $p, $weekend, $text) { global $RE_KUL;
-  if ($weekend && $c !== 'sport' && ($c === 'kultura' || $p === 'radost' || preg_match($RE_KUL, $text))) return 'simona';
-  return ['domaci' => 'tereza', 'region' => 'adela', 'pocasi' => 'adela', 'zahranici' => 'ondrej', 'ekonomika' => 'ondrej', 'sport' => 'marek', 'zdravi' => 'vera', 'kultura' => 'vera', 'film' => 'simona', 'show' => 'simona'][$c] ?? 'tereza'; }
 
 $cand = []; $used = [];
 /* stejná událost s jiným titulkem (dva zdroje, dva kanály): porovnání slovních kmenů titulku i textu */
@@ -71,14 +61,11 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $srcName = vs_pub_strip($g('source') . ($also ? ', ' . trim($also->textContent) : ''));
     if ($srcName === '' || preg_match(VS_PUB_RE, $g('source') . ' ' . $g('link'))) continue;
     $all = $title . ' ' . $text;
-    $c = $cat; if ($ch === 'hlavni' && kw_hit($all, $KW['region'])) $c = 'region';
-    if (in_array($c, ['domaci', 'region'], true) && kw_hit($all, $KW['sport'])) $c = 'sport';
-    elseif ($c === 'domaci' && preg_match($RE_KUL, $all)) $c = 'kultura';
-    $p = preg_match($RE_WARN, $all) ? 'varovani' : (preg_match($RE_POS, $all) ? 'radost' : 'info');
-    $sens = (bool)preg_match($RE_SENS, $all) || (bool)preg_match($RE_PARTY, $all);
+    $cl = pr_classify($title, $text, $cat, ['vikend' => $weekend]);   /* rubrika, účel, citlivost a moderátor podle pravidel ze studia */
+    $c = $cl['c']; $p = $cl['p']; $sens = $cl['citliva']; $title = pr_title($title);
     $used[$guid] = 1; $got++;
-    $cand[] = ['guid' => $guid, 'sens' => $sens, 'why' => $sens ? (preg_match($RE_SENS, $all, $mm) || preg_match($RE_PARTY, $all, $mm) ? $mm[0] : '') : '',
-      'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'host' => host_for($c, $p, $weekend, $all), 'auto' => 1, 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']];
+    $cand[] = ['guid' => $guid, 'sens' => $sens, 'why' => $sens ? implode(', ', $cl['citliva_slova']) : '',
+      'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'host' => $cl['host'], 'auto' => 1, 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']];
   }
 }
 

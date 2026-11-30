@@ -62,7 +62,7 @@ function vs_purge_public() { global $VS; $n = 0;
 
 /* jedna zpráva do vysílání (stejný tvar jako zveřejnění ze studia) */
 function vs_item($x, $old = null) {
-  $C = ['domaci', 'zahranici', 'region', 'zdravi', 'ekonomika', 'kultura', 'sport', 'pocasi', 'ostatni'];
+  require_once __DIR__ . '/pravidla.php'; $C = array_merge(array_column(pr_load()['rubriky'], 'id'), ['ostatni']);   /* rubriky ze studia (dříve chybně chyběly film a show) */
   $title = vs_clean($x['title'] ?? '', 300); $text = vs_clean($x['text'] ?? '', 3000); $host = vs_slug($x['host'] ?? 'tereza', 20) ?: 'tereza';
   $id = substr(sha1($title . "\n" . $text . "\n" . $host), 0, 16);
   return [$id, ['id' => $id, 'ts' => $old['ts'] ?? time(), 'c' => in_array($x['c'] ?? '', $C, true) ? $x['c'] : 'ostatni',
