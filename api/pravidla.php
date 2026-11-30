@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_X_NTV'] ?? '') !== 
 $body = $_SERVER['REQUEST_METHOD'] === 'POST' && stripos($_SERVER['CONTENT_TYPE'] ?? '', 'json') !== false ? (json_decode((string)file_get_contents('php://input'), true) ?: []) : [];
 
 if ($a === 'nacti') out(['ok' => true, 'pravidla' => pr_load(true), 'vychozi' => pr_defaults(), 'moderatori' => PR_HOSTS, 'obrazky' => pr_images(), 'varovani' => pr_warnings(pr_load(true))]);
-if ($a === 'uloz') { list($ok2, $err) = pr_save($body['pravidla'] ?? [], 'studio'); out(['ok' => $ok2, 'chyby' => $err, 'varovani' => pr_warnings(pr_load(true))]); }
+if ($a === 'uloz') { $in = array_merge(json_decode(json_encode(pr_load(true)), true), is_array($body['pravidla'] ?? null) ? $body['pravidla'] : []); list($ok2, $err) = pr_save($in, 'studio'); out(['ok' => $ok2, 'chyby' => $err, 'varovani' => pr_warnings(pr_load(true))]); }
 if ($a === 'vychozi') { $d = pr_defaults(); $d['verze'] = (int)(pr_load()['verze'] ?? 1); list($ok2, $err) = pr_save($d, 'obnovení výchozích'); out(['ok' => $ok2, 'chyby' => $err]); }
 if ($a === 'historie') out(['ok' => true, 'verze' => pr_history()]);
 if ($a === 'obnov') { list($ok2, $err) = pr_restore($body['id'] ?? ''); out(['ok' => $ok2, 'chyby' => $err]); }

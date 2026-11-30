@@ -61,6 +61,48 @@ function pr_defaults() {
       'kraj-jhm' => ['n' => 'Jihomoravský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'JHM'], 'kraj-olk' => ['n' => 'Olomoucký kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'OLK'],
       'kraj-msk' => ['n' => 'Moravskoslezský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'MSK'], 'kraj-zlk' => ['n' => 'Zlínský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'ZLK'],
     ],
+    /* chování v relaci: co moderátor říká kromě samotné zprávy */
+    'chovani' => [
+      'rozlouceni' => [['od' => 0, 'slovo' => 'Dobrou noc'], ['od' => 5, 'slovo' => 'Hezké dopoledne'], ['od' => 12, 'slovo' => 'Příjemné odpoledne'], ['od' => 18, 'slovo' => 'Hezký večer']],
+      'varovani' => ['on' => true, 'text' => 'Důležité upozornění.'],
+      'radost' => ['on' => true, 'text' => 'A teď dobrá zpráva.'],
+      'prechody' => ['on' => true, 'fraze' => ['Dále ve zprávách.', 'Pokračujeme.', 'Další zpráva.', 'A co se děje jinde.']],
+      'uvod_pocet' => 3,
+      'zaver' => 'To byly zprávy Naší TV. Stanici platí diváci – pokud se vám vysílání líbí, podpořte nás.',
+    ],
+    /* úpravy profilů moderátorů (jen to, co se vyplní, přepíše vestavěné hodnoty) */
+    'profily' => new stdClass(),
+    /* fiktivní hosté pro rozhovory a kulaté stoly – vždy označeni jako virtuální postavy */
+    'hoste' => [
+      ['id' => 'h1', 'name' => 'MUDr. Alena Horská', 'role' => 'Host – lékařka (fiktivní postava)', 'g' => 'f', 'age' => 47, 'skin' => '#efc6a5', 'hair' => '#6b3a22', 'hs' => 'bob', 'glasses' => true, 'eye' => '#4b5f3a'],
+      ['id' => 'h2', 'name' => 'Ing. Tomáš Brázda', 'role' => 'Host – ekonom (fiktivní postava)', 'g' => 'm', 'age' => 44, 'skin' => '#e7b894', 'hair' => '#2d241d', 'hs' => 'side', 'eye' => '#3b4f6b'],
+      ['id' => 'h3', 'name' => 'Mgr. Petra Králová', 'role' => 'Host – učitelka (fiktivní postava)', 'g' => 'f', 'age' => 38, 'skin' => '#f2cdb0', 'hair' => '#1f1a17', 'hs' => 'ponytail', 'eye' => '#3a2a20'],
+      ['id' => 'h4', 'name' => 'Karel Dvořák', 'role' => 'Host – starosta obce (fiktivní postava)', 'g' => 'm', 'age' => 58, 'skin' => '#eac2a2', 'hair' => '#9a9a9a', 'gray' => true, 'hs' => 'side', 'beard' => 'stubble', 'eye' => '#4b3a2a'],
+      ['id' => 'h5', 'name' => 'Jakub Němec', 'role' => 'Host – student (fiktivní postava)', 'g' => 'm', 'age' => 21, 'skin' => '#f0c9aa', 'hair' => '#5a3b20', 'hs' => 'curly', 'eye' => '#3b4f6b'],
+      ['id' => 'h6', 'name' => 'Ing. Marta Svobodová', 'role' => 'Host – podnikatelka (fiktivní postava)', 'g' => 'f', 'age' => 52, 'skin' => '#f0c7a9', 'hair' => '#a65f2e', 'hs' => 'long', 'eye' => '#4f6d8a'],
+    ],
+    /* pořady s více postavami: typ = interview (moderátor/ka a host), stul (kulatý stůl, víc hostů), pohovor (host ve studiu).
+       radky: [{who: pořadí v obsazení, text}] – čtou se postupně, každý svým hlasem */
+    'dialogy' => [
+      ['id' => 'dezinfo', 'n' => 'Kulatý stůl: Jak poznat dezinformaci', 'typ' => 'stul', 'on' => true, 'popis' => 'Ukázkový pořad – moderátor Kryštof a dva fiktivní hosté o ověřování zpráv.', 'cast' => ['krystof', 'h3', 'h5'],
+        'radky' => [
+          ['who' => 0, 'text' => 'Dobrý den, vítejte u kulatého stolu Naší TV. Dnes si povíme, jak poznat zprávu, které se nedá věřit.'],
+          ['who' => 1, 'text' => 'Já se žáky začínám jednoduše: kdo to napsal, kdy a kde se to dá ověřit.'],
+          ['who' => 2, 'text' => 'Mně pomáhá hledat tutéž informaci aspoň ve dvou nezávislých zdrojích.'],
+          ['who' => 0, 'text' => 'Dobré pravidlo. A co emoce? Když nás zpráva rozzlobí, měli bychom zpomalit.'],
+          ['who' => 1, 'text' => 'Přesně tak. Zprávy, které chtějí hlavně vyvolat vztek, bývají nejnespolehlivější.'],
+          ['who' => 2, 'text' => 'A než něco pošlu dál, podívám se, jestli to není starý příběh s novým nadpisem.'],
+          ['who' => 0, 'text' => 'Děkuji oběma. Nevěř, ověř. Na shledanou u dalšího kulatého stolu.'],
+        ]],
+      ['id' => 'pohovor', 'n' => 'Pohovor ve studiu: Zdraví v zimě', 'typ' => 'pohovor', 'on' => true, 'popis' => 'Ukázkový pohovor – moderátorka Věra a fiktivní hostka lékařka.', 'cast' => ['vera', 'h1'],
+        'radky' => [
+          ['who' => 0, 'text' => 'Vítejte u pohovoru ve studiu. Dnes se mnou je lékařka, která poradí, jak přežít zimu ve zdraví.'],
+          ['who' => 1, 'text' => 'Děkuji za pozvání. V zimě stačí dbát na spánek, pohyb na čerstvém vzduchu a časté větrání.'],
+          ['who' => 0, 'text' => 'A kdy už je správné zavolat lékaři?'],
+          ['who' => 1, 'text' => 'Když horečka trvá déle než tři dny, nebo když se objeví dušnost či prudká bolest. Pak neváhejte.'],
+          ['who' => 0, 'text' => 'Děkuji vám. Pozor, tento pořad je ukázkový a nenahrazuje radu vašeho lékaře.'],
+        ]],
+    ],
     /* pozdrav na hlavní stránce: od které hodiny platí které slovo */
     'pozdrav' => [['od' => 0, 'slovo' => 'Dobrou noc'], ['od' => 5, 'slovo' => 'Dobré ráno'], ['od' => 10, 'slovo' => 'Dobrý den'], ['od' => 18, 'slovo' => 'Dobrý večer']],
     /* obrázky: skryté soubory (nepoužijí se) a ohniska výřezu pozadí regionů („vodorovně% svisle%“) */
@@ -132,6 +174,43 @@ function pr_validate($in, $D) {
   if (isset($in['ohniska']) && is_array($in['ohniska'])) foreach ($in['ohniska'] as $k => $v) { if (!preg_match('/^[A-Z]{2,3}$/', (string)$k)) continue;
     if (!preg_match('/^\s*(\d{1,3})%?\s+(\d{1,3})%?\s*$/', (string)$v, $m) || $m[1] > 100 || $m[2] > 100) { $err[] = "Ohnisko u „{$k}“ zadejte jako dvě čísla 0–100 (např. 50 30)."; continue; }
     $o['ohniska'][$k] = $m[1] . '% ' . $m[2] . '%'; }
+  /* chování v relaci */
+  if (isset($in['chovani']) && is_array($in['chovani'])) { $c = $in['chovani']; $d = $D['chovani'];
+    $txt = function ($v, $max) { return mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$v))), 0, $max); };
+    if (isset($c['rozlouceni']) && is_array($c['rozlouceni'])) { $z = []; foreach ($c['rozlouceni'] as $q) { $h = (int)($q['od'] ?? -1); $w = $txt($q['slovo'] ?? '', 40); if ($h < 0 || $h > 23 || $w === '') continue; $z[$h] = ['od' => $h, 'slovo' => $w]; }
+      if (!isset($z[0])) $err[] = 'Rozloučení musí mít položku od 0:00.'; else { ksort($z); $d['rozlouceni'] = array_values($z); } }
+    foreach (['varovani', 'radost'] as $k) if (isset($c[$k]) && is_array($c[$k])) { $t = $txt($c[$k]['text'] ?? '', 120); $d[$k] = ['on' => !empty($c[$k]['on']), 'text' => $t !== '' ? $t : $D['chovani'][$k]['text']]; }
+    if (isset($c['prechody']) && is_array($c['prechody'])) { $f = []; foreach ((array)($c['prechody']['fraze'] ?? []) as $x) { $x = $txt($x, 80); if ($x !== '') $f[] = $x; } $d['prechody'] = ['on' => !empty($c['prechody']['on']), 'fraze' => array_slice($f ?: $D['chovani']['prechody']['fraze'], 0, 12)]; }
+    if (isset($c['uvod_pocet'])) { $n = (int)$c['uvod_pocet']; if ($n < 0 || $n > 6) $err[] = 'Počet zpráv v úvodu musí být 0 až 6.'; else $d['uvod_pocet'] = $n; }
+    if (isset($c['zaver'])) $d['zaver'] = $txt($c['zaver'], 300);
+    $o['chovani'] = $d; }
+  /* profily moderátorů */
+  if (isset($in['profily']) && is_array($in['profily'])) { $pf = [];
+    foreach ($in['profily'] as $id => $q) { if (!isset(PR_HOSTS[$id]) || !is_array($q)) continue; $r = [];
+      foreach (['name' => 40, 'role' => 80, 'bio' => 500, 'motto' => 120] as $k => $max) if (isset($q[$k])) { $t = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$q[$k]))), 0, $max); if ($t !== '') $r[$k] = $t; }
+      foreach (['pitch' => [0.6, 1.5], 'rate' => [0.7, 1.3]] as $k => $lim) if (isset($q[$k]) && $q[$k] !== '') { $v = (float)$q[$k]; if ($v < $lim[0] || $v > $lim[1]) $err[] = "Hlas ($k) u " . PR_HOSTS[$id] . " musí být " . $lim[0] . " až " . $lim[1] . '.'; else $r[$k] = round($v, 2); }
+      if ($r) $pf[$id] = $r; }
+    $o['profily'] = $pf ?: new stdClass(); }
+  /* hosté: jméno a role jdou upravit, vzhled je pevný */
+  if (isset($in['hoste']) && is_array($in['hoste'])) { $byId = []; foreach ($in['hoste'] as $q) if (is_array($q) && isset($q['id'])) $byId[$q['id']] = $q;
+    foreach ($o['hoste'] as $i => $h) { $q = $byId[$h['id']] ?? null; if (!$q) continue;
+      foreach (['name' => 40, 'role' => 80] as $k => $max) if (isset($q[$k])) { $t = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)$q[$k]))), 0, $max); if ($t !== '') $o['hoste'][$i][$k] = $t; }
+      if (!preg_match('/fiktivní/u', $o['hoste'][$i]['role'])) $o['hoste'][$i]['role'] .= ' (fiktivní postava)'; } }
+  /* dialogy: pořady s více postavami */
+  if (isset($in['dialogy']) && is_array($in['dialogy'])) { $ok = array_merge(array_keys(PR_HOSTS), array_column($o['hoste'], 'id')); $L = []; $seen = [];
+    foreach ($in['dialogy'] as $q) { if (!is_array($q)) continue;
+      $id = strtolower(preg_replace('/[^a-z0-9]/i', '', (string)($q['id'] ?? ''))); if (strlen($id) < 2 || strlen($id) > 20 || isset($seen[$id])) continue; $seen[$id] = 1;
+      $n = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($q['n'] ?? '')))), 0, 80); if ($n === '') { $err[] = "Pořad „{$id}“ potřebuje název."; continue; }
+      $typ = in_array($q['typ'] ?? '', ['interview', 'stul', 'pohovor'], true) ? $q['typ'] : 'interview';
+      $cast = []; foreach ((array)($q['cast'] ?? []) as $c) if (in_array($c, $ok, true) && !in_array($c, $cast, true)) $cast[] = $c;
+      $moderators = array_filter($cast, function ($c) { return isset(PR_HOSTS[$c]); });
+      if (count($cast) < 2 || count($cast) > 5) { $err[] = "Pořad „{$n}“: obsazení musí mít 2 až 5 postav."; continue; }
+      if (!$moderators) { $err[] = "Pořad „{$n}“: v obsazení musí být aspoň jeden moderátor nebo moderátorka."; continue; }
+      $rad = []; foreach ((array)($q['radky'] ?? []) as $r) { $w = (int)($r['who'] ?? -1); $t = mb_substr(trim(preg_replace('/\s+/u', ' ', strip_tags((string)($r['text'] ?? '')))), 0, 600); if ($w < 0 || $w >= count($cast) || $t === '') continue; $rad[] = ['who' => $w, 'text' => $t]; }
+      if (count($rad) < 2) { $err[] = "Pořad „{$n}“ potřebuje aspoň dva řádky dialogu."; continue; }
+      if (count($rad) > 80) $rad = array_slice($rad, 0, 80);
+      $L[] = ['id' => $id, 'n' => $n, 'typ' => $typ, 'on' => !array_key_exists('on', $q) || !empty($q['on']), 'popis' => mb_substr(trim(strip_tags((string)($q['popis'] ?? ''))), 0, 200), 'cast' => $cast, 'radky' => $rad]; }
+    if (count($L) > 30) $err[] = 'Pořadů s více postavami může být nejvýš 30.'; $o['dialogy'] = array_slice($L, 0, 30); }
   foreach (['verze', 'ulozeno', 'kdo'] as $k) if (isset($in[$k])) $o[$k] = $in[$k];
   /* varování bez blokace: stejné slovo ve dvou rubrikách */
   return [$o, $err];
@@ -240,7 +319,7 @@ function pr_delete_image($kind, $f) { if (!preg_match('/^[A-Za-z0-9]+-u[a-z0-9]+
 
 /* veřejný výtah pro web: jen to, co divák potřebuje (žádná klíčová slova ani citlivá témata) */
 function pr_public() {
-  $R = pr_load(); $M = pr_images(); $hid = array_flip($R['skryte']); $o = ['v' => (int)($R['verze'] ?? 1), 'rubriky' => [], 'regiony' => [], 'ohniska' => $R['ohniska'], 'pozdrav' => $R['pozdrav']];
+  $R = pr_load(); $M = pr_images(); $hid = array_flip($R['skryte']); $o = ['v' => (int)($R['verze'] ?? 1), 'rubriky' => [], 'regiony' => [], 'ohniska' => $R['ohniska'], 'pozdrav' => $R['pozdrav'], 'chovani' => $R['chovani'], 'profily' => $R['profily'], 'hoste' => $R['hoste'], 'dialogy' => array_values(array_filter($R['dialogy'], function ($d) { return !empty($d['on']); }))];
   foreach ($R['rubriky'] as $r) { if (empty($r['on'])) continue; $im = []; foreach ($M['rubriky'][$r['id']] ?? [] as $x) if (empty($x['skryt'])) $im[] = $x['u'];
     $o['rubriky'][] = ['id' => $r['id'], 'n' => $r['n'], 'ico' => $r['ico'], 'obr' => $im]; }
   foreach ($M['regiony'] as $k => $x) $o['regiony'][$k] = $x['u'];
