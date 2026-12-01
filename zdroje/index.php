@@ -4,7 +4,7 @@ require __DIR__.'/../lib/feeds.php';
 $J=channels_index_fast();$B=base_url();
 function h($s){return htmlspecialchars((string)$s,ENT_QUOTES,'UTF-8');}
 if(isset($_GET['opml'])){header('Content-Type: text/x-opml; charset=utf-8');header('Content-Disposition: attachment; filename="nase-tv-kanaly.opml"');
-  echo '<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>Kanály Naší TV</title></head><body>';
+  echo '<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>Kanály Naší TV</title><script>try{if(JSON.parse(localStorage.getItem("v_t70"))){document.documentElement.classList.add("t70");var l=document.createElement("link");l.rel="stylesheet";l.href="/assets/t70.css";document.head.appendChild(l);}}catch(e){}</script></head><body>';
   $g=null;foreach($CHANNELS as $k=>$c){if(!empty($c['hide']))continue;if($c['g']!==$g){if($g!==null)echo '</outline>';$g=$c['g'];echo '<outline text="'.h($g).'">';}
     echo '<outline type="rss" text="'.h($c['n']).'" title="'.h('Naše TV – '.$c['n']).'" xmlUrl="'.h($B.'/zdroje/rss.php?k='.$k).'" htmlUrl="'.h($B.'/zdroje/').'"/>';}
   echo '</outline></body></opml>';exit;}
