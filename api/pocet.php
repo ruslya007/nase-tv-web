@@ -9,7 +9,7 @@
    Bez uložení čehokoli v zařízení diváka se nevyžaduje souhlas s cookies. Návštěva = jedno načtení stránky.  */
 date_default_timezone_set('Europe/Prague');
 const GUARD="<?php http_response_code(404);exit;?>\n";
-const LIVE_SEC=90, SHARDS=16, SHARD_MAX=4000, REFRESH=12;
+const LIVE_SEC=90, SHARDS=16, SHARD_MAX=4000, REFRESH=4;
 $D=__DIR__.'/../data/pocet'; if(!is_dir($D))@mkdir($D,0755,true);
 header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');header('X-Robots-Tag: noindex');
 function out($a){echo json_encode($a,JSON_UNESCAPED_UNICODE);exit;}
