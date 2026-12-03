@@ -21,3 +21,5 @@ Kamera funguje jen přes HTTPS. Rychlosti jsou orientační a nemají právní v
 - **v0.14** (`/v14/`): hledání silnice a jízdních pruhů neuronovou sítí YOLOP (licence MIT, 320 nebo 640) místo odhadu podle barvy; ONNX Runtime Web se načítá z vlastního serveru (`models/ort/`), běží ve vlákně na pozadí.
 
 - **v0.15** – záložka 🧪 Data: sběr snímků s předvyplněnými rámečky, ruční oprava, export ZIP (YOLO + COCO + masky + Colab skript), načtení vlastního .onnx modelu.
+
+- **v0.16** – otočení na šířku = video přes celou obrazovku (záznamník), smyčkový záznam po 30 s se zamykáním úseků u událostí, záložka 📍 Události (fotky značek k rozpoznání, přestupky, překážky, export ZIP+CSV).
