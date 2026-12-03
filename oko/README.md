@@ -25,3 +25,5 @@ Kamera funguje jen přes HTTPS. Rychlosti jsou orientační a nemají právní v
 - **v0.16** – otočení na šířku = video přes celou obrazovku (záznamník), smyčkový záznam po 30 s se zamykáním úseků u událostí, záložka 📍 Události (fotky značek k rozpoznání, přestupky, překážky, export ZIP+CSV).
 
 - **v0.17** – oprava poměru stran po otočení telefonu, automatické přepínání režimů (Doma / Řidič / Dohled / Perimetr), diagnostika rozpoznávání značek.
+
+- **v0.18** – uložené snímky nesou označení z videa (čáry, rámečky) a barevný verdikt (zelená/oranžová/červená, např. „vulgární gesto“); gesta se zapisují do logu událostí; export ZIP obsahuje snímky s hodnocením i originály.
