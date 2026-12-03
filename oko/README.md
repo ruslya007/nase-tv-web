@@ -23,3 +23,5 @@ Kamera funguje jen přes HTTPS. Rychlosti jsou orientační a nemají právní v
 - **v0.15** – záložka 🧪 Data: sběr snímků s předvyplněnými rámečky, ruční oprava, export ZIP (YOLO + COCO + masky + Colab skript), načtení vlastního .onnx modelu.
 
 - **v0.16** – otočení na šířku = video přes celou obrazovku (záznamník), smyčkový záznam po 30 s se zamykáním úseků u událostí, záložka 📍 Události (fotky značek k rozpoznání, přestupky, překážky, export ZIP+CSV).
+
+- **v0.17** – oprava poměru stran po otočení telefonu, automatické přepínání režimů (Doma / Řidič / Dohled / Perimetr), diagnostika rozpoznávání značek.
