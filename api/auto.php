@@ -23,6 +23,8 @@ build_channels(20);
 
 /* 2) kandidáti z kanálů (jen česky psané zprávy – cizí jazyk by moderátor četl česky) */
 require_once __DIR__ . '/../lib/pravidla.php';
+require_once __DIR__ . '/../lib/sezony.php';
+$SEZ = sz_active();   /* období roku (Vánoce, Silvestr, Velikonoce…): sezónní zprávy jdou v kanálu lehce dopředu */
 $PR = pr_load();   /* všechna pravidla třídění se nastavují ve studiu: záložka Pravidla zpráv */
 $PLAN = []; $REGCODE = []; foreach ($PR['plan'] as $ch => $q) { if ((int)$q['pocet'] > 0) $PLAN[$ch] = [(int)$q['pocet'], $q['rub']]; if (!empty($q['reg'])) $REGCODE[$ch] = $q['reg']; }
 function foreign($t) { if (preg_match('/[\p{Cyrillic}\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}\p{Arabic}]/u', $t)) return true;
@@ -48,8 +50,11 @@ function dup_of($tok, $have) { foreach ($have as $h) { $sh = count(array_interse
 foreach ($PLAN as $ch => [$n, $cat]) {
   $xml = rd("$DATA/channels/$ch.xml.php"); if (!$xml) continue;
   $d = new DOMDocument(); if (!@$d->loadXML($xml)) continue;
-  $got = 0;
-  foreach ($d->getElementsByTagName('item') as $it) {
+  $got = 0; $its = [];
+  foreach ($d->getElementsByTagName('item') as $i0 => $it0) { $tx = ''; foreach (['title', 'description'] as $tg) { $e0 = $it0->getElementsByTagName($tg)->item(0); if ($e0) $tx .= ' ' . $e0->textContent; }
+    $its[] = [$SEZ ? sz_score($tx, $SEZ) : 0, $i0, $it0]; }
+  usort($its, function ($a, $b) { return $b[0] <=> $a[0] ?: $a[1] <=> $b[1]; });   /* stejně vhodné zůstávají ve starém pořadí */
+  foreach (array_map(function ($x) { return $x[2]; }, $its) as $it) {
     if ($got >= $n) break;
     $g = function ($t) use ($it) { $e = $it->getElementsByTagName($t)->item(0); return $e ? trim($e->textContent) : ''; };
     $title = clean_text($g('title'), 300); $guid = $g('guid');
@@ -101,6 +106,6 @@ if ($wait && filter_var($cfg['email'], FILTER_VALIDATE_EMAIL)) {
   $hdr = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: =?UTF-8?B?" . base64_encode('Naše TV – autopilot') . "?= <noreply@" . preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? 'freecztv.online') . ">";
   $mailed = @mail($cfg['email'], $subj, $h, $hdr);
 }
-$cfg = vs_config(); $cfg['last'] = ['kdy' => time(), 'zverejneno' => $pub, 'ke_schvaleni' => count($wait), 'email' => $mailed, 'preskoceno' => $skip]; vs_config_save($cfg);
+$cfg = vs_config(); $cfg['last'] = ['kdy' => time(), 'zverejneno' => $pub, 'ke_schvaleni' => count($wait), 'email' => $mailed, 'preskoceno' => $skip, 'obdobi' => array_map(function ($x) { return $x[0]; }, $SEZ)]; vs_config_save($cfg);
 flock($run, LOCK_UN);
 done(['ok' => true] + $cfg['last']);
