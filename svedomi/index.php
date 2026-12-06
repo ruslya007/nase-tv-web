@@ -4,7 +4,7 @@
 h1{font-size:26px;margin:.2em 0}.big{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}.box{flex:1 1 220px;background:#1e293b;border-radius:12px;padding:14px}.box b{display:block;font-size:34px}
 table{width:100%;border-collapse:collapse;margin:10px 0}td,th{padding:6px 8px;border-bottom:1px solid #334155;text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
 .bar{height:10px;background:#334155;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#38bdf8}small{color:#94a3b8}</style><script>try{if(JSON.parse(localStorage.getItem("v_t70"))){document.documentElement.classList.add("t70");var l=document.createElement("link");l.rel="stylesheet";l.href="/assets/t70.css";document.head.appendChild(l);}}catch(e){}</script></head><body><main>
-<p><a href="/">← Naše TV</a></p><h1>⚖ Počítadlo svědomí</h1>
+<p><a href="/?full">← Naše TV</a></p><h1>⚖ Počítadlo svědomí</h1>
 <p>Kolik odvysílaných příspěvků za den patřilo k vysokým cílům (obrana demokracie a svobod, bezpečnost, zdraví a pomoc, příroda, věda) a kolik ostatním rubrikám. <small>Třídění je orientační – podle klíčových slov, ne redakční hodnocení.</small></p>
 <div class="big"><div class="box"><small>Dnes – vysoké cíle</small><b id="c1">–</b></div><div class="box"><small>Dnes – ostatní</small><b id="c2">–</b></div><div class="box"><small>Podíl cílů</small><b id="c3">–</b></div></div>
 <h2>Dnes podle skupin</h2><table id="tg"></table><h2>Posledních 14 dní</h2><table id="th"></table>

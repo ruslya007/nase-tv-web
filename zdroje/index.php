@@ -39,7 +39,7 @@ footer{padding:30px 0 50px;color:var(--mut);font-size:.9em}
 :focus-visible{outline:3px solid var(--pink);outline-offset:2px}
 @media(max-width:760px){.ch{grid-template-columns:1fr}}
 </style></head><body><div class="wrap">
-<header><a class="home" href="../">← Naše TV</a>
+<header><a class="home" href="../?full">← Naše TV</a>
 <h1>RSS kanály Naší TV</h1>
 <p class="lead">Zprávy z <?=count($REG)?> ověřených zdrojů z registru, roztříděné do vlastních kanálů. Stejnou zprávu z více médií sloučíme do jedné a uvedeme, kolik zdrojů ji potvrzuje. Každá položka odkazuje na originál.</p>
 <p class="meta">Aktualizováno <b><?=h(date('j. n. Y H:i',$built))?></b> · <?=intval($J['clusters']??0)?> zpráv za posledních <?=KEEP_HOURS?> hodin · zdroje v pořádku: <?=$ok?>, s chybou: <?=$err?> · <a href="?opml=1">Všechny kanály jako OPML</a></p>
