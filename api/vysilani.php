@@ -80,7 +80,12 @@ if($a==='schvalit'){
   $id=slug($_GET['id']??'');$no=!empty($_GET['ne']);$sig=(string)($_GET['s']??'');
   if($id===''||!hash_equals(vs_sig($id,$no?'no':'ok'),$sig))page('Neplatný odkaz','<h1>Odkaz neplatí</h1><p>Odkaz je poškozený nebo neúplný. Zprávu můžete schválit ve studiu na Pultu.</p>');
   $pend=vs_json($VS.'/pending.json.php',['items'=>[]]);$p=$pend['items'][$id]??null;
-  if($_SERVER['REQUEST_METHOD']==='POST'){$r=decide($id,!$no);
+  $ua=(string)($_SERVER['HTTP_USER_AGENT']??'');$bot=$ua===''||preg_match('/bot|crawl|spider|preview|scan|safelinks|proofpoint|barracuda|mimecast|python|curl|wget|java|go-http|headless|slurp|facebookexternal|whatsapp|telegram|slack/i',$ua);
+  if($_SERVER['REQUEST_METHOD']==='POST'||($_SERVER['REQUEST_METHOD']==='GET'&&!$bot&&$p)){$r=decide($id,!$no);
+    if($r==='ok'||$r==='ne'){$cf=vs_config();if(!empty($cf['email'])&&filter_var($cf['email'],FILTER_VALIDATE_EMAIL)){$tt=$p['x']['title']??'zpráva';
+      @mail($cf['email'],'=?UTF-8?B?'.base64_encode(($r==='ok'?'Schváleno: ':'Nebude se vysílat: ').mb_substr($tt,0,80)).'?=',
+        '<div style="font:15px/1.5 Arial,sans-serif"><b>'.($r==='ok'?'Schváleno do vysílání':'Vyřazeno, nebude se vysílat').'</b><p>'.htmlspecialchars($tt).'</p></div>',
+        "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: =?UTF-8?B?".base64_encode('Naše TV – autopilot')."?= <noreply@".preg_replace('/^www\./','',$_SERVER['HTTP_HOST']??'freecztv.online').'>');}}
     page('Hotovo',$r==='ok'?'<h1 style="color:#15803d">Schváleno</h1><p>Zpráva je ve vysílání. Domácí výrobna ji namluví při dalším průchodu.</p>':($r==='ne'?'<h1>Nebude se vysílat</h1><p>Zprávu jsem vyřadil.</p>':'<h1>Už vyřízeno</h1><p>O této zprávě už bylo rozhodnuto.</p>'));}
   if(!$p)page('Už vyřízeno','<h1>Už vyřízeno</h1><p>O této zprávě už bylo rozhodnuto, nebo vypršela (po 7 dnech).</p>');
   $x=$p['x'];

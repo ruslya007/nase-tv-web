@@ -96,7 +96,7 @@ if ($wait && filter_var($cfg['email'], FILTER_VALIDATE_EMAIL)) {
       . '<p style="margin:6px 0">' . htmlspecialchars($x['text']) . '</p><p style="margin:0 0 10px;color:#6b7280;font-size:13px">Zdroj: ' . htmlspecialchars($x['src']) . ' · téma: „' . htmlspecialchars($p['why']) . '“</p>'
       . '<a href="' . $ok . '" style="display:inline-block;background:#16a34a;color:#fff;text-decoration:none;padding:9px 18px;border-radius:8px;font-weight:bold">Schválit do vysílání</a> &nbsp; '
       . '<a href="' . $no . '" style="color:#6b7280">Nevysílat</a></div>'; }
-  $h .= '<p style="color:#9ca3af;font-size:12px">Odkaz otevře stránku, kde volbu potvrdíte jedním kliknutím. Neschválené zprávy po 7 dnech zmizí.</p></div>';
+  $h .= '<p style="color:#9ca3af;font-size:12px">Klepnutí na odkaz zprávu rovnou vyřídí a pošle vám potvrzení. Neschválené zprávy po 7 dnech zmizí.</p></div>';
   $subj = '=?UTF-8?B?' . base64_encode('Naše TV – ke schválení: ' . count($wait)) . '?=';
   $hdr = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: =?UTF-8?B?" . base64_encode('Naše TV – autopilot') . "?= <noreply@" . preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? 'freecztv.online') . ">";
   $mailed = @mail($cfg['email'], $subj, $h, $hdr);
