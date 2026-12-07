@@ -1,0 +1,131 @@
+# Technická pravidla vysílání – Hokejová liga (kanál Naší TV)
+
+*Tento dokument se generuje přímo ze zdrojového kódu (`viewer/gen_docs.js`), takže odpovídá skutečné funkci. Verze ze dne 2026-12-07.*
+
+## 1. Základní zásady (neměnné)
+
+1. **Bez AI za běhu.** Celé vysílání ligy počítá obyčejný deterministický program v prohlížeči diváka. Nevolá žádnou umělou inteligenci, žádnou externí službu ani databázi. Fungovalo by stejně bez internetu, jakmile je stránka načtena. Hlas čte nastavený hlas prohlížeče, případně domácí výrobna hlasu (Piper); i ta je jen předem připravený program, ne generativní AI za běhu.
+2. **Čas je jediný zdroj pravdy.** Všechny výsledky, hráči i události jsou pevná funkce času (semínko generátoru je odvozeno z číslování sezóny, kola a zápasu). Všichni diváci vidí ve stejný okamžik stejný zápas, nic se neukládá.
+3. **Vymyšlená liga.** Kluby, hráči, trenéři, sponzory a výsledky jsou smyšlené. Skutečné jsou jen názvy obcí. Postavy a fotografie jsou vytvořené počítačem a vždy označené (AI / generováno počítačem). Nikdy se nepředstírá skutečná osoba.
+4. **Označení.** Každý záběr nese štítky „HOKEJOVÁ LIGA“, „VYMYŠLENÁ LIGA · GENEROVÁNO POČÍTAČEM“ a „AI“. Reklama je vždy označena popiskem „REKLAMA“.
+5. **Žádné logy, žádné sledování.** Vysílání neukládá nic o divácích. Region a jazyk se pamatují jen po souhlasu.
+6. **Změna kódu mění sezónu.** Protože výsledky jsou funkcí kódu, změna pravidel simulace přepíše i podobu dosud neodehraných zápasů. Při každé změně modelu je proto nutné zapsat změnu do tohoto dokumentu a nasadit ji se zálohou.
+
+## 2. Časový rozvrh
+
+- Zápas trvá v reálném čase **150 minut** (slot 9000 s): 8 min předzápasový blok, 3 × 36 min třetiny, 2 × 12 min přestávky, ~10 min závěr / prodloužení / nájezdy.
+- Sezóna: **313 slotů**; základní část 44 kol × 6 zápasů (264 zápasů), play off čtvrtfinále a semifinále na tři výhry, finále na čtyři, poté pauza. Nasazení 1–8 podle tabulky.
+- Začátek sezóny (slot 0): 8. 12. 2026 00:00 UTC.
+- Rychlost hry: v třetině 1 herní sekunda = 1,8 reálné sekundy.
+
+## 3. Model hráče
+
+Každý hráč (20 v kádru: 2 brankáři, 6 obránců, 12 útočníků) má vlastní, jednotlivě generované vlastnosti (3–99 bodů):
+
+| Vlastnost | Význam |
+|---|---|
+| síla | fyzická síla, hra do těla |
+| zkušenost | roste s věkem |
+| věk | 17–38 let |
+| rychlost | bruslení, klesá se zvyšujícím se věkem |
+| technika | zacházení s pukem, přihrávky, střelba |
+| obrana | odvozeno ze síly, zkušenosti a techniky |
+| povaha | jedna z deseti povah (kapitán, střelec, bojovník, talent, veterán, dříč, hvězda, ledový klid, žolík, stěna) |
+| preference | útočník: dálková střela / hra před brankou / individuální hra / nahrávač; obránce: dálková střela / obranná hra / výstavba hry |
+
+**Celkové hodnocení** je vážený součet: útočník 0,30 technika + 0,25 rychlost + 0,20 síla + 0,15 zkušenost + 0,10 obrana; obránce 0,30 obrana + 0,25 síla + 0,20 zkušenost + 0,15 technika + 0,10 rychlost; brankář 0,5 technika + 0,3 zkušenost + 0,2 síla. Z hodnocení a povahy vznikají koeficienty útoku, obrany a trestů, které používá simulace.
+
+**Maskoti** – v každém týmu jsou dva začínající hráči (útočník a obránce, 17–19 let) s ochranou obličeje (klecí). Mají nižší zkušenost i hodnocení a hrají ve čtvrté lajně, resp. třetí obranné dvojici. Na obrazovce mají vykreslenou klec.
+
+## 4. Trenéři a soustavy
+
+Každý klub má trenéra s jedním ze šesti systémů. Systém určuje (a) jak trenér skládá lajny, (b) jak dlouho která lajna hraje, (c) které útočné vzorce tým volí, (d) tempo a trestnost.
+
+| Systém | Popis | Řazení lajn podle | Tempo | Trestnost | Čas lajn 1–4 | Čas dvojic 1–3 |
+|---|---|---|---|---|---|---|
+| kanadský hokej | tvrdá hra do těla, nahazování a boj o puk v rozích, střely z dálky na clonu | sila | 1.03 | 1.25 | 0.36 / 0.3 / 0.22 / 0.12 | 0.4 / 0.34 / 0.26 |
+| ruský hokej | držení puku, rychlé kombinace a přihrávky, technická hra | tech | 1 | 0.9 | 0.34 / 0.3 / 0.22 / 0.14 | 0.38 / 0.34 / 0.28 |
+| finský hokej | disciplína, vyvážené lajny, pevná obrana a spolehlivý brankář | vyvážení (hadí rozdělení) | 0.96 | 0.65 | 0.3 / 0.28 / 0.24 / 0.18 | 0.35 / 0.34 / 0.31 |
+| hra z protiútoků | stáhne se do obrany a jedním rychlým přechodem vyrazí na branku | rych | 0.98 | 0.9 | 0.35 / 0.3 / 0.22 / 0.13 | 0.4 / 0.34 / 0.26 |
+| hluboká obrana | pasti u vlastní modré, málo střel, trpělivé čekání na chybu soupeře | obr | 0.88 | 0.8 | 0.32 / 0.28 / 0.22 / 0.18 | 0.36 / 0.34 / 0.3 |
+| švédský hokej | cyklování v rozích, střela od modré a aktivní obránci | ov | 1 | 0.8 | 0.34 / 0.29 / 0.23 / 0.14 | 0.42 / 0.34 / 0.24 |
+
+**Soustavy na ledě.** Útok: čtyři lajny po třech útočnících (střed, levé a pravé křídlo). Obrana: tři dvojice obránců. Střídání probíhá po zhruba 45 sekundách herního času, výběr lajny je vážený podle časového rozdělení systému. V přesilovce hrají hlavně první dvě lajny. Maskoti jsou vždy zařazeni do posledních lajn.
+
+## 5. Simulace zápasu
+
+Hra se vyhodnocuje po 10 herních sekundách. V každém kroku pro každý tým: síla útoku (aktuální lajna a dvojice) proti obraně soupeře, tempo a trenérský systém určují šanci na střelu; střelce vybírá vážený výběr podle útočných vlastností a preference; šance na gól závisí na střelci a brankáři. Dále se losují souboje a tresty (2 minuty, přesilovka). Remíza: prodloužení (první gól) a nájezdy. Výsledek je v průměru kolem 5,4 gólu na zápas.
+
+## 6. Katalog 100 vizuálních epizod
+
+Vizualizace skládá zápas z katalogu **20 útočných vzorců × 5 zakončení = 100 epizod**. Epizody se kombinují, mění se jen barvy dresů, čísla, maskoti a kontext (hráči, tým). Vzorec vybírá trenérský systém útočícího týmu a preference střelce; zakončení určuje simulace.
+
+Zakončení: gól, zákrok brankáře, střela mimo, zblokováno, tyčka.
+
+| # | Vzorec | Štítky |
+|---|---|---|
+| 1 | Samostatný průnik středního útočníka | rush, indiv |
+| 2 | Přihrávka a zpětná přihrávka | pass |
+| 3 | Držení puku v rohu (cyklus) | cycle |
+| 4 | Střela od modré s clonou | shot, screen |
+| 5 | Střela z mezikruží po přihrávce (one-timer) | shot, pass |
+| 6 | Rychlý protiútok tři na dva | counter, rush |
+| 7 | Nahození a bojový souboj o puk | dump |
+| 8 | Obejití branky (wrap-around) | indiv, screen |
+| 9 | Samostatný nájezd (breakaway) | rush, indiv |
+| 10 | Dva na jednoho | counter, pass |
+| 11 | Přihrávka za branku na volného hráče | pass, screen |
+| 12 | Dálková střela od modré čáry | shot |
+| 13 | Napadání a ztráta puku soupeřem | forecheck, dump |
+| 14 | Přesilovka – deštník | pp, pass, shot |
+| 15 | Přihrávka zpoza branky do slotu | pass, cycle |
+| 16 | Vstup do pásma pustěnou přihrávkou | rush, pass |
+| 17 | Přihrávka obránců a střela | shot, pass |
+| 18 | Kličkování mezi dvěma obránci | indiv, rush |
+| 19 | Dorážka po odraženém puku | screen, cycle |
+| 20 | Akce po vhazování | pass, shot |
+
+Všech 100 kombinací (číslo epizody = číslo vzorce × 5 + zakončení): 1. Samostatný průnik středního útočníka – gól; 2. Samostatný průnik středního útočníka – zákrok brankáře; 3. Samostatný průnik středního útočníka – střela mimo; 4. Samostatný průnik středního útočníka – zblokováno; 5. Samostatný průnik středního útočníka – tyčka; 6. Přihrávka a zpětná přihrávka – gól; 7. Přihrávka a zpětná přihrávka – zákrok brankáře; 8. Přihrávka a zpětná přihrávka – střela mimo; 9. Přihrávka a zpětná přihrávka – zblokováno; 10. Přihrávka a zpětná přihrávka – tyčka; 11. Držení puku v rohu (cyklus) – gól; 12. Držení puku v rohu (cyklus) – zákrok brankáře; 13. Držení puku v rohu (cyklus) – střela mimo; 14. Držení puku v rohu (cyklus) – zblokováno; 15. Držení puku v rohu (cyklus) – tyčka; 16. Střela od modré s clonou – gól; 17. Střela od modré s clonou – zákrok brankáře; 18. Střela od modré s clonou – střela mimo; 19. Střela od modré s clonou – zblokováno; 20. Střela od modré s clonou – tyčka; 21. Střela z mezikruží po přihrávce (one-timer) – gól; 22. Střela z mezikruží po přihrávce (one-timer) – zákrok brankáře; 23. Střela z mezikruží po přihrávce (one-timer) – střela mimo; 24. Střela z mezikruží po přihrávce (one-timer) – zblokováno; 25. Střela z mezikruží po přihrávce (one-timer) – tyčka; 26. Rychlý protiútok tři na dva – gól; 27. Rychlý protiútok tři na dva – zákrok brankáře; 28. Rychlý protiútok tři na dva – střela mimo; 29. Rychlý protiútok tři na dva – zblokováno; 30. Rychlý protiútok tři na dva – tyčka; 31. Nahození a bojový souboj o puk – gól; 32. Nahození a bojový souboj o puk – zákrok brankáře; 33. Nahození a bojový souboj o puk – střela mimo; 34. Nahození a bojový souboj o puk – zblokováno; 35. Nahození a bojový souboj o puk – tyčka; 36. Obejití branky (wrap-around) – gól; 37. Obejití branky (wrap-around) – zákrok brankáře; 38. Obejití branky (wrap-around) – střela mimo; 39. Obejití branky (wrap-around) – zblokováno; 40. Obejití branky (wrap-around) – tyčka; 41. Samostatný nájezd (breakaway) – gól; 42. Samostatný nájezd (breakaway) – zákrok brankáře; 43. Samostatný nájezd (breakaway) – střela mimo; 44. Samostatný nájezd (breakaway) – zblokováno; 45. Samostatný nájezd (breakaway) – tyčka; 46. Dva na jednoho – gól; 47. Dva na jednoho – zákrok brankáře; 48. Dva na jednoho – střela mimo; 49. Dva na jednoho – zblokováno; 50. Dva na jednoho – tyčka; 51. Přihrávka za branku na volného hráče – gól; 52. Přihrávka za branku na volného hráče – zákrok brankáře; 53. Přihrávka za branku na volného hráče – střela mimo; 54. Přihrávka za branku na volného hráče – zblokováno; 55. Přihrávka za branku na volného hráče – tyčka; 56. Dálková střela od modré čáry – gól; 57. Dálková střela od modré čáry – zákrok brankáře; 58. Dálková střela od modré čáry – střela mimo; 59. Dálková střela od modré čáry – zblokováno; 60. Dálková střela od modré čáry – tyčka; 61. Napadání a ztráta puku soupeřem – gól; 62. Napadání a ztráta puku soupeřem – zákrok brankáře; 63. Napadání a ztráta puku soupeřem – střela mimo; 64. Napadání a ztráta puku soupeřem – zblokováno; 65. Napadání a ztráta puku soupeřem – tyčka; 66. Přesilovka – deštník – gól; 67. Přesilovka – deštník – zákrok brankáře; 68. Přesilovka – deštník – střela mimo; 69. Přesilovka – deštník – zblokováno; 70. Přesilovka – deštník – tyčka; 71. Přihrávka zpoza branky do slotu – gól; 72. Přihrávka zpoza branky do slotu – zákrok brankáře; 73. Přihrávka zpoza branky do slotu – střela mimo; 74. Přihrávka zpoza branky do slotu – zblokováno; 75. Přihrávka zpoza branky do slotu – tyčka; 76. Vstup do pásma pustěnou přihrávkou – gól; 77. Vstup do pásma pustěnou přihrávkou – zákrok brankáře; 78. Vstup do pásma pustěnou přihrávkou – střela mimo; 79. Vstup do pásma pustěnou přihrávkou – zblokováno; 80. Vstup do pásma pustěnou přihrávkou – tyčka; 81. Přihrávka obránců a střela – gól; 82. Přihrávka obránců a střela – zákrok brankáře; 83. Přihrávka obránců a střela – střela mimo; 84. Přihrávka obránců a střela – zblokováno; 85. Přihrávka obránců a střela – tyčka; 86. Kličkování mezi dvěma obránci – gól; 87. Kličkování mezi dvěma obránci – zákrok brankáře; 88. Kličkování mezi dvěma obránci – střela mimo; 89. Kličkování mezi dvěma obránci – zblokováno; 90. Kličkování mezi dvěma obránci – tyčka; 91. Dorážka po odraženém puku – gól; 92. Dorážka po odraženém puku – zákrok brankáře; 93. Dorážka po odraženém puku – střela mimo; 94. Dorážka po odraženém puku – zblokováno; 95. Dorážka po odraženém puku – tyčka; 96. Akce po vhazování – gól; 97. Akce po vhazování – zákrok brankáře; 98. Akce po vhazování – střela mimo; 99. Akce po vhazování – zblokováno; 100. Akce po vhazování – tyčka.
+
+## 7. Kamery a záběry
+
+Hlavní záběr ze tří čtvrtí (hráči jsou vidět z boku a shora, lehká perspektiva), útočné pásmo (přiblížení), **brankářská kamera** (detail brány při střele), **kombinace** (sledování puku při přihrávkách), **faulová situace** (zblízka, pád hráče, rozhodčí zvedá ruku, hráč na trestnou lavici), **vhazování** (detail kruhu na začátku třetiny), oslava gólu (světlo za brankou, publikum poskakuje). Kamery se střídají podle času uvnitř epizody.
+
+## 8. Aréna a pozadí
+
+Plné hlediště, LED reklamní pás nahoře (vždy s popiskem REKLAMA; jsou-li ve vysílání schválené reklamy, čte je z nich, jinak ukazuje ukázkové texty), reklamní panely na mantinelech. V přestávkách a před zápasem jezdí **rolba**: jede vždy dopředu po pruzích podél hřiště a na koncích se otáčí v oblouku (neotáčí se na místě ani nejede pozpátku), čistý led je zvýrazněn. Obsluha v oranžových vestách opravuje branky.
+
+## 9. Předzápasový blok a studio
+
+Sekvence před zápasem (pevná, bez AI):
+1. Pozdrav moderátora (studio nad arénou).
+2. **Historická událost** v hokeji: nejbližší výročí z ověřeného seznamu (pokud nejde o dnešní den, uvede, za kolik dní nebo před kolika dny bylo).
+3. **Kdo je domácí a kdo host** a **jejich místa v tabulce** s body a zápasy; zobrazí se tabulka s podsvícenými dnešními týmy.
+4. **Sestava domácích a hostů**: karty hráčů první lajny a brankáře s generovanou „živou“ fotografií (mrká, kýve hlavou), číslem, rolí, hodnocením a věkem (maskot s ochranou obličeje je označen); moderátor shrne trenéra, systém a statistiky.
+5. **Statistiky před zápasem**: nejlepší útočník, srovnání brankářů.
+V přestávce se střídá rozhovor ve studiu s vymyšlenou bývalou hvězdou (vždy označená AI) a tabulka, portréty, trenér, klub, roztleskávačky, ukázkový fanshop.
+
+## 10. Historická výročí (použitý seznam)
+
+Datový seznam je v souboru `viewer/hokej.js` (`HIST`). Položky vycházejí z veřejně známých údajů (výsledky finále z let 1998, 2000, 2001, 2005 a 2010 byly ověřeny v otevřených zdrojích); ostatní položky je třeba před dalším rozšiřováním ověřit. Nové položky smí přibýt jen po ověření ve spolehlivém zdroji.
+
+```
+3,3,1875,"v Montrealu se hrál první organizovaný zápas v hale, na zimním stadionu Victoria"
+3,18,1892,"lord Stanley oznámil, že daruje pohár pro nejlepší kanadský tým, dnešní Stanley Cup"],
+    [5,15,1908,"v Paříži vznikla Mezinárodní hokejová federace IIHF"
+12,19,1917,"se hrály první zápasy NHL"
+9,28,1972,"Paul Henderson v Moskvě rozhodl osmý zápas Série století mezi Kanadou a Sovětským svazem"],
+    [2,22,1980,"američtí hráči v Lake Placid porazili na olympiádě Sovětský svaz, zápas, kterému se říká zázrak na ledě"
+2,22,1998,"Česko v Naganu vyhrálo olympijský turnaj, finále s Ruskem skončilo 1:0 a v bráně stál Dominik Hašek"],
+    [4,18,1999,"Wayne Gretzky odehrál poslední zápas své kariéry v NHL"
+5,14,2000,"Česko v Petrohradě porazilo ve finále mistrovství světa Slovensko 5:3"
+5,13,2001,"Česko v Hannoveru porazilo Finsko 3:2 v prodloužení a získalo třetí titul mistra světa v řadě"],
+    [2,24,2002,"Kanada vyhrála olympijský turnaj v Salt Lake City, poprvé po padesáti letech"
+5,15,2005,"Česko ve Vídni vyhrálo mistrovství světa a brankář Tomáš Vokoun nulou ve finále"],
+    [2,28,2010,"Sidney Crosby ve Vancouveru rozhodl olympijské finále v prodloužení"
+5,23,2010,"Česko v Kolíně nad Rýnem porazilo ve finále Rusko 2:1 a získalo titul mistra světa"
+```
+
+## 11. Rozšiřování
+
+Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
