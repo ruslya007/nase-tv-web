@@ -146,6 +146,14 @@ Adresa `/?hkdemo=1` pustí ukázkový zápas hned od buly, `/?hkdemo=uvod` i s p
 
 Puk se nepohybuje sám: drží se na čepeli hokejky hráče, který ho vede (mírné kličkování), a odlétá jen po úderu. Přihrávka vychází z čepele přihrávajícího po nápřahu a letí k čepeli příjemce (rychlost asi 17 m/s). Při ztrátě puku jej model dotahuje k novému držiteli rychlostí nejvýš 24 m/s. Střela: střelec se otočí k brance, provede nápřah (asi 0,5 s) a úder, puk opustí jeho čepel a letí se stopou; brankář reaguje. Hokejka má násadu, rukojeť a zahnutou čepel a švihá se podle nápřahu a úderu.
 
+## 14c. Herní engine podle pravidel IIHF (od prosince 2026)
+
+Dřívější „choreografie“ byla nahrazena skutečnou simulací hry (`hokej_game.js`). Celý zápas se při prvním zobrazení odsimuluje (asi 0,5 s) deterministicky podle semínka sezóna/kolo/týmy – bez AI a bez generování za běhu. Statistická simulace (`hokej_liga.js`) dál rozhoduje, KDO střílí, kdo dá gól, kdo je trestán a kdy; engine k tomu odehraje věrohodnou hru: držení puku, přihrávky, přechod do pásma, střela přesně v čase události.
+
+Implementovaná pravidla: hřiště 60×26 m s modrými a červenou čárou, brankovými čárami a vhazovacími body (střed, neutrální a koncová pásma); 5 bruslařů + brankář; vhazování po každém přerušení (střed po gólu a na začátku třetin, nejbližší bod v pásmu po zákroku brankáře, po faulu v obranném pásmu provinilce); ofsajd (puk překročí modrou čáru, útočník je v pásmu před pukem → přerušení, vhazování v neutrálním pásmu); icing (puk z vlastní poloviny přejde cizí brankovou čáru, nedotkne se ho nikdo; neplatí v oslabení; vhazování v pásmu provinilého týmu); malý trest 2 min (hráč dojede na trestnou lavici, tým hraje v oslabení 4 na 5, první gól přesilovky trest ukončí); střídání za chodu přes lavičky; zmrzlý puk → přerušení; puk odražený od mantinelu, branky a brankáře. Puk se hýbe jen po úderu hráče (přihrávka, střela, dump) nebo odrazem.
+
+Fyzika: bruslař nejvýše asi 9 m/s a zrychlení 5,5 m/s², brankář 3,5 m/s; při zápisu se měří maximum rychlosti (test: 8,8 m/s). Z každého zápasu vzniká záznam (formát `nase-liga-zaznam-2`: snímky po 0,1 s – kdo kde je, puk, brankáři, rozhodčí, seznam událostí a obsazení čísel dresů), který přehrávač kreslí přímo; stáhnout ho lze z ukázkového zápasu. Zbývá doladit: zákaz zbytečného hromadění hráčů u puku, více druhů taktiky podle trenérů, odložený trest.
+
 ## 15. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
