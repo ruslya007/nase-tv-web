@@ -134,6 +134,14 @@ Každý hráč má vedle sportovních hodnot i vlastní charakter (`player.kar`)
 
 Samostatná statická stránka bez databáze a bez AI: engine ligy je vložen přímo do `liga/index.html` (build `viewer/liga/build.py`, spouští ho `package.sh`). Sekce: přehled (tabulka, poslední a nejbližší zápasy, nejlepší hráči), týmy a stránka týmu (klub, trenér a systém, partner označený REKLAMA, lajny, soupiska, zápasy), hráči (hledání, filtry, karta s hodnotami a charakterem), rozpis a výsledky po kolech, play off, statistiky (body, góly, asistence, trestné minuty) a výběr sezóny. Zobrazují se jen odehrané zápasy podle skutečného času. Stránka je označena jako vymyšlená a generovaná počítačem. Struktura je inspirována obvyklým uspořádáním klubových webů velkých lig; nejsou přebírány žádné texty, loga ani obrázky.
 
-## 13. Rozšiřování
+## 13. Fyzikální model pohybu
+
+Cílová poloha hráče z choreografie je jen přání; skutečný pohyb řídí kinematický model (`lim()` v `hokej_stage.js`). Limity: bruslař 9 m/s a zrychlení 5,5 m/s² (asi 32 km/h), brankář 3,5 m/s a 7 m/s², rozhodčí 7 m/s a 4 m/s². Hráč u cíle brzdí tak, aby se zastavil včas, u mantinelu ztrácí rychlost ve směru stěny. Mezi klipy se poloha hráčů přenáší: nový klip začíná tam, kde hráč skončil, a může se přiblížit k nové formaci jen o to, co stihne za uplynulý čas. Pravidlo ofsajdu: dokud puk není v útočném pásmu, útočník nesmí překročit útočnou modrou čáru před pukem (nositel puku je výjimka). Měření ukázalo maximum 9,0 / 3,5 / 7,0 m/s.
+
+## 14. Ukázkový zápas a záznam hry
+
+Adresa `/?hkdemo=1` pustí ukázkový zápas hned od buly, `/?hkdemo=uvod` i s představením týmů. Při každém spuštění se losuje náhodná sezóna a kolo, takže se hrají vždy jiné týmy, soupisky a průběh (živé vysílání ligy zůstává deterministické podle času, aby všichni diváci viděli totéž). Odehrané klipy se zaznamenávají jako skript: pro každý klip název, skóre, čísla hráčů a snímky po 0,1 s se souřadnicemi [x,y] v metrech a rychlostí v m/s pro H0–H4, A0–A4, GH, GA, R a polohou puku. Tlačítko „Záznam hry (JSON)“ stáhne soubor `zaznam-zapasu-<sezóna>-<kolo>.json` (formát `nase-liga-zaznam-1`).
+
+## 15. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
