@@ -74,9 +74,17 @@ foreach ($PLAN as $ch => [$n, $cat]) {
   }
 }
 
+/* 2b) doplnit odkaz na originál zprávám, které ho ještě nemají (shoda titulku s položkou v kanálech) */
+$LINKS = [];
+foreach (glob("$DATA/channels/*.xml.php") ?: [] as $f) { $xml = rd($f); if (!$xml) continue; $d2 = new DOMDocument(); if (!@$d2->loadXML($xml)) continue;
+  foreach ($d2->getElementsByTagName('item') as $it2) { $t2 = $it2->getElementsByTagName('title')->item(0); $l2 = $it2->getElementsByTagName('link')->item(0);
+    if ($t2 && $l2 && preg_match('~^https?://~i', trim($l2->textContent))) $LINKS[] = [norm_tokens(clean_text($t2->textContent, 300)), trim($l2->textContent)]; } }
+
 /* 3) zapsat: běžné do vysílání, citlivé do čekárny (každou zprávu jen jednou) */
 $cfgMax = (int)($cfg['per_run'] ?? 14); $pub = 0; $wait = []; $skip = 0;
-vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip) {
+vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $LINKS) {
+  foreach ($idx['items'] as $bid => $bit) { if (!empty($bit['url']) || !$LINKS) continue; $bt = norm_tokens($bit['title']); if (count($bt) < 3) continue;
+    foreach ($LINKS as [$lt, $lu]) { $sh = count(array_intersect($bt, $lt)); $u = count(array_unique(array_merge($bt, $lt))); if ($u && $sh >= 3 && $sh / $u >= 0.6) { $idx['items'][$bid]['url'] = mb_substr($lu, 0, 500); break; } } }
   foreach ($cand as $k) {
     if (isset($pend['seen'][$k['guid']])) { $skip++; continue; }
     $pend['seen'][$k['guid']] = time();
