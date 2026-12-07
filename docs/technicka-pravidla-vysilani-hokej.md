@@ -142,6 +142,10 @@ Cílová poloha hráče z choreografie je jen přání; skutečný pohyb řídí
 
 Adresa `/?hkdemo=1` pustí ukázkový zápas hned od buly, `/?hkdemo=uvod` i s představením týmů. Při každém spuštění se losuje náhodná sezóna a kolo, takže se hrají vždy jiné týmy, soupisky a průběh (živé vysílání ligy zůstává deterministické podle času, aby všichni diváci viděli totéž). Odehrané klipy se zaznamenávají jako skript: pro každý klip název, skóre, čísla hráčů a snímky po 0,1 s se souřadnicemi [x,y] v metrech a rychlostí v m/s pro H0–H4, A0–A4, GH, GA, R a polohou puku. Tlačítko „Záznam hry (JSON)“ stáhne soubor `zaznam-zapasu-<sezóna>-<kolo>.json` (formát `nase-liga-zaznam-1`).
 
+## 14b. Puk, hokejka a střela
+
+Puk se nepohybuje sám: drží se na čepeli hokejky hráče, který ho vede (mírné kličkování), a odlétá jen po úderu. Přihrávka vychází z čepele přihrávajícího po nápřahu a letí k čepeli příjemce (rychlost asi 17 m/s). Při ztrátě puku jej model dotahuje k novému držiteli rychlostí nejvýš 24 m/s. Střela: střelec se otočí k brance, provede nápřah (asi 0,5 s) a úder, puk opustí jeho čepel a letí se stopou; brankář reaguje. Hokejka má násadu, rukojeť a zahnutou čepel a švihá se podle nápřahu a úderu.
+
 ## 15. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
