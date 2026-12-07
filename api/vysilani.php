@@ -48,6 +48,7 @@ if($a==='seznam'){
   $idx=read_index();$cut=time()-PUBLIC_HOURS*3600;$L=[];
   foreach($idx['items'] as $it){if($it['ts']<$cut)continue;
     $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>$it['host']];
+    if(!empty($it['url']))$o['url']=$it['url'];
     if(!empty($it['reg']))$o['reg']=$it['reg'];
     if(!empty($it['brk']))$o['brk']=1;if(!empty($it['mt']))$o['mt']=$it['mt'];
     if(!empty($it['audio']))$o['audio']=['url'=>'api/vysilani.php?a=zvuk&id='.$it['id'].'&v='.$it['audio']['v'],'dur'=>$it['audio']['dur'],'words'=>$it['audio']['words']];
@@ -110,7 +111,7 @@ if($a==='publikuj'){
       $c=in_array($x['c']??'',$C,true)?$x['c']:'ostatni';
       $old=$idx['items'][$id]??null;if(!$old)$new++;$ids[]=$id;
       $idx['items'][$id]=['id'=>$id,'ts'=>$old['ts']??time(),'c'=>$c,'p'=>slug($x['p']??'info',16)?:'info','t'=>slug($x['t']??'neutral',16)?:'neutral',
-        'title'=>$title,'text'=>$text,'src'=>clean($x['src']??'',300),'host'=>$host,'brk'=>!empty($x['brk']),'mt'=>clean($x['mt']??'',40),
+        'title'=>$title,'text'=>$text,'src'=>clean($x['src']??'',300),'url'=>(preg_match('~^https?://[^\s"<>]+$~i',(string)($x['url']??''))?mb_substr((string)$x['url'],0,500):''),'host'=>$host,'brk'=>!empty($x['brk']),'mt'=>clean($x['mt']??'',40),
         'audio'=>$old['audio']??null,'tr'=>$old['tr']??new stdClass()];$n++;}
   });
   out(['ok'=>true,'n'=>$n,'new'=>$new,'ids'=>$ids]);
