@@ -126,6 +126,14 @@ Datový seznam je v souboru `viewer/hokej.js` (`HIST`). Položky vycházejí z v
 5,23,2010,"Česko v Kolíně nad Rýnem porazilo ve finále Rusko 2:1 a získalo titul mistra světa"
 ```
 
-## 11. Rozšiřování
+## 11. Charakter hráče
+
+Každý hráč má vedle sportovních hodnot i vlastní charakter (`player.kar`), generovaný deterministicky z klíče `"kar"+sezóna-klub-pořadí` samostatným generátorem, takže nijak neovlivňuje výsledky simulace. Pole: **modalita hry** (styl na ledě podle postu), **životní paradigma**, **heslo do zápasu**, **povaha**, **záliba a povolání mimo led**, **původ** (domovská obec klubu), **předzápasový rituál** a volitelná **přezdívka**. Seznamy variant jsou v `KMOD, KPAR, KMOT, KZAL, KPOV, KRIT, KPREZ, KTEM` v `hokej_liga.js`. Všechny hodnoty jsou smyšlené a nesmí odkazovat na skutečné osoby.
+
+## 12. Stránka ligy (/liga/)
+
+Samostatná statická stránka bez databáze a bez AI: engine ligy je vložen přímo do `liga/index.html` (build `viewer/liga/build.py`, spouští ho `package.sh`). Sekce: přehled (tabulka, poslední a nejbližší zápasy, nejlepší hráči), týmy a stránka týmu (klub, trenér a systém, partner označený REKLAMA, lajny, soupiska, zápasy), hráči (hledání, filtry, karta s hodnotami a charakterem), rozpis a výsledky po kolech, play off, statistiky (body, góly, asistence, trestné minuty) a výběr sezóny. Zobrazují se jen odehrané zápasy podle skutečného času. Stránka je označena jako vymyšlená a generovaná počítačem. Struktura je inspirována obvyklým uspořádáním klubových webů velkých lig; nejsou přebírány žádné texty, loga ani obrázky.
+
+## 13. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
