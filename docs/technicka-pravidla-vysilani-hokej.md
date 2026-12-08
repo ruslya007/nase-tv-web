@@ -150,6 +150,8 @@ Puk se nepohybuje sám: drží se na čepeli hokejky hráče, který ho vede (m�
 
 Dřívější „choreografie“ byla nahrazena skutečnou simulací hry (`hokej_game.js`). Celý zápas se při prvním zobrazení odsimuluje (asi 0,5 s) deterministicky podle semínka sezóna/kolo/týmy – bez AI a bez generování za běhu. Statistická simulace (`hokej_liga.js`) dál rozhoduje, KDO střílí, kdo dá gól, kdo je trestán a kdy; engine k tomu odehraje věrohodnou hru: držení puku, přihrávky, přechod do pásma, střela přesně v čase události.
 
+Rozměry branky (engine 2.4): hrací otvor je přesně 1,83 m široký (±0,915 m od osy) jako kreslená branka; brankář se pohybuje jen uvnitř brankoviště (±1,6 m, hloubka 0,9 m před čárou).
+
 Volný puk (engine 2.3): po uvolnění brzdí třecí odpor ledu (1,5 m/s² + 0,13·v), odrazy od mantinelu ubírají polovinu rychlosti, vyhazování (dump) míří do rohu těsně za modrou čárou a střela mimo branku se o konec kluziště zastaví; nejbližší bruslař každého týmu vždy puk honí. Měření na 15 seedech: volné lety nad 25 m kleslo z 324 na 75, nad 40 m z 212 na 8.
 
 Implementovaná pravidla: hřiště 60×30 m (rozměr MS IIHF; pravidla připouštějí 60×26–30 m), rohy zaoblené poloměrem 8,5 m, červená středová čára, modré čáry (neutrální pásmo 17 m), brankové čáry 4 m od mantinelu, brankoviště (půlkruh 1,8 m) a vymezený prostor brankáře (6,8 m na brankové čáře, 8,6 m u mantinelu), středový kruh R 4,5 m, koncové kruhy R 4,5 m s dvojitými značkami 1,7 m a modrými čárami, 5 červených bodů pro vhazování (neutrální body 1,5 m od modré čáry, 14 m od sebe; koncové body 6 m od brankové čáry, 14 m od sebe), brankovými čárami a vhazovacími body (střed, neutrální a koncová pásma); 5 bruslařů + brankář; vhazování po každém přerušení (střed po gólu a na začátku třetin, nejbližší bod v pásmu po zákroku brankáře, po faulu v obranném pásmu provinilce); ofsajd (puk překročí modrou čáru, útočník je v pásmu před pukem → přerušení, vhazování v neutrálním pásmu); icing (puk z vlastní poloviny přejde cizí brankovou čáru, nedotkne se ho nikdo; neplatí v oslabení; vhazování v pásmu provinilého týmu); malý trest 2 min (hráč dojede na trestnou lavici, tým hraje v oslabení 4 na 5, první gól přesilovky trest ukončí); střídání za chodu přes lavičky; zmrzlý puk → přerušení; puk odražený od mantinelu, branky a brankáře. Puk se hýbe jen po úderu hráče (přihrávka, střela, dump) nebo odrazem.
@@ -257,7 +259,7 @@ Nejslabší výsledek: shlukování u puku se zlepšilo jen málo (podíl času 
 | pole | význam |
 |---|---|
 | `format`, `formatVersion` | `"nase-liga-zaznam-3"`, 3 |
-| `engine` | `name`, `version` (verze enginu, nyní 2.3), použitá `rules` (ofsajd iihf/strict, icing, délka prodloužení), `edition` pravidel IIHF a konfigurace ligy |
+| `engine` | `name`, `version` (verze enginu, nyní 2.4), použitá `rules` (ofsajd iihf/strict, icing, délka prodloužení), `edition` pravidel IIHF a konfigurace ligy |
 | `seed` | `S` (sezóna, od 0), `slot` (pořadí utkání), `key` = "S-slot", `rng` (řetězec semínka generátoru: `eng<S>|<slot>|<domácí>|<hosté>`), `hash` (otisk výsledku, FNV-1a, stejný jako potvrzený výsledek na serveru) |
 | `game` | domácí a hosté (id týmů), název, `startEpoch`/`startUtc` (začátek utkání dle rozvrhu) |
 | `teams[2]` | soupisky (brankáři, lajny útočníků a obránců, každý hráč: číslo, jméno, post, věk, ovlivňující schopnosti `ov, att, def, tech, rych, sila, obr, zk, g`, `mask` = maskot s ochranou obličeje) a taktika trenéra (`system`, `tactics`: váhy herních vzorců, tempo, trestnost, délka směny, rozdělení času lajn) |
