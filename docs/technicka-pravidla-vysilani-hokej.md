@@ -246,6 +246,36 @@ Platí jen pro sezóny `S ≥ 1` (volný režim); sezóna 1 se nemění. Hráč 
 
 Nejslabší výsledek: shlukování u puku se zlepšilo jen málo (podíl času s pěti a více hráči do 6 m z 31 % na 29 %) a těsné shluky 4 hráčů do 3,5 m se zhoršily (obranné krytí ve dvojici s útočníkem). Počet trestů vzrostl (osobní krytí vede k více kontaktům). Obojí je zapsáno jako další krok ladění.
 
+## 14f. Záznam utkání – formát `nase-liga-zaznam-3`
+
+Úplný přehratelný zápis celého utkání od prvního vhazování po konec 3. třetiny, případně prodloužení a nájezdy (`hokej_zaznam.js`, objekt `HZ`). Vzniká deterministicky lokálně (bez AI služeb) z výstupu enginu a nahrazuje starší export `nase-liga-zaznam-2` (ten přehrávač stále umí načíst). Velikost: asi 8,5 MB JSON (3 MB po gzipu) na utkání; přehrávač čte i soubory `.json.gz`.
+
+**Obsah souboru**
+
+| pole | význam |
+|---|---|
+| `format`, `formatVersion` | `"nase-liga-zaznam-3"`, 3 |
+| `engine` | `name`, `version` (verze enginu, nyní 2.2), použitá `rules` (ofsajd iihf/strict, icing, délka prodloužení), `edition` pravidel IIHF a konfigurace ligy |
+| `seed` | `S` (sezóna, od 0), `slot` (pořadí utkání), `key` = "S-slot", `rng` (řetězec semínka generátoru: `eng<S>|<slot>|<domácí>|<hosté>`), `hash` (otisk výsledku, FNV-1a, stejný jako potvrzený výsledek na serveru) |
+| `game` | domácí a hosté (id týmů), název, `startEpoch`/`startUtc` (začátek utkání dle rozvrhu) |
+| `teams[2]` | soupisky (brankáři, lajny útočníků a obránců, každý hráč: číslo, jméno, post, věk, ovlivňující schopnosti `ov, att, def, tech, rych, sila, obr, zk, g`, `mask` = maskot s ochranou obličeje) a taktika trenéra (`system`, `tactics`: váhy herních vzorců, tempo, trestnost, délka směny, rozdělení času lajn) |
+| `timing` | `dt` 0,1 s, počet snímků, `simSeconds`, třetiny (0–1200–2400–3600 s), prodloužení (300 s 5 na 5, náhlá smrt), nájezdy, model časomíry |
+| `units` | slovní popis souřadnic a jednotek (viz níže) uvnitř souboru |
+| `frames` | `columns` (názvy 58 sloupců), `rowLength`, `count`, `data` (plochý seznam celých čísel, snímek po snímku) |
+| `events` | všechny události (`t`, `per`, `clock`, `clockText`, `k` + pole události) |
+| `views` | přehledy odvozené z událostí: `kontakty`, `strely`, `preruseni` (kdy se hra zastavila, proč a kdy se obnovila vhazováním), `tresty`, `stridani` (`identity` = kdo je na jaké pozici od kdy, `zmenyLajn`), `skore` (každá změna skóre), `najezdy` |
+| `result`, `score`, `digest` | výsledek (`gh, ga, ot, so, sw, reg`), góly s časy, digest zápasu |
+
+**Souřadnice a jednotky.** Kluziště 60 × 30 m; počátek (0, 0) v rohu u střídaček, osa `x` podél kluziště (0–60 m), osa `y` napříč (0–30 m). Domácí (hráči k = 0–4) útočí směrem +x a brání branku na x = 4; hosté (k = 5–9) útočí směrem −x a brání x = 56. Brankové čáry x = 4 a 56, modré čáry x = 21,5 a 38,5, střed (30, 15). **Poloha je v centimetrech (celá čísla), rychlost v desetinách m/s**, odvozená centrální diferencí poloh sousedních snímků. Hráč mimo hru má x = −5000. Každý snímek obsahuje v pořadí: 10 bruslařů (`x, y, vx, vy`), 2 brankáře (`x, y, vx, vy`), rozhodčího (`x, y`), puk (`x, y, vx, vy`), stav puku (0 vedený/volný, 1 střela), držitele puku (index bruslaře, −1 = volný), časomíru a třetinu. **Čas:** simulační `t` v sekundách (snímek i = i × 0,1 s); `clock` = zbývající čas třetiny (1200 s na třetinu, v prodloužení 300 s; hodiny běží plynule, nezastavují se při přerušení – rozhodnutí ligy), `per` = 1–3, 4 = prodloužení.
+
+**Spuštění a export**
+* `/?hkdemo=1` při každém otevření vygeneruje nové utkání (náhodná sezóna ≥ 1 a kolo) a začne rovnou vhazováním. `/?hkdemo=1&seed=SEZÓNA-SLOT` (například `seed=23456-17`) spustí **stejné utkání znovu** pro ladění; seed je vidět v pravém dolním rohu, odkaz „znovu stejný seed“ je tam také.
+* Tlačítko **⬇ Záznam zápasu (JSON)** v pravém dolním rohu přehrávače stáhne záznam (v ukázce kdykoli, v živém vysílání až po skončení utkání, aby se neprozradil průběh). V detailu utkání na /liga/ (Rozpis a výsledky, Poslední výsledky) je u odehraných utkání odkaz **⬇ záznam**.
+* Tlačítko **⬆ Přehrát záznam** načte stažený soubor (`.json` i `.json.gz`) a přehraje utkání od vhazování do konce **z uložených snímků, ne z enginu**: změna enginu po stažení přehrání neovlivní. Soupiska a taktika uvnitř souboru slouží k archivaci; karty hráčů a komentář okolo zápasu čerpají z aktuálního generátoru ligy, jména a čísla na ledě však berou ze záznamu.
+* **Živá liga:** průběh i herní čas jsou funkcí rozvrhu (`t0` utkání a hodin), nikoli připojení diváka; dva diváci připojení v různém čase proto vidí ve stejné vteřině totéž (stejný herní čas, polohy, skóre). Zpomalené záběry po gólu jsou lokální překryv přehrávače a neovlivní živý čas.
+
+**Ověření** – `node tests/zaznam_format.js`: dvě různé ukázky se liší; dvě spuštění stejného seedu dají shodný soubor; úplnost obsahu (seed, verze, soupisky, taktiky, události, přerušení, tresty, střídání, skóre); stažený soubor po `parse` souhlasí s původním průběhem na 0,5 cm, nezávislý kontrolor nad ním nenachází porušení a digest souhlasí s otiskem; přehrávání po „změně enginu“ (engine nahrazen funkcí, která vyhodí chybu) stále dostane uložené snímky; dvakrát nezávisle spočítané utkání dává v 9 časech (před zápasem, v každé třetině, po konci) stejný herní čas, polohy i skóre.
+
 ## 15. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
