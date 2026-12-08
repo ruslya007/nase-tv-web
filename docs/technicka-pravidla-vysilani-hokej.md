@@ -266,7 +266,7 @@ Nejslabší výsledek: shlukování u puku se zlepšilo jen málo (podíl času 
 | `views` | přehledy odvozené z událostí: `kontakty`, `strely`, `preruseni` (kdy se hra zastavila, proč a kdy se obnovila vhazováním), `tresty`, `stridani` (`identity` = kdo je na jaké pozici od kdy, `zmenyLajn`), `skore` (každá změna skóre), `najezdy` |
 | `result`, `score`, `digest` | výsledek (`gh, ga, ot, so, sw, reg`), góly s časy, digest zápasu |
 
-**Souřadnice a jednotky.** Kluziště 60 × 30 m; počátek (0, 0) v rohu u střídaček, osa `x` podél kluziště (0–60 m), osa `y` napříč (0–30 m). Domácí (hráči k = 0–4) útočí směrem +x a brání branku na x = 4; hosté (k = 5–9) útočí směrem −x a brání x = 56. Brankové čáry x = 4 a 56, modré čáry x = 21,5 a 38,5, střed (30, 15). **Poloha je v centimetrech (celá čísla), rychlost v desetinách m/s**, odvozená centrální diferencí poloh sousedních snímků. Hráč mimo hru má x = −5000. Každý snímek obsahuje v pořadí: 10 bruslařů (`x, y, vx, vy`), 2 brankáře (`x, y, vx, vy`), rozhodčího (`x, y`), puk (`x, y, vx, vy`), stav puku (0 vedený/volný, 1 střela), držitele puku (index bruslaře, −1 = volný), časomíru a třetinu. **Čas:** simulační `t` v sekundách (snímek i = i × 0,1 s); `clock` = zbývající čas třetiny (1200 s na třetinu, v prodloužení 300 s; hodiny běží plynule, nezastavují se při přerušení – rozhodnutí ligy), `per` = 1–3, 4 = prodloužení.
+**Souřadnice a jednotky.** Kluziště 60 × 30 m; počátek (0, 0) v rohu u střídaček, osa `x` podél kluziště (0–60 m), osa `y` napříč (0–30 m). Domácí (hráči k = 0–4) útočí směrem +x a brání branku na x = 4; hosté (k = 5–9) útočí směrem −x a brání x = 56. Brankové čáry x = 4 a 56, modré čáry x = 21,5 a 38,5, střed (30, 15). **Poloha je v centimetrech (celá čísla), rychlost v desetinách m/s**, odvozená centrální diferencí poloh sousedních snímků. Hráč mimo hru má x = −5000. Každý snímek obsahuje v pořadí: 10 bruslařů (`x, y, vx, vy`), 2 brankáře (`x, y, vx, vy`), rozhodčího (`x, y`), puk (`x, y, vx, vy`), stav puku (0 vedený/volný, 1 střela), držitele puku (index bruslaře, −1 = volný), časomíru a třetinu. **Čas:** simulační `t` v sekundách (snímek i = i × 0,1 s); `clock` = zbývající čas třetiny (1200 s na třetinu, v prodloužení 300 s; hodiny se zastaví při přerušení a rozběhnou vhozením, třetina končí na 00:00 – viz 14g, `HZ.clockRun`), `per` = 1–3, 4 = prodloužení.
 
 **Spuštění a export**
 * `/?hkdemo=1` při každém otevření vygeneruje nové utkání (náhodná sezóna ≥ 1 a kolo) a začne rovnou vhazováním. `/?hkdemo=1&seed=SEZÓNA-SLOT` (například `seed=23456-17`) spustí **stejné utkání znovu** pro ladění; seed je vidět v pravém dolním rohu, odkaz „znovu stejný seed“ je tam také.
@@ -275,6 +275,31 @@ Nejslabší výsledek: shlukování u puku se zlepšilo jen málo (podíl času 
 * **Živá liga:** průběh i herní čas jsou funkcí rozvrhu (`t0` utkání a hodin), nikoli připojení diváka; dva diváci připojení v různém čase proto vidí ve stejné vteřině totéž (stejný herní čas, polohy, skóre). Zpomalené záběry po gólu jsou lokální překryv přehrávače a neovlivní živý čas.
 
 **Ověření** – `node tests/zaznam_format.js`: dvě různé ukázky se liší; dvě spuštění stejného seedu dají shodný soubor; úplnost obsahu (seed, verze, soupisky, taktiky, události, přerušení, tresty, střídání, skóre); stažený soubor po `parse` souhlasí s původním průběhem na 0,5 cm, nezávislý kontrolor nad ním nenachází porušení a digest souhlasí s otiskem; přehrávání po „změně enginu“ (engine nahrazen funkcí, která vyhodí chybu) stále dostane uložené snímky; dvakrát nezávisle spočítané utkání dává v 9 časech (před zápasem, v každé třetině, po konci) stejný herní čas, polohy i skóre.
+
+## 14g. Režie vysílání, ledová plocha a zvuky
+
+**Kamera.** Hlavní kamera ukazuje kluziště ze tří čtvrtin (mírné zešikmení perspektivy, `SHR` = 0,08) a drží puk s předstihem ve směru jeho pohybu (rychlost z nahrávky, předstih nejvýše 6 m); svisle sleduje puk jen mírně. Detailní záběry se volí podle zapsaných událostí a vždy ukazují příčinu i následek:
+
+| Událost | Záběr | Co je vidět |
+|---|---|---|
+| `shot` (−1,0 až +1,8 s) | `shot` – těžiště mezi střelcem a brankou, zvětšení podle vzdálenosti | napřáhnutí, kontakt hole s pukem, stopa střely, reakce brankáře |
+| `feint` (−0,8 až +1,1 s) | `feint` – na hráče s pukem | finta a obcházený soupeř |
+| `pen` (−1,3 až +1,9 s) | `foul` – těžiště mezi provinilcem a soupeřem | konkrétní kontakt a pád soupeře |
+| `goal` (0 až +3 s) | `goalcam` – před brankou | světlo, brankář v síti, oslava |
+
+**Přerušení.** Hvizd, gesto rozhodčího, titulek a zastavení časomíry vycházejí ze stejného časového bodu události (`HZ.stopT`): ofsajd, icing, zadržený puk a gól v čase události, trest 0,3 s po kontaktu a zadržený puk 0,25 s po zákroku (reakce rozhodčího). Titulek je česky podle druhu události (ofsajd, icing, zadržený puk, malý trest s druhem přestupku a čísly obou hráčů). Hodiny se zastaví a rozběhnou vhozením (`drop`); zobrazený čas je poměr odehrané doby třetiny, takže každá třetina končí přesně na 00:00, v prodloužení běží 5:00 odehrané doby (`HZ.clockRun`, ve snímcích i událostech záznamu). Při zastaveném čase svítí hodiny žlutě se symbolem ⏸.
+
+**Trest.** Konkrétní kontakt (`pen`: provinilec `pk`, poražený `v`, druh `ft`) se v přenosu i ve zpomaleném záběru zvýrazní spojnicí obou hráčů, kruhem a nápisem „KONTAKT · druh“; provinilec provede pohyb hole podle druhu (krosček, hákování, podražení, vysoká hůl, držení, bodyček) a poražený padá podle síly kontaktu.
+
+**Gól.** Světlo za brankou, siréna a ovace diváků, skóre, střelec a zapsané asistence mají společný čas gólu v záznamu. Zpomalený záběr následuje po oslavě (gól 3,4 s, trest 1,4 s, ofsajd a icing 2,2 s), jede rychlostí 0,6–0,7×, mezi živým vysíláním a záběrem je krátký přechod a vrací se nejpozději 0,8 s před dalším vhazováním; když na záběr nezbývá aspoň 2 s záznamu, vynechá se.
+
+**Branky a značení.** Přední tyče stojí přesně na brankové čáře (x = 4 m a 56 m), síť je 1,83 m široká, 1,22 m vysoká a u země 1,12 m hluboká (IIHF). Všechny čáry se kreslí jako lomená čára přes projekci, takže středový bod (30; 15) leží přesně na středové čáře při jakékoli poloze kamery (kontrola: odchylka < 1 px).
+
+**Reklamy a slogany na ledě.** Pravidlo IIHF 1.1: loga na ledě nesmějí zasahovat do značení; při návrhu jsme se řídili i praxí lig (nejméně 0,3 m od čáry; reklamní plochy: kruhy, střed, pásma v neutrální zóně). Výchozí rozmístění: střed (domácí | hosté, NAŠE | LIGA, obojí mimo červenou čáru), kruhy obranných pásem (slogan klubu, sponzor s popiskem REKLAMA), dvě pásma v neutrální zóně (Naše TV; sponzor domácích s popiskem REKLAMA). Vlastní rozmístění: `rink.iceAds = [{x, y, w, h, txt, col, tag, a}]` nebo `HkClip.iceAds` (pole nebo funkce `rk → pole`); souřadnice v metrech, `tag` je popisek pod textem (u sponzorů „REKLAMA“), `a` průhlednost. Slogan klubu lze zadat polem `slogan` u klubu (jinak „<přezdívka> do toho!“).
+
+**Zvuk.** Komentář (hlas) a zvuky haly (píšťalka, siréna gólu, ovace, úder hole do puku, zákrok) mají dvě nezávislá tlačítka (🎙 Komentář, 🏟 Zvuky haly; i v ovládání přehrávače). Zvuky haly se přehrávají v čase zapsané události; při připojení uprostřed zápasu nebo posunu v čase se zvuky starších událostí nespouštějí.
+
+**Ověření v prohlížeči** (Chrome, `?hkdemo=1&seed=…&hkdebug=1`; `HkClip.trace` zapisuje spuštěné zvuky, nikam se neposílá): zákrok (střela → zákrok → hvizd → zadržený puk, čas stojí), gól (světlo, siréna, skóre, střelec, asistence, zpomalený záběr, návrat), ofsajd (hvizd, gesto, titulek, čas stojí, obnovení vhozením), krosček (kontakt, trest, zpomalený záběr). Zvuk byl ověřen technicky (vytvoření oscilátorů Web Audio ve správném čase, vypnutí tlačítkem); poslechem ověřit nelze, takže hlasitost a barva tónu zůstávají otevřené.
 
 ## 15. Rozšiřování
 
