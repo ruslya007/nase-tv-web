@@ -1,6 +1,6 @@
 # Technická pravidla vysílání – Hokejová liga (kanál Naší TV)
 
-*Tento dokument se generuje přímo ze zdrojového kódu (`viewer/gen_docs.js`), takže odpovídá skutečné funkci. Verze ze dne 2026-12-07.*
+*Tento dokument se generuje přímo ze zdrojového kódu (`viewer/gen_docs.js`), takže odpovídá skutečné funkci. Verze ze dne 2026-12-08.*
 
 ## 1. Základní zásady (neměnné)
 
@@ -152,7 +152,7 @@ Dřívější „choreografie“ byla nahrazena skutečnou simulací hry (`hokej
 
 Implementovaná pravidla: hřiště 60×26 m s modrými a červenou čárou, brankovými čárami a vhazovacími body (střed, neutrální a koncová pásma); 5 bruslařů + brankář; vhazování po každém přerušení (střed po gólu a na začátku třetin, nejbližší bod v pásmu po zákroku brankáře, po faulu v obranném pásmu provinilce); ofsajd (puk překročí modrou čáru, útočník je v pásmu před pukem → přerušení, vhazování v neutrálním pásmu); icing (puk z vlastní poloviny přejde cizí brankovou čáru, nedotkne se ho nikdo; neplatí v oslabení; vhazování v pásmu provinilého týmu); malý trest 2 min (hráč dojede na trestnou lavici, tým hraje v oslabení 4 na 5, první gól přesilovky trest ukončí); střídání za chodu přes lavičky; zmrzlý puk → přerušení; puk odražený od mantinelu, branky a brankáře. Puk se hýbe jen po úderu hráče (přihrávka, střela, dump) nebo odrazem.
 
-Fyzika: bruslař nejvýše asi 9 m/s a zrychlení 5,5 m/s², brankář 3,5 m/s; při zápisu se měří maximum rychlosti (test: 8,8 m/s). Z každého zápasu vzniká záznam (formát `nase-liga-zaznam-2`: snímky po 0,1 s – kdo kde je, puk, brankáři, rozhodčí, seznam událostí a obsazení čísel dresů), který přehrávač kreslí přímo; stáhnout ho lze z ukázkového zápasu. Zbývá doladit: zákaz zbytečného hromadění hráčů u puku, více druhů taktiky podle trenérů, odložený trest.
+Fyzika: bruslař nejvýše asi 9 m/s a zrychlení 5,5 m/s², brankář 3,5 m/s; při zápisu se měří maximum rychlosti (test: 8,8 m/s). Z každého zápasu vzniká záznam (formát `nase-liga-zaznam-2`: snímky po 0,1 s – kdo kde je, puk, brankáři, rozhodčí, seznam událostí a obsazení čísel dresů), který přehrávač kreslí přímo; stáhnout ho lze z ukázkového zápasu. Rozhodčí při každém přerušení (ofsajd, icing, trest, zadržený puk, gól) zapíská (zvuk se řídí tlačítkem hlasu), zvedne ruku podle signálu (ofsajd vodorovně, icing a trest nahoru, gól ukazuje do branky) a objeví se titulek s vysvětlením. Po gólu a po zadržení puku brankářem se v době přerušení pustí opakování akce zpomaleně (rychlost 0,6–0,7×) s plakátkem „Opakování“ a přechodovým stěrem; hráči občas předvedou kličku (finta) – obránce je krátce zpomalen a titulek ji označí. Zbývá doladit: zákaz zbytečného hromadění hráčů u puku, více druhů taktiky podle trenérů, odložený trest.
 
 ## 15. Rozšiřování
 
