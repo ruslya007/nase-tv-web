@@ -107,23 +107,14 @@ V přestávce se střídá rozhovor ve studiu s vymyšlenou bývalou hvězdou (v
 
 ## 10. Historická výročí (použitý seznam)
 
-Datový seznam je v souboru `viewer/hokej.js` (`HIST`). Položky vycházejí z veřejně známých údajů (výsledky finále z let 1998, 2000, 2001, 2005 a 2010 byly ověřeny v otevřených zdrojích); ostatní položky je třeba před dalším rozšiřováním ověřit. Nové položky smí přibýt jen po ověření ve spolehlivém zdroji.
+Datový seznam je v souboru `viewer/hokej.js` (`HIST`). Každá položka nese datum a zdroj, ověřený v prosinci 2026 (finále MS 2001, 2005 a 2010, první halový zápas 1875, oznámení Stanley Cupu 1892); neověřené položky byly odstraněny. Vysílání čte datum i zdroj z téhož seznamu. Nové položky smí přibýt jen po ověření ve spolehlivém zdroji.
 
 ```
-3,3,1875,"v Montrealu se hrál první organizovaný zápas v hale, na zimním stadionu Victoria"
-3,18,1892,"lord Stanley oznámil, že daruje pohár pro nejlepší kanadský tým, dnešní Stanley Cup"],
-    [5,15,1908,"v Paříži vznikla Mezinárodní hokejová federace IIHF"
-12,19,1917,"se hrály první zápasy NHL"
-9,28,1972,"Paul Henderson v Moskvě rozhodl osmý zápas Série století mezi Kanadou a Sovětským svazem"],
-    [2,22,1980,"američtí hráči v Lake Placid porazili na olympiádě Sovětský svaz, zápas, kterému se říká zázrak na ledě"
-2,22,1998,"Česko v Naganu vyhrálo olympijský turnaj, finále s Ruskem skončilo 1:0 a v bráně stál Dominik Hašek"],
-    [4,18,1999,"Wayne Gretzky odehrál poslední zápas své kariéry v NHL"
-5,14,2000,"Česko v Petrohradě porazilo ve finále mistrovství světa Slovensko 5:3"
-5,13,2001,"Česko v Hannoveru porazilo Finsko 3:2 v prodloužení a získalo třetí titul mistra světa v řadě"],
-    [2,24,2002,"Kanada vyhrála olympijský turnaj v Salt Lake City, poprvé po padesáti letech"
-5,15,2005,"Česko ve Vídni vyhrálo mistrovství světa a brankář Tomáš Vokoun nulou ve finále"],
-    [2,28,2010,"Sidney Crosby ve Vancouveru rozhodl olympijské finále v prodloužení"
-5,23,2010,"Česko v Kolíně nad Rýnem porazilo ve finále Rusko 2:1 a získalo titul mistra světa"
+3,3,1875,"v Montrealu se na Victoria Skating Rink hrál první zaznamenaný organizovaný zápas v hale","Montreal Gazette 3. 3. 1875; IIHF uznává zápas jako první organizovaný; Wikipedie: First indoor ice hockey game"],
+    [3,18,1892,"lord Stanley oznámil, že daruje pohár pro nejlepší hokejový tým Kanady, dnešní Stanley Cup","NHL.com (125 let Stanley Cupu); The Canadian Encyclopedia"],
+    [5,13,2001,"Česko v Hannoveru porazilo Finsko 3:2 v prodloužení a vyhrálo mistrovství světa potřetí v řadě","IIHF (statistiky MS 2001); Radio Prague International"],
+    [5,15,2005,"Česko ve Vídni porazilo ve finále mistrovství světa Kanadu 3:0, brankář Tomáš Vokoun chytil 29 střel","IIHF; Wikipedie: 2005 IIHF World Championship final; UPI 15. 5. 2005"],
+    [5,23,2010,"Česko v Kolíně nad Rýnem porazilo ve finále mistrovství světa Rusko 2:1","IIHF Game Summary č. 56 (stats.iihf.com); Wikipedie: 2010 IIHF World Championship final"
 ```
 
 ## 11. Charakter hráče
@@ -306,6 +297,13 @@ Nejslabší výsledek: shlukování u puku se zlepšilo jen málo (podíl času 
 **Zvuk.** Komentář (hlas) a zvuky haly (píšťalka, siréna gólu, ovace, úder hole do puku, zákrok) mají dvě nezávislá tlačítka (🎙 Komentář, 🏟 Zvuky haly; i v ovládání přehrávače). Zvuky haly se přehrávají v čase zapsané události; při připojení uprostřed zápasu nebo posunu v čase se zvuky starších událostí nespouštějí.
 
 **Ověření v prohlížeči** (Chrome, `?hkdemo=1&seed=…&hkdebug=1`; `HkClip.trace` zapisuje spuštěné zvuky, nikam se neposílá): zákrok (střela → zákrok → hvizd → zadržený puk, čas stojí), gól (světlo, siréna, skóre, střelec, asistence, zpomalený záběr, návrat), ofsajd (hvizd, gesto, titulek, čas stojí, obnovení vhozením), krosček (kontakt, trest, zpomalený záběr). Zvuk byl ověřen technicky (vytvoření oscilátorů Web Audio ve správném čase, vypnutí tlačítkem); poslechem ověřit nelze, takže hlasitost a barva tónu zůstávají otevřené.
+
+## 14h. Úvod, studio a stránka /liga/
+
+- **Úvod** (`?hkdemo=uvod`, v živém vysílání před zápasem): historická událost se zdrojem, domácí a hosté (každý tým přesně 60 s: první pětka a brankář s čísly a živými portréty), statistiky; po plánovaném úvodu následuje přechod na buly. `/?hkdemo=1` otevře zápas přímo.
+- **Moderátor** je ve studiu, v přestávkách a v rozhovorech s vymyšlenými bývalými hráči. **Charakterová poznámka** hráče, který právě zasáhl do děje, se vysílá v krátké pauze; každé pole charakteru se u hráče použije nejvýš jednou, stejný hráč ani pole nejde dvakrát po sobě a vstupy se kontrolují proti opakování.
+- **Studio** má pozadí plné arény (tribuny, mantinel, led). **Rolba** jede přední částí napřed v plynulých obloucích, personál u branek pracuje s lopatami. Reklamní pás používá `ADS` (jen schválené položky), jinak označený náhradní text.
+- **/liga/**: vstup do aktuálního zápasu, detail utkání `#/zapas/SEZÓNA/SLOT` (průběh, brankáři, přehrání záznamu `/?hkdemo=1&seed=SEZÓNA-SLOT` u základní části, JSON záznam), brankářské statistiky (zákroky, góly, úspěšnost) a odkazy mezi hráčem, týmem a zápasy. Statistiky se počítají ze stejných událostí `g.ev` jako ve vysílání.
 
 ## 15. Rozšiřování
 
