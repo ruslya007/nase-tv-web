@@ -305,6 +305,13 @@ Nejslabší výsledek: shlukování u puku se zlepšilo jen málo (podíl času 
 - **Studio** má pozadí plné arény (tribuny, mantinel, led). **Rolba** jede přední částí napřed v plynulých obloucích, personál u branek pracuje s lopatami. Reklamní pás používá `ADS` (jen schválené položky), jinak označený náhradní text.
 - **/liga/**: vstup do aktuálního zápasu, detail utkání `#/zapas/SEZÓNA/SLOT` (průběh, brankáři, přehrání záznamu `/?hkdemo=1&seed=SEZÓNA-SLOT` u základní části, JSON záznam), brankářské statistiky (zákroky, góly, úspěšnost) a odkazy mezi hráčem, týmem a zápasy. Statistiky se počítají ze stejných událostí `g.ev` jako ve vysílání.
 
+## 14i. Klubové stránky, fórum a hlasování
+
+- **Klubová stránka** (`/liga/#/tym/N`): týdenní rozpis, domácí aréna, klubové barvy (původní kresba, bez cizích log), profil trenéra, doprovodný tým roztleskávaček, **fanshop jako katalog** (nic se neprodává) a fórum. Údaje o kapacitě arény, věku trenéra apod. jsou vygenerované a označené jako vymyšlené; názvy obcí zůstávají skutečné.
+- **Fórum s premoderací** (`api/forum.php`, úložiště `lib/vstore.php` + studiová relace `ntv_ok`): odeslaný příspěvek je „čeká“, veřejně se zobrazí až po schválení (`/api/forum.php?a=admin`, jen studio). Zamítnutý se nikdy nezobrazí. Odkazy, e-maily a telefony se nepřijímají, skryté pole zachytává roboty, neukládá se IP. Zveřejnění vyžaduje zaškrtnutý souhlas.
+- **Pokřiky** „Střílej!“, „Do toho!“ a „Bránit!“ mají viditelnou odezvu: nápis, povzbuzení domácích nebo hostů a reakci trenéra. Bez zapnutého hlasování jsou jen kulisa a zápas se nemění; je pro všechny diváky stejný.
+- **Volitelný režim hlasování** (`api/trener.php`, ve výchozím stavu vypnuto, zapíná studio): jen testovací utkání `/?hkdemo=1&seed=S-K&vote=ČÍSLO`. Rozhodovací okamžiky jsou v herních sekundách 300, 600, 900, 1500, 1800, 2100, 2700, 3000, 3300; hlasování se uzavře 12 s před okamžikem, výsledek (většina za každou stranu, remíza = beze změny) zapíše server do společného logu a engine ho uplatní jako trenérské rozhodnutí (Střílej! +35 % střelecké šance, Do toho! +12 %, Bránit! −18 % vlastní a −14 % soupeřova). Čas a log jsou společné, takže všichni diváci vidí stejnou událost i stav; záznam obsahuje blok `hlasovani` a není potvrzeným výsledkem ligy. Test: `node tests/hlasovani.js`.
+
 ## 15. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
