@@ -162,6 +162,50 @@ Opakování a gólový moment: po gólu se rozsvítí brankové světlo a síť 
 
 **Nezávislá kontrola pravidel.** Soubor `tests/kontrola_pravidel.js` čte jen záznam zápasu (polohy a události), ne vnitřek enginu, a měří rychlosti, hranice kluziště a rohů, počty hráčů na ledě proti trestům, ofsajdy (puk musí celý přejít modrou čáru, dotyk čáry je neutrální pásmo), vhazování, branky a trestné lavice. Aktuální známé odchylky: u ofsajdů se zhruba 3 na zápas nepískají a 1 se pískne zbytečně, útočníci jich způsobují příliš mnoho (zhruba 20–30 na zápas, v reálu jen několik), krátké skoky rychlosti kolem 11–13 m/s při nástupu na trestnou lavici a občas vhazování, při němž střed není přesně u bodu.
 
+## 14d. Výsledek jen z platných událostí na ledě (od sezóny 2)
+
+**Co se změnilo.** Dosud (sezóna 1) statistická simulace předem určila výsledek, události a střelce a engine k nim „dohrál" hru; rozhodnutí o ofsajdu se u předem označeného gólu potlačovalo a puk se mohl přemístit ke střelci. Od sezóny 2 (interně `S=1`) to neplatí: `HG.play(game,S,{free:1})` nic neplánuje, nepotlačuje a nepřemisťuje puk za účelem výsledku. Gól vznikne jen tehdy, když střela nebo jiné zahrání puku **fyzicky** přejde brankovou čáru mezi tyčemi a rozhodčí ho podle pravidel uzná. Schopnosti hráčů (útok, technika, rychlost, obrana, brankář), taktiky trenérů (`EP.SYS`: váhy hry, útok, obrana, tempo, tresty, střídání) a náhoda (deterministické semínko) ovlivňují jen **rozhodování a pravděpodobnost** jednotlivých akcí: kdo střílí, zda střela jde mimo, bude zablokována, chycena, nebo skončí v síti, zda dojde k přestupku.
+
+**Odvozování.** Skóre, střelce, asistence (nejvýše dvě, řetěz přihrávek týmu střelce nepřerušený držením soupeře, odrazem soupeře nebo přerušením hry), tresty, střely, zákroky a tabulka se odvozují z potvrzeného záznamu utkání funkcemi `HD.make`, `HD.goals` a `HD.assists` (`hokej_digest.js`). Přehrávač počítá skóre ze stejných událostí `goal` a asistence bere z `HD.assists`; /liga/ čte výsledek, události `g.ev` a tabulku z uloženého digestu. Digest nese otisk (FNV-1a) a pravidla, podle kterých zápas vznikl.
+
+**Ukládání a potvrzení.** Celý zápas se v prohlížeči spočítá za 0,4–0,9 s, celá sezóna (264 zápasů + play off) by ale trvala minuty, a proto výsledky ukládá server: `api/liga_vysledky.php` (GET veřejně, bez cookies a bez záznamu návštěvníků; POST jen se zapisovacím klíčem). Server přijme digest až po skutečném konci zápasu (`425`, pokud zápas ještě neskončil), zkontroluje jeho vnitřní shodu (součet gólů, průběh skóre, nejvýše dvě asistence, rozhodnutí po prodloužení o jeden gól) a **jednou uložený výsledek se už nikdy nemění** (`409`). Zapisovací klíč není v repozitáři; leží na serveru v `data/liga/klic.php`. Oficiálním zapisovatelem je skript `viewer/tools/zapisovatel.js` (spustí tentýž engine a pošle digest; klíč čte jen z proměnné prostředí `LIGA_KLIC`). Zápas, který nemá potvrzený záznam, se v /liga/ nezapočítá (zobrazí se bez výsledku) a série play off čekají na potvrzené zápasy.
+
+**Od kdy platí a co zůstává.** Hranice je v konfiguraci `HK.RULES.freeFromSeason = 1`. Sezóna 1 (interně `S=0`, od 8. 12. 2026 0:00 UTC) a všechny zápasy, které se v ní už odehrály, zůstávají **beze změny** – tabulka, výsledky, statistiky i záznamy jsou zachovány tak, jak byly odvysílány. Nová pravidla a ukládání se použijí **od prvního zápasu sezóny 2** (slot 0), který začíná **9. 1. 2027 v 14:30 UTC (15:30 SEČ)**, tj. až s oficiálním začátkem sezóny; dříve se nic neukládá. Server odmítne zápis výsledku z jakékoli sezóny `< 1`.
+
+### Použité vydání pravidel IIHF a ustanovení
+
+Zdroj: *IIHF Official Rule Book 2026/27*, verze 1.0 (červen 2026), oficiální PDF Mezinárodní federace ledního hokeje. Poznámka k ověření: text pravidel byl čten přes shrnující čtečku PDF (přímé adresy jednotlivých stránek pravidel 76, 78 a 81 nebyly dostupné), proto jsou čísla ustanovení uvedena tak, jak je čtečka vrátila; před ostrým provozem je vhodné je ještě jednou porovnat s tištěným vydáním.
+
+| Oblast | Ustanovení | Jak je v enginu |
+|---|---|---|
+| Body vhazování | 1.9, 76.1, 76.2 | středový bod (30 cm, kruh 4,50 m); neutrální body 60 cm, 1,50 m od modré čáry, 14,0 m od sebe; koncové body 60 cm, kruh 4,50 m; brankář nevhazuje; po trestu vhazuje útočící tým v koncovém pásmu provinilého týmu (výjimky pro trest po gólu a na začátku/konci periody → střed), po neplatném gólu v neutrálním pásmu |
+| Vhazující | 76.3–76.7 | vhazuje první dostupný hráč v pořadí středních útočníků; ostatní stojí ≥ 4,5 m; puk se pouští až po zaujetí pozic (kontrolor ověřuje vzdálenost vhazujících ≤ 2,6 m od bodu) |
+| Platnost gólu | 78.1–78.5 | gól jen přejde-li puk čáru mezi tyčemi; neplatný při zpožděném ofsajdu; max. dvě asistence; neuznání gólu po úmyslném odrazu apod. engine nemodeluje (není rozlišení rukou/brusle) |
+| Zakázané uvolnění | 81.1, 81.2, 81.5, 81.6 | puk z vlastní poloviny přejde cizí brankovou čáru mimo tyče bez dotyku; jen když tým není v početní nevýhodě; po odrazu od soupeře (odraz se nepočítá jako střela) se neuplatní; vhazování v koncovém pásmu provinilého týmu |
+| Ofsajd | 83.1–83.7 | viz níže |
+| Zmrazený puk | 85.2 | vhazování v pásmu bránícího |
+| Tresty | 15.2, 15.4, 15.5, 16.1, 16.2, 18.2, 19.1, 19.4, 26.1, 26.2, 35.1 | menší trest 2:00 bez náhradníka; končí gólem soupeře při početní výhodě (nejdříve odpykaný trest, ne při nájezdu); vždy ≥ 3 hráči v poli; početní stav `str` v záznamu |
+| Prodloužení | 84.3, 8.1, 9.6 | 5 minut do prvního gólu (`RUL.ot = 300`), poté nájezdy |
+
+**Ofsajd – okamžitý × signalizovaný.** Režim se volí v konfiguraci `HK.RULES.offside`:
+
+* `"iihf"` (výchozí) – **zpožděný (signalizovaný) ofsajd** 83.3–83.5: útočník je před pukem při vstupu do pásma → záznam `offsideSignal`, hra pokračuje. Vyklizení (`offsideClear`): „puk opustil pásmo" (puk i s obranou ven), nebo „hráči opustili pásmo" (všichni provinilci zpět za čáru; engine toleruje 0,45 m, kontrolor 0,8 m). Píšťalka (`offside` + `offsideBy`) při dotyku puku útočníkem, přihrávce/držení útočníkem, a po 8 s nevyklizeného stavu („nevyklizeno"). Střela útočníka za signalizovaného ofsajdu zastaví hru okamžitě; gól ze střely vypálené **před** signálem (přes modrou čáru za letu) se neuznává (`nogoal`, 83.4). Vhazování (83.6): puk vnesený přes čáru → bod u modré čáry za neutrálním pásmem; puk střelený/přihraný dovnitř → bod v pásmu původu, kde provinilý tým získá nejméně území.
+* `"strict"` – **vlastní přísnější režim ligy, odchylka od pravidel IIHF**: okamžité přerušení při jakémkoli vstupu útočníka před pukem (`offsideBy` s `mode:"strict"`). Je to výslovně označené nastavení; do vysílání se zapíná jen rozhodnutím ligy a každý záznam nese v události `rules` režim, podle kterého vznikl.
+* **Puk opustí pásmo a vrátí se:** vyklizení ruší původní signál; nový vstup je nový posuzovaný vstup (nový signál, bez ohledu na dřívější).
+
+**Konfigurace** (`HK.RULES`): `freeFromSeason`, `offside` (`iihf`/`strict`), `ot` (délka prodloužení v s), `icing` (zapnout zakázané uvolnění), `minor` (menší trest v s hrací doby), `storeUrl`, `edition`. Záznam nese použitá pravidla v události `rules`.
+
+**Zjednodušení, která platí pro ligu** (nejde o pravidla IIHF): hodiny běží bez zastavení (menší trest = 120 s plynulého času); zpožděné tresty se nemodelují (okamžitá píšťalka); „bránění nositeli puku" u zpožděného ofsajdu se nemodeluje (jen dotyk); prodloužení se hraje 5 na 5; **nájezdy nejsou fyzický děj**, jsou jediným prvkem, který se losuje podle schopností střelce a brankáře (události `so`); výška břevna se v dvourozměrném modelu neověřuje; vhazování po trestu používá jen koncové pásmo provinilého týmu bez výjimky neutrálního pásma; zkušební odražení puku (bez střelce) se neposuzuje jako střela.
+
+### Ověřování
+
+* `tests/kontrolor.js` – **nezávislý kontrolor**: čte jen záznam (`F`, `EL`, `IDS`), ne vnitřek enginu, a z poloh hráčů a puku sám posuzuje: rychlosti a hranice kluziště, vstupy do pásma a ofsajd (včetně nepísknutého a neoprávněného), vyklizení, platnost gólů a neplatných gólů, puk v brance bez gólu, zakázané uvolnění a jeho výjimky, body vhazování podle příčiny přerušení, trest (doba 120 s, ukončení gólem, početní stav) i souhlas součtu gólů s výsledkem.
+* `tests/scenare.js` – reprodukovatelné scénáře (pevné rozestavění a příkazy, všechno ostatní rozhodují pravidla): platný vstup do pásma, ofsajd před střelou, střela za letu při ofsajdu (neplatný gól), střelba při signalizovaném ofsajdu, běžný platný gól, ofsajd v režimu `strict`, vyklizení pukem a hráči, puk opustí pásmo a vrátí se, zakázané uvolnění a výjimka v oslabení, konec přesilovky časem a gólem. Každý scénář soudí kontrolor i očekávání čtená ze záznamu.
+* `tests/porovnani_seedu.js` – na 12 pevných seedech (sezóna, slot) porovná skóre v záznamu (`EL`, `RES`), v přehrávači (stejná smyčka přes události `goal`) a v /liga/ (výsledek, statistiky hráčů, trestné minuty, řádek tabulky a body), totožnost střelců a determinismus (dvojí výpočet = stejný otisk).
+* `tests/kontrola_zaznamu.js [sezóna] [počet] [rozestup]` – spustí zápasy a vypíše nálezy kontrolora; poslední plošný běh (16 sezón × 8 zápasů, různé rozestupy) skončil bez nálezů.
+
+Poslední kalibrace (32 zápasů): průměrně 4,6 gólu, 59 střel a 5 trestů na zápas, 22 % zápasů do nájezdů (prodloužení 5 na 5 je nízkogólové).
+
 ## 15. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
