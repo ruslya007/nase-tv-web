@@ -206,6 +206,46 @@ Zdroj: *IIHF Official Rule Book 2026/27*, verze 1.0 (červen 2026), oficiální 
 
 Poslední kalibrace (32 zápasů): průměrně 4,6 gólu, 59 střel a 5 trestů na zápas, 22 % zápasů do nájezdů (prodloužení 5 na 5 je nízkogólové).
 
+## 14e. Pohyb hráčů ve volném režimu (od sezóny 2)
+
+Platí jen pro sezóny `S ≥ 1` (volný režim); sezóna 1 se nemění. Hráč bez puku už netíhne k puku, ale plní roli (`targetFree` v `hokej_game.js`):
+
+* **Nositel puku** hledá cestu a přihrávku podle užitku: přihrávka se hraje jen když spoluhráč získá lepší střeleckou pozici (vzdálenost a úhel k brance), je volná dráha a technika přihrávajícího/přijímajícího to dovolí. Zpětná přihrávka tomu, kdo mu právě přihrál (do 4 s), je penalizována. Dřívější náhodné „cyklování“ bez účelu bylo odstraněno.
+* **Spoluhráči** jsou rozmístěni: nejbližší útočník nabízí (3,5 m za a ~7 m do strany od nositele), druhý jde do slotu, třetí na slabou stranu, obránci drží modrou čáru; v neutrálním pásmu jsou útočníci na třech drahách a obránci kryjí zády. Hráč bez puku drží od puku nejméně 6,2 m (výjimka: clona před brankou, obránci v brankovišti, oslabení). Před nájezdem přes modrou čáru zůstávají útočníci za ní, dokud nenajede puk.
+* **Obránci** drží spojnici puk–brána (5,5–13 m od branky), před brankou kryjí slot; útočníci hlídají nejbližší hrozbu na straně branky. Po ztrátě puku se tým okamžitě přepne na obranné role (návrat k brance), odražený puk řeší nejbližší hráč každého týmu a ostatní drží krytí.
+* **Brankář** dál upravuje příčné postavení podle polohy puku (do ±1,5 m od středu branky); úhel střely před výstřelem se nově nemodeluje (zůstává jako další krok).
+* **Oslabení:** tým v oslabení hraje kompaktní „box“ (4 hráči) nebo trojúhelník (3 hráči) před brankou a nechodí za pukem do rohů; tlačí jen nejbližší hráč na nositele ve slotu.
+
+**Vliv trenéra** (`EP.SYS`, měřitelný):
+* **Výběr lajn** – dosavadní váhy `toi`/`dp` (rozdělení času na ledě).
+* **Délka střídání** – nové pole `shift` (s): kanadský 40, ruský 46, finský 50, kontraútok 38, hluboká obrana 54, švédský 44; skutečná délka každé směny kolísá o ±12 % a každý tým střídá samostatně (událost `chg`). Test: průměr 39,9 s (kanadský), 37,3 s (kontraútok), 45,2 s (ruský), 53,1 s (hluboká obrana).
+* **Intenzita napadání** – váha `forecheck`: dosah napadání nositele je 6 + 4×váha metru (kanadský 14,8 m, hluboká obrana 7,2 m), rychlost napadání .84 + .08×váha; druhý napadající jen u systémů s váhou nad 2,1.
+* **Rozvážná rozehrávka × protiútok** – při každém získání puku se losuje režim: pravděpodobnost protiútoku roste s váhami `counter` a `rush`, rozvážné hry s `pass` a `cycle`. Protiútok: útoční hráči vyráží před nositele a ten nese puk rychleji (92 % × oproti 80 %) a snáze přihrává dopředu.
+
+**Maskoti** (začínající hráči s ochranou obličeje): každý z 12 týmů má v soupisce právě dva (útočník a obránce, 17–19 let, nižší ohodnocení), vždy v 4. útočné lajně / 3. obranné dvojici; ochrana (klec) je vykreslena na kartě, na ledě i v přehrávači, brankář má masku. `tests/maskoti_strida.js` ověřuje počty, věk, nasazení na led (306 změn sestavy s maskotem v 6 zápasech), počet hráčů na ledě (maximum 5 za tým; 99,3 % snímků ≤ platná síla, zbytek jsou přechody při nástupu a odchodu z trestné lavice) a rozdíly délky střídání podle systému.
+
+**Měření před × po** (12 pevných seedů, `tests/pohyb_metriky.js`, průměr na zápas):
+
+| ukazatel | před | po |
+|---|---|---|
+| signalizované ofsajdy | 3,58 | 1,33 |
+| písknuté ofsajdy | 1,33 | 0,25 |
+| přihrávky | 1067 | 527 |
+| zpětné přihrávky (tam a zpět do 5 s) | 150 | 7,8 |
+| přihrávky bez herního účelu | 255 | 83 |
+| nejdelší řetěz přihrávek | 19 | 12 |
+| střely | 57,2 | 69,7 |
+| góly | 5,17 | 5,08 |
+| tresty | 5,75 | 7,75 |
+| zakázaná uvolnění | 5,58 | 3,33 |
+| podíl hry s ≥5 bruslaři do 6 m od puku | 31,3 % | 29,2 % |
+| podíl hry s ≥4 bruslaři do 3,5 m od puku | 6,5 % | 9,5 % |
+| výměny hráčů, průměrná délka směny | 549 / 65 s | 574 / 63 s |
+| skoky nad 13 m/s, nálezy kontrolora | 0, 0 | 0, 0 |
+| zrychlení nad 8 m/s² (snímků) | 3015 | 1942 |
+
+Nejslabší výsledek: shlukování u puku se zlepšilo jen málo (podíl času s pěti a více hráči do 6 m z 31 % na 29 %) a těsné shluky 4 hráčů do 3,5 m se zhoršily (obranné krytí ve dvojici s útočníkem). Počet trestů vzrostl (osobní krytí vede k více kontaktům). Obojí je zapsáno jako další krok ladění.
+
 ## 15. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
