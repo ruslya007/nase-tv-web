@@ -156,6 +156,12 @@ Fyzika: bruslař nejvýše asi 9 m/s a zrychlení 5,5 m/s², brankář 3,5 m/s; 
 
 Opakování a gólový moment: po gólu se rozsvítí brankové světlo a síť zčervená, zazní houkačka (tón vygenerovaný ve WebAudio, jen po souhlasu se zvukem), obrazovka krátce zabliká a kamera najede na branku; banner ukazuje číslo a jméno střelce a až dvě asistence (z posledních přihrávek v záznamu). Po gólu, po zákroku s přerušením hry, po malém trestu, ofsajdu a icingu následuje opakování zpomaleně s označením druhu situace. U trestů se druh přestupku losuje deterministicky (krosček, hákování, podražení, nepovolený bodyček, vysoká hůl, držení); při opakování krosčeku a vysoké hole provinilec drží hůl vodorovně před tělem a kamera sleduje provinilce. Střídání lajn se při čekání na vhazování nespouští, aby se hra neprotahovala.
 
+**Lavice, střídání a trenéři.** Obě střídačky jsou za mantinelem u středu hřiště, hráči na nich sedí a při střídání je vidět, jak jedna pětka odjíždí ke dveřím a druhá najíždí na led. Vyloučení hráči sedí na trestné lavici na opačné straně. Za každou střídačkou stojí trenér, který gestikuluje a při gólu nebo vyloučení reaguje. Brankáři mají helmu s maskou, všichni bruslaři a rozhodčí mají helmu s průhledným štítem nebo mřížkou.
+
+**Povzbuzování diváků.** Tlačítka „Střílej!", „Do toho!" a „Bránit!" jsou pouze kulisa: spustí zvuk a nápis, ale výsledek zápasu to neovlivní. Zápas je totiž jeden a stejný pro všechny diváky a je předem dán deterministicky. Skutečný vliv na hru by vyžadoval hlasování diváků a společný server a není zapnutý.
+
+**Nezávislá kontrola pravidel.** Soubor `tests/kontrola_pravidel.js` čte jen záznam zápasu (polohy a události), ne vnitřek enginu, a měří rychlosti, hranice kluziště a rohů, počty hráčů na ledě proti trestům, ofsajdy (puk musí celý přejít modrou čáru, dotyk čáry je neutrální pásmo), vhazování, branky a trestné lavice. Aktuální známé odchylky: u ofsajdů se zhruba 3 na zápas nepískají a 1 se pískne zbytečně, útočníci jich způsobují příliš mnoho (zhruba 20–30 na zápas, v reálu jen několik), krátké skoky rychlosti kolem 11–13 m/s při nástupu na trestnou lavici a občas vhazování, při němž střed není přesně u bodu.
+
 ## 15. Rozšiřování
 
 Nový vzorec epizody: přidat řádek do `EP.PAT` (trasa puku v souřadnicích `d, v` a konečná formace), pak spustit `node viewer/gen_docs.js`. Nový systém trenéra: přidat do `EP.SYS` a přiřadit klubu v `CL[].sys`. Fórum fanoušků s premoderací a katalog fanshopu (bez plateb) jsou zatím jen ukázkové texty.
