@@ -61,11 +61,13 @@ function vs_purge_public() { global $VS; $n = 0;
   return $n; }
 
 /* jedna zpráva do vysílání (stejný tvar jako zveřejnění ze studia) */
+/* čas zprávy = čas vydání u zdroje (ne okamžik vložení); neplatný nebo budoucí čas → teď, starší než 48 h → teď */
+function vs_ts($t) { $t = (int)$t; $n = time(); return ($t > $n - 172800 && $t <= $n) ? $t : $n; }
 function vs_item($x, $old = null) {
   require_once __DIR__ . '/pravidla.php'; $C = array_merge(array_column(pr_load()['rubriky'], 'id'), ['ostatni']);   /* rubriky ze studia (dříve chybně chyběly film a show) */
   $title = vs_clean($x['title'] ?? '', 300); $text = vs_clean($x['text'] ?? '', 3000); $host = vs_slug($x['host'] ?? 'tereza', 20) ?: 'tereza';
   $id = substr(sha1($title . "\n" . $text . "\n" . $host), 0, 16);
-  return [$id, ['id' => $id, 'ts' => $old['ts'] ?? time(), 'c' => in_array($x['c'] ?? '', $C, true) ? $x['c'] : 'ostatni',
+  return [$id, ['id' => $id, 'ts' => $old['ts'] ?? vs_ts($x['ts'] ?? null), 'c' => in_array($x['c'] ?? '', $C, true) ? $x['c'] : 'ostatni',
     'p' => vs_slug($x['p'] ?? 'info', 16) ?: 'info', 't' => vs_slug($x['t'] ?? 'neutral', 16) ?: 'neutral', 'title' => $title, 'text' => $text,
     'src' => vs_clean($x['src'] ?? '', 300), 'url' => (preg_match('~^https?://[^\s"<>]+$~i', (string)($x['url'] ?? '')) ? mb_substr((string)$x['url'], 0, 500) : ($old['url'] ?? '')), 'host' => $host, 'brk' => !empty($x['brk']), 'mt' => vs_clean($x['mt'] ?? '', 40),
     'auto' => !empty($x['auto']), 'reg' => vs_slug($x['reg'] ?? '', 4), 'audio' => $old['audio'] ?? null, 'tr' => $old['tr'] ?? new stdClass()]];

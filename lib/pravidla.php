@@ -242,6 +242,10 @@ function pr_classify($title, $text, $def = 'domaci', $o = []) {
   $nt = pr_norm($title); $nx = pr_norm($text); $tt = pr_tokens($nt); $tx = pr_tokens($nx);
   $ids = array_column($R['rubriky'], 'id'); $byId = []; foreach ($R['rubriky'] as $i => $r) { $r['poradi'] = $i; $byId[$r['id']] = $r; }
   if (!isset($byId[$def]) || empty($byId[$def]['on'])) $def = isset($byId['domaci']) ? 'domaci' : $ids[0];
+  /* výchozí rubrika kanálu (např. Počasí, Sport) platí jen s důkazem: když v nadpisu ani textu není žádné její klíčové slovo,
+     zpráva se nezařadí do úzké rubriky jen proto, že ji kanál přinesl (dříve skončil třeba spor miliardářů v Počasí) */
+  if (!in_array($def, ['domaci', 'region', 'zahranici', 'ostatni'], true) && !empty($byId[$def]['kw'])
+      && !pr_hits($byId[$def]['kw'], $nt, $tt) && !pr_hits($byId[$def]['kw'], $nx, $tx) && isset($byId['domaci']) && !empty($byId['domaci']['on'])) $def = 'domaci';
   $sc = []; $why = [];
   foreach ($R['rubriky'] as $r) { if (empty($r['on'])) continue;
     $ht = $r['kw'] ? pr_hits($r['kw'], $nt, $tt) : []; $hx = $r['kw'] ? array_values(array_diff(pr_hits($r['kw'], $nx, $tx), $ht)) : [];

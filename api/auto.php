@@ -70,7 +70,7 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $c = $cl['c']; $p = $cl['p']; $sens = $cl['citliva']; $title = pr_title($title);
     $used[$guid] = 1; $got++;
     $cand[] = ['guid' => $guid, 'sens' => $sens, 'why' => $sens ? implode(', ', $cl['citliva_slova']) : '',
-      'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'url' => (preg_match('~^https?://~i', $g('link')) ? mb_substr(trim($g('link')), 0, 500) : ''), 'host' => $cl['host'], 'auto' => 1, 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']];
+      'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'url' => (preg_match('~^https?://~i', $g('link')) ? mb_substr(trim($g('link')), 0, 500) : ''), 'host' => $cl['host'], 'auto' => 1, 'ts' => (int)strtotime($g('pubDate')), 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']];
   }
 }
 
