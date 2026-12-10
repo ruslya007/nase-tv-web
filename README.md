@@ -9,3 +9,6 @@ Stránky jsou sestavené a minifikované z vývojové verze. Data studia se zat�
 ## Vysílací API a domácí výrobna
 - `api/vysilani.php` – studio zveřejní schválené zprávy (`📡 Zveřejnit na web` na Pultu), domácí výrobna (Windows, Piper + Argos) k nim doplní hlas MP3 s časy slov a strojové překlady, divácká stránka je přehraje.
 - Data: `data/vysilani/` (mimo git). Výrobna se přihlašuje hlavičkou `X-NTV-Key` (na serveru je jen hash).
+
+## Předpověď počasí
+- `api/pocasi.php?i=0..15` – skutečná sedmidenní předpověď (Open-Meteo.com, CC BY 4.0) pro 14 krajů, Jizerské hory a Krkonoše; stahuje ji server a drží hodinu v mezipaměti, návštěvník se k cizí službě nepřipojuje. Při výpadku zdroje stránka ukáže označená ukázková data.
