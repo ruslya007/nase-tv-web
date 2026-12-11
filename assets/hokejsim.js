@@ -16,8 +16,8 @@ function create(idx,CL,roster){
   G.pl=[];
   for(var tm=0;tm<2;tm++){var R=roster(G.clubs[tm]),gs=R.filter(function(p){return p.pos==="G";}),ds=R.filter(function(p){return p.pos==="D";}),fs=R.filter(function(p){return p.pos==="F";});
     var set=[gs[0],ds[0],ds[1],fs[0],fs[1],fs[2]],roles=["G","D","D","C","L","R"];
-    set.forEach(function(p,i){G.pl.push({tm:tm,i:i,role:roles[i],no:p.no,n:p.n,x:W/2,y:CY,vx:0,vy:0,tx:W/2,ty:CY,think:0,sk:0.9+0.2*G.r(),face:tm?-1:1});});}
-  G.skill=[0.92+G.r()*0.16,0.92+G.r()*0.16];
+    set.forEach(function(p,i){G.pl.push({tm:tm,i:i,role:roles[i],no:p.no,n:p.n,x:W/2,y:CY,vx:0,vy:0,tx:W/2,ty:CY,think:0,a:p,sk:0.88+0.24*clamp(((p.rych||60)-45)/45,0,1),face:tm?-1:1});});}
+  G.skill=[1,1];G.log=[];G.cur=null;
   setFace(G);return G;}
 function dirOf(G,tm){var p=G.per<1?1:G.per;var d=(p%2===1)?1:-1;return tm===0?d:-d;}
 function goalX(G,tm,own){var d=dirOf(G,tm);var ownX=d>0?GL:W-GL;return own?ownX:(d>0?W-GL:GL);}
@@ -73,7 +73,7 @@ function play(G,CL){
     var ux=car.vx,uy=car.vy,ul=Math.hypot(ux,uy);if(ul<0.5){ux=car.face;uy=0;ul=1;}
     var fx=ux/ul,fy=uy/ul;car.face=fx>0?1:-1;P.x=car.x+fx*0.9;P.y=car.y+fy*0.9;P.vx=car.vx;P.vy=car.vy;
     /* odebrání puku soupeřem */
-    var opp=sk(G,1-car.tm),pr=0;for(i=0;i<opp.length;i++){var d=dist(opp[i],car);if(d<1.35){pr++;if(r()<0.0065*opp[i].sk*(1.7-G.skill[car.tm]*0.5)*(1+Math.hypot(opp[i].vx-car.vx,opp[i].vy-car.vy)/10)){var ob=opp[i];steal(G,ob,car);car=G.carrier;break;}}}
+    var opp=sk(G,1-car.tm),pr=0;for(i=0;i<opp.length;i++){var d=dist(opp[i],car);if(d<1.35){pr++;var ps=0.0065*(opp[i].a.def/0.9)*(1.7-clamp(car.a.tech/66,0.7,1.3)*0.5)/clamp(car.a.sila/66,0.7,1.3)*(1+Math.hypot(opp[i].vx-car.vx,opp[i].vy-car.vy)/10);if(r()<ps){var ob=opp[i];dlog(G,'steal',nm(G,ob)+' bere puk '+nm(G,car)+': šance '+(ps*6000).toFixed(0)+' %/s (obrana '+opp[i].a.def.toFixed(2)+', technika nositele '+car.a.tech+', síla '+car.a.sila+')');steal(G,ob,car);car=G.carrier;break;}}}
   }
   if(!G.carrier){ /* volný puk */
     P.x+=P.vx*DT;P.y+=P.vy*DT;var sp=Math.hypot(P.vx,P.vy),fr=Math.max(0,1-(P.shot?0.15:0.55)*DT);P.vx*=fr;P.vy*=fr;
@@ -82,8 +82,8 @@ function play(G,CL){
     for(i=0;i<2;i++){var line=gx[i],d=dirOf(G,i); /* tým i střílí na gx[i] */
       var prev=P.x-P.vx*DT;if((prev-line)*(P.x-line)<=0&&P.vx!==0&&((d>0&&P.vx>0)||(d<0&&P.vx<0))&&P.shot&&P.shot.tm===i){
         var t=(line-prev)/(P.x-prev||1),yc=P.y-P.vy*DT*(1-t)+0;yc=P.y-P.vy*DT*(1-t);
-        if(Math.abs(yc-CY)<GW/2){var gk=goalie(G,1-i);var reach=0.50+0.28*G.skill[1-i]+Math.max(0,(26-sp))*0.012;
-          if(Math.abs(gk.y-yc)<reach&&r()<0.97){save(G,i,gk);}else goal(G,i);return;}
+        if(Math.abs(yc-CY)<GW/2){var gk=goalie(G,1-i);var gq=gk.a.g/1.06,reach=0.50+0.28*gq+Math.max(0,(26-sp))*0.012,dd0=Math.abs(gk.y-yc),rl=r();
+          if(dd0<reach&&rl<0.97){dlog(G,'save','ZÁKROK '+nm(G,gk)+': dosah '+reach.toFixed(2)+' m ≥ vzdálenost od střely '+dd0.toFixed(2)+' m (brankář g='+gk.a.g.toFixed(2)+', rychlost střely '+sp.toFixed(0)+' m/s)');save(G,i,gk);}else{dlog(G,'goal','GÓL: střela mimo dosah '+dd0.toFixed(2)+' m > '+reach.toFixed(2)+' m (brankář g='+gk.a.g.toFixed(2)+')');goal(G,i);}return;}
         else{P.shot=null;if(Math.abs(yc-CY)<GW/2+0.25){msg(G,"Do tyčky!",2.2);P.vx*=-0.4;}}}}
     var hb=wall(P,0.15,true);if(hb)P.shot=P.shot&&Math.hypot(P.vx,P.vy)>12?P.shot:null;
     if(sp<4)P.shot=null;
@@ -100,6 +100,7 @@ function play(G,CL){
   /* odpuzování */
   for(i=0;i<12;i++)for(j=i+1;j<12;j++){var a=G.pl[i],b=G.pl[j],dx=a.x-b.x,dy=a.y-b.y,d=Math.hypot(dx,dy);if(d<0.9&&d>0.001){var f=(0.9-d)*0.5;a.x+=dx/d*f;a.y+=dy/d*f;b.x-=dx/d*f;b.y-=dy/d*f;}}
 }
+function dlog(G,k,t){G.log.push({t:G.t,k:k,s:t,per:G.per,pt:G.pt});if(G.log.length>40)G.log.shift();}
 function steal(G,ob,car){G.carrier=ob;G.puck.last=ob.tm;ob.think=0.25;msg(G,"Puk bere "+nm(G,ob),1.6);}
 function take(G,p){var P=G.puck;if(G.carrier!==p&&P.last!==p.tm&&Math.hypot(P.vx,P.vy)>8){G.ev.length=G.ev.length;}G.carrier=p;P.last=p.tm;P.shot=null;p.think=0.15;}
 function save(G,tm,gk){var P=G.puck;P.shot=null;G.carrier=null;G.lockT=0.5;var a=(G.r()-0.5)*1.6;P.vx=-dirOf(G,tm)*(2+G.r()*5);P.vy=a*6;P.last=1-tm;P.x+=P.vx>0?0.3:-0.3;
@@ -110,13 +111,13 @@ function goal(G,tm){var P=G.puck,sc=P.shot&&P.shot.p?P.shot.p:null;G.sc[tm]++;G.
   if(G.per===4){finish(G);return;}
   setFace(G);G.faceoff=4;P.x=W/2;P.y=CY;}
 function shoot(G,p){var r=G.r,P=G.puck,tm=p.tm,d=dirOf(G,tm),gx=goalX(G,tm,false);
-  var dd=Math.hypot(gx-p.x,CY-p.y),aim=(r()-0.5)*(GW-0.3),sg=0.6+dd*0.05+(1.2-G.skill[tm])*0.5,err=gauss(r)*sg;
-  var ty=CY+aim+err,sp=22+r()*8;var dx=gx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy)||1;
+  var dd=Math.hypot(gx-p.x,CY-p.y),aim=(r()-0.5)*(GW-0.3),tq=clamp(p.a.tech/66,0.7,1.3),sg=0.6+dd*0.05+(1.2-tq)*0.5,err=gauss(r)*sg;
+  var ty=CY+aim+err,sp=19+p.a.sila/100*9+r()*3;if(G.cur)G.cur.err=err,G.cur.sg=sg;var dx=gx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy)||1;
   /* ostré úhly – střela na krátkou stranu nemíří přes brankoviště čtyřikrát tak často */
   G.carrier=null;P.x=p.x+dx/l*0.9;P.y=p.y+dy/l*0.9;P.vx=dx/l*sp;P.vy=dy/l*sp;P.shot={tm:tm,p:p};P.last=tm;G.lockT=0.35;p.think=0.8;
   G.sh[tm]++;G.shotsAttempt=(G.shotsAttempt||0)+1;
   if(r()<0.55)msg(G,"Střela! "+nm(G,p),1.2);}
-function pass(G,p,q){var r=G.r,P=G.puck,t=0.35+dist(p,q)/40,tx=q.x+q.vx*t+(r()-0.5)*1.4,ty=q.y+q.vy*t+(r()-0.5)*1.4;
+function pass(G,p,q){var r=G.r,P=G.puck,kq=clamp(1.8-p.a.tech/66,0.5,1.2),t=0.35+dist(p,q)/40,tx=q.x+q.vx*t+(r()-0.5)*1.6*kq,ty=q.y+q.vy*t+(r()-0.5)*1.6*kq;
   var dx=tx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy)||1,sp=Math.min(24,12+l*0.8);
   G.carrier=null;P.x=p.x+dx/l*0.9;P.y=p.y+dy/l*0.9;P.vx=dx/l*sp;P.vy=dy/l*sp;P.shot=null;P.last=p.tm;G.lockT=0.22;p.think=0.7;q.think=0;p.passTo=q;}
 function ai(G,p){
@@ -127,14 +128,17 @@ function ai(G,p){
     var gx=goalX(G,tm,false),dg=Math.hypot(gx-p.x,CY-p.y),near=null,nd=99;
     for(var i=0;i<opps.length;i++){var dd=dist(opps[i],p);if(dd<nd){nd=dd;near=opps[i];}}
     if(p.think<=0){p.think=0.22;
-      var inZone=(gx-p.x)*d>0&&dg<19;
-      if(inZone&&((dg<9&&r()<0.09)||(nd>2.5&&r()<0.045)||(nd<2&&r()<0.03)||(dg<14&&r()<0.03))){shoot(G,p);return;}
-      /* přihrávka */
+      var inZone=(gx-p.x)*d>0&&dg<19,am=clamp(p.a.att,0.4,1.5);
+      var ps=[];if(inZone){if(dg<9)ps.push(["do 9 m od brány",0.09]);if(nd>2.5)ps.push(["volný (soupeř >2,5 m)",0.045]);if(nd<2)ps.push(["pod tlakem (<2 m)",0.03]);if(dg<14)ps.push(["do 14 m od brány",0.03]);}
+      var q0=1;ps.forEach(function(x){q0*=1-Math.min(0.95,x[1]*am);});var pS=1-q0,rS=r();
       var bq=null,bs=-99;
       mates.forEach(function(q){if(q===p)return;var mind=99;opps.forEach(function(o){var dd=Math.min(dist(o,q),segD(o,p,q)*1.5);if(dd<mind)mind=dd;});
-        var prog=(uOf(G,tm,q.x)-myU),s=Math.min(mind,6)*1.2+prog*0.35-dist(p,q)*0.05+r()*1.5;if(mind>2.2&&s>bs){bs=s;bq=q;}});
-      var press=nd<3.2;
-      if(bq&&((press&&r()<0.55)||(bs>5.5&&r()<0.20)||(r()<0.045))){pass(G,p,bq);return;}
+        var prog=(uOf(G,tm,q.x)-myU),sc2=Math.min(mind,6)*1.2+prog*0.35-dist(p,q)*0.05+r()*1.5;if(mind>2.2&&sc2>bs){bs=sc2;bq=q;}});
+      var press=nd<3.2,pp=[];if(bq){if(press)pp.push(["pod tlakem",0.55]);if(bs>5.5)pp.push(["lepší volný spoluhráč",0.20]);pp.push(["náhodně",0.045]);}
+      var q1=1;pp.forEach(function(x){q1*=1-x[1];});var pP=1-q1,rP=r();
+      G.cur={p:p,dg:dg,nd:nd,am:am,ps:ps,pS:pS,rS:rS,pP:pP,rP:rP,pp:pp,bq:bq,bs:bs,t:G.t,dec:"vedení puku"};
+      if(rS<pS&&ps.length){G.cur.dec="STŘELA";dlog(G,"shoot",nm(G,p)+" STŘELA: šance "+(pS*100).toFixed(0)+" % (útočnost "+am.toFixed(2)+", brána "+dg.toFixed(1)+" m, soupeř "+nd.toFixed(1)+" m), hod "+(rS*100).toFixed(0));shoot(G,p);return;}
+      if(bq&&rP<pP){G.cur.dec="PŘIHRÁVKA";dlog(G,"pass",nm(G,p)+" přihrává na #"+bq.no+": šance "+(pP*100).toFixed(0)+" % (tlak "+nd.toFixed(1)+" m, technika "+p.a.tech+")");pass(G,p,bq);return;}
     }
     /* vedení: k brance, vyhýbání obránci */
     var gx2=gx-d*3,gy2=CY+(p.y>CY?3:-3)*(dg<14?0.3:1);
@@ -184,7 +188,7 @@ function goalAI(G,tm){var g=goalie(G,tm),P=G.puck,gx=goalX(G,tm,true),d=dirOf(G,
   var ty=CY+clamp((P.y+P.vy*0.12-CY)*0.55,-1.7,1.7);
   /* střela: sleduje trajektorii */
   if(P.shot&&P.shot.tm!==tm&&Math.abs(P.vx)>1){var t=(gx-P.x)/P.vx;if(t>0&&t<1.5)ty=CY+clamp((P.y+P.vy*t-CY)*0.92,-1.5,1.5);}
-  var dy=ty-g.y,dxx=sx-g.x;var mx=(P.shot&&P.shot.tm!==tm?7.2:4)*DT*G.skill[tm];
+  var dy=ty-g.y,dxx=sx-g.x;var mx=(P.shot&&P.shot.tm!==tm?7.2:4)*DT*(g.a.g/1.06);
   var l=Math.hypot(dxx,dy);if(l>mx){dxx*=mx/l;dy*=mx/l;}g.x+=dxx;g.y+=dy;g.vx=dxx/DT;g.vy=dy/DT;
   if(G.carrier&&G.carrier===g){/* brankář vyhodí puk */G.carrier=null;}}
 /* ---------- veřejné rozhraní ---------- */
@@ -196,7 +200,9 @@ function secAt(ms){return (ms/1000)%CYC;}
 function mount(host,HK,opt){
   var CL=HK.CL,cv=document.createElement("canvas"),ctx,G,idx=-1,acc=0,last=0,raf=0,stopped=false,wide=1600,hi=wide*9/16,sc=1,sw=0;
   cv.width=1600;cv.height=900;cv.style.cssText="width:100%;height:100%;display:block;background:#0b1020";cv.setAttribute("role","img");cv.setAttribute("aria-label","Živý simulovaný hokejový zápas, oba týmy řídí algoritmus");host.appendChild(cv);ctx=cv.getContext("2d");
-  var RX=40,RW=1520,RS=RW/W,RY=(900-H*RS)/2+10;if(RY<150)RY=150;var RH=H*RS;
+  var dbg=true,RX=40,RW=1520,RS=RW/W,RY=150,RH=H*RS,BX=800;
+  function layout(){RW=dbg?1090:1520;RS=RW/W;RH=H*RS;RY=Math.max(135,(900-RH)/2+20);BX=RX+RW/2;}layout();
+  cv.addEventListener('click',function(){dbg=!dbg;layout();});cv.style.cursor='pointer';
   function X(x){return RX+x*RS;}function Y(y){return RY+y*RS;}
   function load(ms){idx=idxAt(ms);G=make(idx,CL,HK);var tg=secAt(ms);var guard=0;stepTo(G,CL,tg);}
   function rink(){ctx.fillStyle="#0b1020";ctx.fillRect(0,0,1600,900);
@@ -217,6 +223,39 @@ function mount(host,HK,opt){
   function dot(x,y,r){ctx.beginPath();ctx.arc(X(x),Y(y),r*RS,0,6.2832);ctx.fill();}
   function txt(s,x,y,size,col,al,wt){ctx.font=(wt||"700")+" "+size+"px system-ui,sans-serif";ctx.fillStyle=col;ctx.textAlign=al||"left";ctx.textBaseline="middle";ctx.fillText(s,x,y);}
   function lum(c){var n=parseInt(c.slice(1),16);return ((n>>16&255)*0.3+(n>>8&255)*0.59+(n&255)*0.11);}
+
+  function wrap(t,x,y,w,lh,max,col,size){ctx.font="600 "+size+"px system-ui,sans-serif";ctx.fillStyle=col;ctx.textAlign="left";ctx.textBaseline="top";var ws=t.split(" "),ln="",n=0;
+    for(var i=0;i<ws.length;i++){var tt=ln?ln+" "+ws[i]:ws[i];if(ctx.measureText(tt).width>w&&ln){ctx.fillText(ln,x,y+n*lh);n++;if(n>=max)return n;ln=ws[i];}else ln=tt;}
+    if(ln&&n<max){ctx.fillText(ln,x,y+n*lh);n++;}return n;}
+  function bar(label,v,max,x,y,w,c){ctx.font="600 14px system-ui,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="#9fb0d0";ctx.fillText(label,x,y);ctx.fillStyle="#1c2a4d";ctx.fillRect(x+92,y-6,w-150,12);ctx.fillStyle=c;ctx.fillRect(x+92,y-6,(w-150)*clamp(v/max,0,1),12);ctx.fillStyle="#fff";ctx.textAlign="right";ctx.fillText(typeof v==="number"?(v<5?v.toFixed(2):Math.round(v)):v,x+w,y);}
+  function panel(){var x=1150,w=420,y=20;ctx.fillStyle="rgba(8,14,34,.96)";rr(x-14,10,w+28,880,16);ctx.fill();
+    txt("LOGIKA ZÁPASU – živě",x,y+10,20,"#ffd34a","left","800");y+=34;
+    var c=G.cur,car=G.carrier;
+    if(car){var a=car.a;txt("Puk: #"+car.no+" "+car.n+" ("+G.CLN[car.tm]+", "+(car.role==="D"?"obránce":"útočník")+")",x,y+6,16,"#fff","left","700");y+=24;
+      bar("technika",a.tech,100,x,y,w,"#4ea1ff");y+=20;bar("rychlost",a.rych,100,x,y,w,"#5ad18b");y+=20;bar("síla",a.sila,100,x,y,w,"#e5a13b");y+=20;bar("útočnost",a.att*66,100,x,y,w,"#ff6b6b");y+=20;bar("obrana",a.def*66,100,x,y,w,"#b48cff");y+=14;}
+    else{txt("Puk je volný – nejbližší bruslaři soupeřů o něj závodí",x,y+6,15,"#c8d4ee","left","600");y+=60;}
+    ctx.fillStyle="#2a3a66";ctx.fillRect(x,y+6,w,1);y+=16;
+    txt("Poslední rozhodování nositele puku",x,y+6,16,"#fff","left","700");y+=22;
+    if(c){var age=G.t-c.t;ctx.globalAlpha=age<1.2?1:0.65;
+      var n=wrap("Brána "+c.dg.toFixed(1)+" m · nejbližší soupeř "+c.nd.toFixed(1)+" m · útočnost ×"+c.am.toFixed(2),x,y,w,18,2,"#c8d4ee",14);y+=n*18+4;
+      /* pruh střely: šance a hod */
+      function pbar(lbl,p,roll,yy){ctx.font="700 14px system-ui,sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.fillText(lbl+" "+Math.round(p*100)+" %",x,yy);ctx.fillStyle="#1c2a4d";ctx.fillRect(x+150,yy-7,w-150,14);ctx.fillStyle=roll<p?"#3fcf7f":"#6b7aa6";ctx.fillRect(x+150,yy-7,(w-150)*p,14);ctx.fillStyle="#fff";ctx.fillRect(x+150+(w-150)*roll-1,yy-10,3,20);}
+      pbar("střela",c.pS,c.rS,y+8);y+=26;pbar("přihrávka",c.pP,c.rP,y+8);y+=22;
+      txt("bílá čárka = hod kostkou; zelená = rozhodlo se",x,y+6,12,"#7f93bd","left","600");y+=18;
+      txt("→ "+c.dec,x,y+8,20,c.dec==="STŘELA"?"#ff6b6b":c.dec==="PŘIHRÁVKA"?"#ffd34a":"#c8d4ee","left","800");y+=26;
+      if(c.ps.length){var s0=c.ps.map(function(q){return q[0]+" +"+Math.round(q[1]*c.am*100)+" %";}).join("; ");y+=wrap("Střela: "+s0,x,y,w,16,3,"#9fb0d0",13)*16+2;}
+      ctx.globalAlpha=1;}
+    else{txt("čekám na držitele puku…",x,y+6,15,"#7f93bd","left","600");y+=26;}
+    ctx.fillStyle="#2a3a66";ctx.fillRect(x,y+6,w,1);y+=14;
+    txt("Brankáři (síla g)",x,y+6,15,"#fff","left","700");y+=20;
+    [0,1].forEach(function(t){var gk=goalie(G,t);bar(G.CLN[t],gk.a.g*50,100,x,y+4,w,col0(t));y+=20;});y+=6;
+    ctx.fillStyle="#2a3a66";ctx.fillRect(x,y+6,w,1);y+=14;
+    txt("Poslední události",x,y+6,16,"#fff","left","700");y+=22;
+    var L=G.log.slice(-9).reverse(),cm={shoot:"#ff9b6b",pass:"#ffd34a",steal:"#b48cff",save:"#5ac8fa",goal:"#ff4d6d"};
+    L.forEach(function(e){var nlines=wrap(mmClock(e)+"  "+e.s,x,y,w,15,3,cm[e.k]||"#c8d4ee",12.5);y+=nlines*15+4;});
+    txt("Klik na obraz = skrýt / ukázat panel",x,874,12,"#7f93bd","left","600");}
+  function col0(t){return CL[G.clubs[t]].c[0];}
+  function mmClock(e){if(e.per<1)return "před";var s=Math.min(1200,e.pt/PER*1200);return e.per+".tř "+mm(1200-s);}
   function draw(){
     rink();
     var col=[CL[G.clubs[0]].c,CL[G.clubs[1]].c];
@@ -228,11 +267,13 @@ function mount(host,HK,opt){
       ctx.fillStyle=p.role==="G"?c2:"#f1d2b5";ctx.beginPath();ctx.arc(x+Math.cos(ang)*rad*0.25,y+Math.sin(ang)*rad*0.25,rad*0.42,0,6.2832);ctx.fill();
       if(G.carrier===p){ctx.strokeStyle="#ffd34a";ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,rad*1.5,0,6.2832);ctx.stroke();}
       txt(String(p.no),x,y-rad*1.55,16,"#0b1020","center","800");});
+    if(dbg){ctx.lineWidth=2;G.pl.forEach(function(p){if(p.role==='G')return;ctx.strokeStyle=col[p.tm][0]+'88';ctx.beginPath();ctx.moveTo(X(p.x),Y(p.y));ctx.lineTo(X(p.tx),Y(p.ty));ctx.stroke();ctx.fillStyle=col[p.tm][0]+'aa';ctx.beginPath();ctx.arc(X(p.tx),Y(p.ty),4,0,6.2832);ctx.fill();});
+      var c0=G.cur;if(c0&&G.carrier===c0.p){var cx0=X(c0.p.x),cy0=Y(c0.p.y);ctx.font='800 15px system-ui,sans-serif';ctx.textAlign='left';ctx.fillStyle='#0b1020';ctx.fillText('střela '+Math.round(c0.pS*100)+' % · přihrávka '+Math.round(c0.pP*100)+' %',cx0+18,cy0-22);if(c0.bq){ctx.strokeStyle='#ffd34a';ctx.setLineDash([6,5]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx0,cy0);ctx.lineTo(X(c0.bq.x),Y(c0.bq.y));ctx.stroke();ctx.setLineDash([]);}}}
     /* puk */
     var P=G.puck;ctx.fillStyle="#111";ctx.beginPath();ctx.arc(X(P.x),Y(P.y),0.2*RS+1.5,0,6.2832);ctx.fill();
     if(Math.hypot(P.vx,P.vy)>12){ctx.strokeStyle="rgba(20,20,40,.35)";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X(P.x),Y(P.y));ctx.lineTo(X(P.x-P.vx*0.05),Y(P.y-P.vy*0.05));ctx.stroke();}
     /* tabule */
-    var bx=800;ctx.fillStyle="rgba(8,14,34,.94)";rr(bx-420,18,840,98,18);ctx.fill();
+    var bx=BX;ctx.fillStyle="rgba(8,14,34,.94)";rr(bx-420,18,840,98,18);ctx.fill();
     function sw(tm,x,al){var c=col[tm];ctx.fillStyle=c[0];rr(x-(al==="right"?0:0),30,14,74,6);}
     ctx.fillStyle=col[0][0];ctx.fillRect(bx-405,32,12,70);ctx.fillStyle=col[0][1];ctx.fillRect(bx-393,32,6,70);
     ctx.fillStyle=col[1][0];ctx.fillRect(bx+393,32,12,70);ctx.fillStyle=col[1][1];ctx.fillRect(bx+387,32,6,70);
@@ -242,10 +283,11 @@ function mount(host,HK,opt){
     txt(clockTxt(G),bx,40,30,"#fff","center","800");txt(perTxt(G),bx,94,20,"#9fb0d0","center","600");
     txt("Střely "+G.sh[0]+" : "+G.sh[1],bx-230,100,16,"#7f93bd","center","600");
     /* hláška */
-    if(G.msg){var w=Math.min(1400,ctx.measureText(G.msg).width+70);ctx.font="800 34px system-ui,sans-serif";w=Math.min(1450,ctx.measureText(G.msg).width+80);ctx.fillStyle=G.flash>0?"rgba(214,40,57,.95)":"rgba(8,14,34,.88)";rr(800-w/2,RY+RH+10,w,52,14);ctx.fill();txt(G.msg,800,RY+RH+36,30,"#fff","center","800");}
+    if(G.msg){var w=Math.min(1400,ctx.measureText(G.msg).width+70);ctx.font="800 34px system-ui,sans-serif";w=Math.min(RW-20,ctx.measureText(G.msg).width+80);ctx.fillStyle=G.flash>0?"rgba(214,40,57,.95)":"rgba(8,14,34,.88)";rr(BX-w/2,RY+RH+10,w,52,14);ctx.fill();txt(G.msg,BX,RY+RH+36,30,"#fff","center","800");}
     if(G.flash>0){ctx.fillStyle="rgba(255,255,255,"+(0.25*Math.min(1,G.flash)*Math.abs(Math.sin(G.flash*9)))+")";ctx.fillRect(0,0,1600,900);}
     /* označení */
-    txt("VYMYŠLENÁ LIGA · ZÁPAS ŘÍDÍ ALGORITMUS, NE HRÁČI · BEZ SÁZEK",800,884,16,"#7f93bd","center","700");
+    txt("VYMYŠLENÁ LIGA · ZÁPAS ŘÍDÍ ALGORITMUS, NE HRÁČI · BEZ SÁZEK",BX,884,16,"#7f93bd","center","700");
+    if(dbg)panel();
     /* poslední události */
     var evs=G.ev.filter(function(e){return e.tm!==undefined;}).slice(-3);evs.forEach(function(e,i){txt(e.t,RX+4,RY+RH+86+i*24,19,"#c8d4ee","left","600");});
   }
