@@ -199,7 +199,7 @@ function secAt(ms){return (ms/1000)%CYC;}
 /* ---------- kreslení ---------- */
 function mount(host,HK,opt){
   var CL=HK.CL,cv=document.createElement("canvas"),ctx,G,idx=-1,acc=0,last=0,raf=0,stopped=false,wide=1600,hi=wide*9/16,sc=1,sw=0;
-  cv.width=1600;cv.height=900;cv.style.cssText="width:100%;height:100%;display:block;background:#0b1020";cv.setAttribute("role","img");cv.setAttribute("aria-label","Živý simulovaný hokejový zápas, oba týmy řídí algoritmus");host.appendChild(cv);ctx=cv.getContext("2d");
+  cv.width=1600;cv.height=900;cv.style.cssText="width:100%;height:100%;display:block;background:#0b1020;object-fit:contain";cv.setAttribute("role","img");cv.setAttribute("aria-label","Živý simulovaný hokejový zápas, oba týmy řídí algoritmus");host.appendChild(cv);ctx=cv.getContext("2d");
   var dbg=true,RX=40,RW=1520,RS=RW/W,RY=150,RH=H*RS,BX=800;
   function layout(){RW=dbg?1090:1520;RS=RW/W;RH=H*RS;RY=Math.max(135,(900-RH)/2+20);BX=RX+RW/2;}layout();
   cv.addEventListener('click',function(){dbg=!dbg;layout();});cv.style.cursor='pointer';
