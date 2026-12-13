@@ -50,7 +50,7 @@ function mount(host,o){
     /* název */
     var at=audio.currentTime||tt,show=at<7?Math.min(1,at/1.2,(7-at)/1.2):(ended?1:0);
     if(show>0.01){g.save();g.globalAlpha=Math.max(0,show);g.textAlign="center";g.fillStyle="#fff3dc";g.shadowColor="rgba(255,120,30,0.8)";g.shadowBlur=24;g.font="700 64px system-ui,Segoe UI,sans-serif";g.fillText(o.title||"",W/2,H*0.2);g.shadowBlur=0;g.font="500 20px system-ui,sans-serif";g.fillStyle="rgba(255,230,200,.85)";g.fillText(o.sub||"",W/2,H*0.2+34);g.restore();}
-    g.save();g.globalAlpha=0.55;g.textAlign="center";g.font="500 13px system-ui,sans-serif";g.fillStyle="#ffe6c8";g.fillText("Skladba na Naší TV · vizuál generovaný počítačem",W/2,H-16);g.restore();
+    g.save();g.globalAlpha=0.55;g.textAlign="center";g.font="500 13px system-ui,sans-serif";g.fillStyle="#ffe6c8";g.fillText("Hudba vytvořená pomocí AI · vizuál generovaný počítačem",W/2,H-16);g.restore();
   }
   requestAnimationFrame(frame);
   return {stop:function(){alive=false;try{audio.pause();audio.src="";}catch(e){}try{if(ctx)ctx.close();}catch(e){}if(cv.parentNode)cv.parentNode.removeChild(cv);},
