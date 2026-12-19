@@ -1,0 +1,8 @@
+{
+  "jmeno": "Tereza",
+  "poznamka": "Souřadnice v pixelech portrétu 1254×1254 (převzato ze scena.py Portal 0.7.4, měřítko ×2).",
+  "hlava": { "stred": [636, 420], "polomer": [292, 414] },
+  "oci": [[534, 444], [738, 436]],
+  "usta": [648, 664],
+  "styl": { "hlava": 0.8, "kyvani": 0.9, "dech": 1.0, "seed": 7 }
+}

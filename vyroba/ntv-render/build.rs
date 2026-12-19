@@ -1,0 +1,6 @@
+fn main() {
+    // SDL2 staticky na Windows potřebuje advapi32 (RegOpenKeyExW ...), zjištěno při testu Afterglow
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        println!("cargo:rustc-link-lib=advapi32");
+    }
+}

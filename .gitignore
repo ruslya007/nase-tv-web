@@ -2,3 +2,7 @@ data/
 lib/registry.local.php
 tools/node_modules/
 studio/nahled074/*.mp4
+vyroba/ntv-render/target/
+vyroba/test/*.mp4
+vyroba/test/snimek_*.png
+vyroba/test/prubeh.json

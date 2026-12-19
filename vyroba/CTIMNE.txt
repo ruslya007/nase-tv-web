@@ -1,0 +1,15 @@
+Naše TV – výroba videí moderátorek (Rust + GPU)
+
+Krok 2.1: ntv-render vykreslí portrét moderátorky s dýcháním a pohyby hlavy (deformace v shaderu
+OpenGL 3.3 na grafické kartě) a zakóduje video přes FFmpeg – NVENC, když je k dispozici, jinak x264.
+Oči (mrkání) a ústa přijdou v krocích 2.2 a 2.3; v této verzi moderátorka ještě nemluví ústy.
+
+Zkouška na Windows (Rust, Build Tools, CMake a FFmpeg už máte z AI-Render-Studio):
+  dvojklik na Zkouska-2.1.cmd -> sestaví program, vyrenderuje test\tereza-21.mp4 a pustí ho.
+  Ve výpisu je řádek "GPU: ..." (musí být NVIDIA, jinak v Nastavení > Systém > Obrazovka > Grafika
+  nastavte ntv-render.exe na Vysoký výkon) a na konci rychlost "snímků/s" a "× reálný čas".
+
+Složky: ntv-render (zdroják), moderatorky/<jméno>/portret.png + tvar.json, test (ukázková úloha).
+Úloha (JSON): moderatorka, zvuk (WAV), hlasky (časy hlásek), vystup, fps, vyska, prubeh, kodek (auto/nvenc/x264).
+Snímky bez videa: ntv-render uloha.json --snimky 0.5,3,7
+Hlas v ukázce: Kasandra v3, Ondřej Šimek, CC BY 4.0.
