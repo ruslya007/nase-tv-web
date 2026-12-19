@@ -14,6 +14,7 @@ cuts=json.loads(Path('strih.json').read_text())
 # detail obličeje jen u režírovaných pořadů (zprava.json "zaber": "detail")
 DETAIL=x.get('zaber')=='detail'
 MERITKO=float(os.getenv('NTV_MERITKO','1.0'))
+HORNI_OKRAJ=float(os.getenv('NTV_HORNI_OKRAJ','0'))
 OUT_H=job['vyska'];OUT_W=round(OUT_H*8/9)*2;S=OUT_W/1280
 with wave.open('hlas25.wav') as f: duration=f.getnframes()/f.getframerate()
 def plain(s):return unicodedata.normalize('NFKD',s.lower()).encode('ascii','ignore').decode()
@@ -194,7 +195,7 @@ for asset in assets:
  konec=shots[-1]['do'] if shots else duration
  podklady.append(dict(soubor=str((M/asset['file']).resolve()),rect=[680,100,520,520] if astro else [0,0,1280,720],fit=bool(astro),od=start,konec=konec,pohyb=0 if astro else .06))
 uloha=dict(job,vystup='test.mp4',oznaceni_ai=False,strih=dict(sirka=OUT_W,vyska=OUT_H,plocha=[1280,720],zaklad=[238/255,244/255,251/255],
- studio=dict(rect=[0,0,618,720],meritko=MERITKO,detail=DETAIL,intervaly=[[0,times[1] if len(times)>1 else duration+1],[end,duration+1]]),
+ studio=dict(rect=[0,0,618,720],meritko=MERITKO,detail=DETAIL,horni_okraj=HORNI_OKRAJ,intervaly=[[0,times[1] if len(times)>1 else duration+1],[end,duration+1]]),
  podklady=podklady,vrstvy=[dict(soubor='vrstva%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)],
  cisty=dict(vystup='test-web.mp4',vrstvy=[dict(soubor='cisty%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)]) if os.getenv('NTV_CISTY','1')!='0' else None))
 Path('uloha29.json').write_text(json.dumps(uloha,ensure_ascii=False,indent=1),encoding='utf8')
