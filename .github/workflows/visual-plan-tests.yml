@@ -18,7 +18,7 @@ jobs:
           python-version: '3.11'
       - name: Run unit tests
         working-directory: vyroba/portal074-monitor
-        run: python -m unittest -v test_visual_plan30 test_visual_adapter30 test_visual_pipeline30
+        run: python -m unittest -v test_visual_plan30 test_visual_adapter30 test_visual_pipeline30 test_visual_gpu30
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Run real media preflight demo
