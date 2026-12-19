@@ -27,6 +27,13 @@ struct Uloha {
     /// "auto" | "nvenc" | "x264"
     #[serde(default = "d_kodek")]
     kodek: String,
+    /// zpomalení pro kontrolu detailů (např. 6), bez zvuku
+    #[serde(default = "one")]
+    zpomaleni: f32,
+    /// časový výřez v sekundách (volitelně)
+    od: Option<f32>,
+    #[serde(rename = "do")]
+    do_: Option<f32>,
 }
 fn d_fps() -> u32 { 50 }
 fn d_vyska() -> u32 { 1080 }
@@ -40,10 +47,17 @@ struct Styl {
     #[serde(default = "one")] kyvani: f32,
     #[serde(default = "one")] dech: f32,
     #[serde(default)] seed: u64,
+    /// podíl mrknutí s důrazným otevřením očí (zbytek klidné přivření)
+    #[serde(default = "d_duraz")] duraz: f32,
+    /// síla drobných pohybů pohledu
+    #[serde(default = "one")] pohled: f32,
 }
+fn d_duraz() -> f32 { 0.2 }
 fn one() -> f32 { 1.0 }
 #[derive(Deserialize)]
-struct Tvar { hlava: Hlava, #[serde(default)] styl: Styl }
+struct Tvar { hlava: Hlava, #[serde(default)] oci: Vec<Oko>, #[serde(default)] styl: Styl }
+#[derive(Deserialize)]
+struct Oko { vnejsi: [f32; 2], vnitrni: [f32; 2], horni: f32, dolni: f32, duhovka: [f32; 3] }
 
 fn chyba(t: impl std::fmt::Display) -> ! { eprintln!("CHYBA: {t}"); std::process::exit(1) }
 
@@ -84,6 +98,53 @@ fn plan(delka: f32, pauzy: &[f32], st: &Styl) -> Plan {
     }
     Plan { roll, yaw, nod, dech: st.dech }
 }
+
+// ---------- oči: mrkání podle schválené verze 0.2.7 ----------
+struct Mrk { k: f32, down: f32, hold: f32, up: f32, peak: f32 }
+struct Oci { mrk: Vec<Mrk>, sakady: Vec<(f32, f32)> }
+fn plan_oci(delka: f32, pauzy: &[f32], st: &Styl, hu: f32) -> Oci {
+    let mut r = Rng(0xD1B54A32D192ED03 ^ (st.seed.wrapping_add(17).wrapping_mul(0x9E3779B97F4A7C15) | 1));
+    // mrkání v pauzách mezi větami; nejdéle 5,3 s bez mrknutí, nejméně 1,45 s mezi mrknutími
+    let mut k: Vec<f32> = vec![];
+    let mut last = r.r(0.9, 1.8) - 3.48;
+    let mut body: Vec<f32> = pauzy.iter().copied().filter(|&p| p > 0.5).collect();
+    body.push(delka);
+    for p in body {
+        while p - last > 5.3 { last += r.r(2.9, 4.1); if last < delka - 0.3 { k.push(last); } }
+        if p - last > 1.45 && p < delka - 0.3 { last = p + 0.09; k.push(last); }
+    }
+    k.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let mrk = k.iter().enumerate().map(|(i, &k)| {
+        let duraz = r.f() < st.duraz;
+        // zavření 60–71 ms, zavřené 10–14 ms, otevření 102–119 ms
+        Mrk { k, down: 0.060 + 0.011 * r.f(), hold: 0.010 + 0.004 * r.f(), up: 0.102 + 0.017 * r.f() + 0.0 * i as f32,
+              peak: if duraz { hu * r.r(0.12, 0.18) } else { -hu * r.r(0.04, 0.09) } }
+    }).collect();
+    // drobné změny pohledu: rychlý přesun (115 ms), pak klid 2,5–6 s
+    let mut sakady = vec![]; let mut t = r.r(0.3, 1.5); let mut g = 0.0f32;
+    while t < delka { let ng = r.r(-1.0, 1.0) * 1.1 * st.pohled; sakady.push((t, ng - g)); g = ng; t += r.r(2.5, 6.0); }
+    Oci { mrk, sakady }
+}
+fn sm(x: f32) -> f32 { let a = x.clamp(0.0, 1.0); a * a * (3.0 - 2.0 * a) }
+/// míra zavření víčka (0 otevřené, 1 zavřené) a změna otevření v px pro oko `i`
+fn oko_stav(o: &Oci, t: f32, i: usize) -> (f32, f32) {
+    let (mut a, mut e) = (0.0f32, 0.0f32);
+    for m in &o.mrk {
+        let d = t - m.k - i as f32 * 0.002;
+        if d > -m.down - 0.02 && d < m.hold + m.up + 0.02 {
+            let x = if d < 0.0 { sm(1.0 + d / m.down) } else { 1.0 - sm(((d - m.hold) / m.up).max(0.0).powf(0.69)) };
+            a = a.max(x);
+        }
+        let dd = t - m.k - m.hold;
+        if dd > -0.4 && dd < 0.0 { e -= 0.42 * sm((dd + 0.4) / 0.28) * sm(-dd / m.down); }
+        else if (0.0..2.6).contains(&dd) {
+            let trv = if m.peak < 0.0 { 1.65 } else { 0.88 };
+            e += m.peak * sm(dd / m.up) * (1.0 - sm((dd - m.up - 0.08) / trv));
+        }
+    }
+    (a, e)
+}
+fn pohled(o: &Oci, t: f32) -> f32 { o.sakady.iter().map(|&(k, v)| v * sm((t - k) / 0.115)).sum() }
 
 // ---------- vstupy ----------
 fn png_rgb(p: &Path) -> (u32, u32, Vec<u8>) {
@@ -150,6 +211,9 @@ fn main() {
     let delka = zvuk.as_deref().and_then(wav_delka).or(u.delka).unwrap_or(10.0);
     let pz = u.hlasky.as_deref().map(|h| pauzy(&rel(h))).unwrap_or_default();
     let pl = plan(delka, &pz, &tvar.styl);
+    let hu = tvar.oci.first().map(|o| o.horni).unwrap_or(15.0);
+    let oc = plan_oci(delka, &pz, &tvar.styl, hu);
+    if !tvar.oci.is_empty() { eprintln!("Mrknutí: {} za {:.1} s ({})", oc.mrk.len(), delka, oc.mrk.iter().map(|m| format!("{:.2}", m.k)).collect::<Vec<_>>().join(" ")); }
 
     // výstup ve stejném poměru stran jako portrét, sudé rozměry kvůli yuv420p
     let oh = u.vyska & !1;
@@ -202,7 +266,18 @@ fn main() {
         gl::Uniform2f(un(prog, "hr"), tvar.hlava.polomer[0], tvar.hlava.polomer[1]);
         gl::Uniform1f(un(prog, "s"), s);
         gl::PixelStorei(gl::PACK_ALIGNMENT, 1);
+        for i in 0..2 {
+            let o = tvar.oci.get(i);
+            let z = |v: Option<[f32; 2]>| v.unwrap_or([0.0, 0.0]);
+            gl::Uniform2f(un(prog, &format!("eOut[{i}]")), z(o.map(|o| o.vnejsi))[0], z(o.map(|o| o.vnejsi))[1]);
+            gl::Uniform2f(un(prog, &format!("eIn[{i}]")), z(o.map(|o| o.vnitrni))[0] + if o.is_none() { 1.0 } else { 0.0 }, z(o.map(|o| o.vnitrni))[1]);
+            gl::Uniform2f(un(prog, &format!("eH[{i}]")), o.map_or(0.0, |o| o.horni), o.map_or(0.0, |o| o.dolni));
+            let d = o.map_or([0.0, 0.0, 1.0], |o| o.duhovka);
+            gl::Uniform3f(un(prog, &format!("eIris[{i}]")), d[0], d[1], d[2]);
+        }
     }
+    let (l_bl, l_ap, l_gz) = ([un(prog, "blink[0]"), un(prog, "blink[1]")], [un(prog, "aper[0]"), un(prog, "aper[1]")], un(prog, "gaze"));
+    let ma_oci = !tvar.oci.is_empty();
     let (l_yaw, l_roll, l_nod, l_breath, l_sway) = (un(prog, "yaw"), un(prog, "roll"), un(prog, "nod"), un(prog, "breath"), un(prog, "sway"));
     let mut frame = vec![0u8; (ow * oh * 3) as usize];
     let kresli = |t: f32, out: &mut Vec<u8>| unsafe {
@@ -211,6 +286,11 @@ fn main() {
         gl::Uniform1f(l_nod, suma(&pl.nod, t));
         gl::Uniform1f(l_breath, pl.dech * 2.1 * (t * 1.45 + 0.2 * (0.8 * t).sin()).sin());
         gl::Uniform1f(l_sway, (t * 0.83).sin());
+        for i in 0..2 {
+            let (a, e) = if ma_oci { oko_stav(&oc, t, i) } else { (0.0, 0.0) };
+            gl::Uniform1f(l_bl[i], a); gl::Uniform1f(l_ap[i], e);
+        }
+        gl::Uniform1f(l_gz, if ma_oci { pohled(&oc, t) } else { 0.0 });
         gl::DrawArrays(gl::TRIANGLES, 0, 3);
         gl::ReadPixels(0, 0, ow as _, oh as _, gl::RGB, gl::UNSIGNED_BYTE, out.as_mut_ptr().cast());
         let e = gl::GetError(); if e != 0 { chyba(format!("OpenGL chyba {e}")); }
@@ -233,6 +313,9 @@ fn main() {
     let out = rel(&u.vystup);
     let size = format!("{ow}x{oh}"); let fps = u.fps.to_string();
     let mut a: Vec<String> = ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", &size, "-r", &fps, "-i", "-"].iter().map(|x| x.to_string()).collect();
+    let zpom = u.zpomaleni.max(0.05);
+    let (t_od, t_do) = (u.od.unwrap_or(0.0).max(0.0), u.do_.unwrap_or(delka).min(delka));
+    let zvuk = if (zpom - 1.0).abs() > 1e-3 || t_od > 0.0 { None } else { zvuk };
     if let Some(z) = &zvuk { a.extend(["-i".into(), z.display().to_string()]); }
     if nv { a.extend(["-c:v", "h264_nvenc", "-preset", "p7", "-tune", "hq", "-rc", "vbr", "-cq", "20", "-b:v", "0", "-spatial-aq", "1", "-temporal-aq", "1", "-bf", "3"].map(String::from)); }
     else { a.extend(["-c:v", "libx264", "-preset", "medium", "-crf", "18"].map(String::from)); }
@@ -241,11 +324,11 @@ fn main() {
     a.extend(["-movflags".into(), "+faststart".into(), out.display().to_string()]);
     let mut ff = Command::new("ffmpeg").args(&a).stdin(Stdio::piped()).spawn().unwrap_or_else(|e| chyba(format!("ffmpeg: {e}")));
     let mut stdin = ff.stdin.take().unwrap();
-    let n = (delka * u.fps as f32).ceil() as u32;
+    let n = ((t_do - t_od) * zpom * u.fps as f32).ceil() as u32;
     let t0 = Instant::now();
     eprintln!("Kodek: {} · {}×{} · {} fps · {} snímků ({:.1} s)", if nv { "NVENC" } else { "x264" }, ow, oh, u.fps, n, delka);
     for i in 0..n {
-        kresli(i as f32 / u.fps as f32, &mut frame);
+        kresli(t_od + i as f32 / u.fps as f32 / zpom, &mut frame);
         if stdin.write_all(&frame).is_err() { chyba("FFmpeg ukončil zápis (zkontrolujte kodek)"); }
         if i % 10 == 0 || i + 1 == n {
             if let Some(p) = &u.prubeh {
@@ -258,5 +341,6 @@ fn main() {
     let st = ff.wait().unwrap_or_else(|e| chyba(e));
     if !st.success() { chyba("FFmpeg skončil chybou"); }
     let el = t0.elapsed().as_secs_f32();
-    eprintln!("Hotovo: {} · {:.1} s práce · {:.1} snímků/s · {:.2}× reálný čas", out.display(), el, n as f32 / el, delka / el);
+    let dv = n as f32 / u.fps as f32;
+    eprintln!("Hotovo: {} · {:.1} s práce · {:.1} snímků/s · {:.2}× reálný čas", out.display(), el, n as f32 / el, dv / el);
 }
