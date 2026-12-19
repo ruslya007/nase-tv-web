@@ -1,6 +1,7 @@
 <?php
 /* Naše TV – redakční schvalování AI ilustrací (Claude 0.4.12).
    Výroba (klíč výrobny) nahrává náhledy a metadata, Studio (přihlášení) rozhoduje, výroba si rozhodnutí stáhne.
+   Automatické schvalování je od začátku zapnuté (rozhodnutí správce Ruslan Bikbulatov, 2026-12-19); vypnout jde ve Studiu.
    Soubory jsou .php s GUARD hlavičkou – webserver je nikdy nevydá napřímo; náhledy vydává jen API po přihlášení. */
 if (!defined('IL_GUARD')) define('IL_GUARD', "<?php http_response_code(404);exit;?>\n");
 const IL_MAX_THUMB = 400000, IL_MAX_ITEMS = 5000;
@@ -15,7 +16,7 @@ function il_txt($s, $max) { return mb_substr(trim(preg_replace('/\s+/u', ' ', st
 /* index pod zámkem: callback dostane pole a může ho změnit */
 function il_index($fn = null) {
   global $IL; $f = "$IL/index.json.php"; $h = fopen("$IL/index.lock", 'c'); flock($h, LOCK_EX);
-  $idx = json_decode((string)il_rd($f), true); if (!is_array($idx)) $idx = ['polozky' => [], 'pravidlo' => ['auto' => false], 'zmena' => 0];
+  $idx = json_decode((string)il_rd($f), true); if (!is_array($idx)) $idx = ['polozky' => [], 'pravidlo' => ['auto' => true, 'kdo' => 'Ruslan Bikbulatov', 'od' => '2026-12-19'], 'zmena' => 0];
   $r = $fn ? $fn($idx) : null;
   if ($fn) { $idx['zmena'] = time(); il_wr($f, json_encode($idx, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)); }
   flock($h, LOCK_UN); fclose($h);
