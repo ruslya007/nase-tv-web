@@ -6,3 +6,4 @@ vyroba/ntv-render/target/
 vyroba/test/*.mp4
 vyroba/test/snimek_*.png
 vyroba/test/prubeh.json
+vyroba/vysledek.txt

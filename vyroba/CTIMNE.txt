@@ -5,7 +5,8 @@ OpenGL 3.3 na grafické kartě) a zakóduje video přes FFmpeg – NVENC, když 
 Oči (mrkání) a ústa přijdou v krocích 2.2 a 2.3; v této verzi moderátorka ještě nemluví ústy.
 
 Zkouška na Windows (Rust, Build Tools, CMake a FFmpeg už máte z AI-Render-Studio):
-  dvojklik na Zkouska-2.1.cmd -> sestaví program, vyrenderuje test\tereza-21.mp4 a pustí ho.
+  dvojklik na Zkouska-2.1.cmd -> sestaví program, vyrenderuje test\tereza-21.mp4, pustí ho
+  a celý výpis uloží do vysledek.txt (ten pošlete).
   Ve výpisu je řádek "GPU: ..." (musí být NVIDIA, jinak v Nastavení > Systém > Obrazovka > Grafika
   nastavte ntv-render.exe na Vysoký výkon) a na konci rychlost "snímků/s" a "× reálný čas".
 
