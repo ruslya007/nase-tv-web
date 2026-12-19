@@ -1,0 +1,21 @@
+name: Visual planner tests
+on:
+  push:
+    branches: [evolution]
+    paths:
+      - 'vyroba/portal074-monitor/*visual*30.py'
+      - '.github/workflows/visual-plan-tests.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run unit tests
+        working-directory: vyroba/portal074-monitor
+        run: python -m unittest -v test_visual_plan30 test_visual_adapter30
