@@ -8,8 +8,8 @@ here=Path(__file__).resolve().parent
 root=here.parent
 sys.path.insert(0,str(root/'hlasy-moderatorek'))
 import hlasy_moderatorek as hl
-VYCHOZI={'klara':{'tempo':1.02,'vyska':-0.65},'tereza':{'tempo':.965,'vyska':-1.45},
-         'eva':{'tempo':.99,'vyska':-.95},'viktorie':{'tempo':.98,'vyska':-1.2}}
+VYCHOZI={'adela':{'tempo':1.02,'vyska':-0.65},'tereza':{'tempo':.965,'vyska':-1.45},
+         'vera':{'tempo':.99,'vyska':-.95},'simona':{'tempo':.98,'vyska':-1.2}}
 
 def profily():
     p=here/'hlasy.json'

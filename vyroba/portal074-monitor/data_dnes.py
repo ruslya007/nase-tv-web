@@ -46,7 +46,7 @@ def open_meteo(lat,lon):
            timezone='Europe/Prague',forecast_days=2)
     return _get('https://api.open-meteo.com/v1/forecast?'+up.urlencode(q))
 
-def pocasi(misto='Liberec',data=None,ted=None,host='klara'):
+def pocasi(misto='Liberec',data=None,ted=None,host='adela'):
     lat,lon=MISTA[misto]
     data=data or open_meteo(lat,lon)
     h=dict(data['hourly']);h.setdefault('weather_code',h.get('weathercode'));idx={t:i for i,t in enumerate(h['time'])}

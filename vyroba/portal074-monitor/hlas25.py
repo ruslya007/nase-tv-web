@@ -7,7 +7,7 @@ import hlasy_moderatorek as hl
 cfg=hl.nastaveni()
 item=json.loads(Path('zprava.json').read_text(encoding='utf8'))
 name=item['host']
-profiles={'klara':(1.04,2.0),'eva':(1.0,1.25),'viktorie':(.98,1.75)}
+profiles={'adela':(1.04,2.0),'vera':(1.0,1.25),'simona':(.98,1.75)}
 if name in profiles and name not in cfg['hlasy']:
     tempo,pt=profiles[name]
     cfg['hlasy'][name]=dict(tempo=tempo,pt=pt)

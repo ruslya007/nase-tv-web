@@ -1,9 +1,9 @@
 {
   "popis": "Hlasy moderátorek: tempo (1 = beze změny) a výška v půltónech (0 = model Kasandra beze změny, záporná = nižší, kladná = vyšší). Ukázky porovnáte přes hlasy_ab.py (Start29, volba 5).",
   "moderatorky": {
-    "klara":    {"tempo": 1.02,  "vyska": -0.65},
+    "adela":    {"tempo": 1.02,  "vyska": -0.65},
     "tereza":   {"tempo": 0.965, "vyska": -1.45},
-    "eva":      {"tempo": 0.99,  "vyska": -0.95},
-    "viktorie": {"tempo": 0.98,  "vyska": -1.2}
+    "vera":      {"tempo": 0.99,  "vyska": -0.95},
+    "simona": {"tempo": 0.98,  "vyska": -1.2}
   }
 }

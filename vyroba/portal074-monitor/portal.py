@@ -61,7 +61,7 @@ def denik():
  except OSError:pass
  return d
 def duvod(x):
- if x['host'] not in ('tereza','klara','eva','viktorie'):return 'moderátor '+x['host']
+ if x['host'] not in ('tereza','adela','vera','simona'):return 'moderátor '+x['host']
 
  if not x['text'].strip():return 'prázdný text'
  if not re.fullmatch('[a-z0-9]{16}',x['id']):return 'neplatné ID'
