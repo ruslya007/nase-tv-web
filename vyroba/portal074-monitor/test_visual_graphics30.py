@@ -1,8 +1,10 @@
 import tempfile
 import unittest
+from unittest.mock import patch
+from PIL import ImageDraw
 from pathlib import Path
 from PIL import Image
-from visual_graphics30 import overlays,presenter_name,BAR
+from visual_graphics30 import overlays,presenter_name,BAR,voice_credit
 
 class GraphicsTests(unittest.TestCase):
     def test_export_and_clean_1080p(self):
@@ -31,3 +33,18 @@ class GraphicsTests(unittest.TestCase):
             files=overlays({"title":"Test","shots":[{"od":0,"do":1,"typ":"Studio"}]},d,"tereza",width=1280,height=720)
             with Image.open(files[0]["soubor"]) as im:
                 self.assertEqual(im.size,(1280,720))
+
+    def test_voice_credit_every_export_shot(self):
+        preview={"title":"Dakar","shots":[{"od":0,"do":1,"typ":"Obraz","podklad":{"kind":"ILUSTRACE","credit":"Redakce","license":"CC BY"}},{"od":1,"do":2,"typ":"Studio"}]}
+        expected="AI moderátorka Tereza a hlas Kasandra v3 · Ondřej Šimek · CC BY 4.0"
+        self.assertEqual(voice_credit("tereza"),expected)
+        for width,height in ((1280,720),(1920,1080)):
+            with tempfile.TemporaryDirectory() as d:
+                calls=[]
+                original=ImageDraw.ImageDraw.text
+                def record(draw,xy,text,*args,**kwargs):
+                    calls.append(text)
+                    return original(draw,xy,text,*args,**kwargs)
+                with patch.object(ImageDraw.ImageDraw,"text",record):
+                    overlays(preview,d,"tereza",width=width,height=height)
+                self.assertEqual(calls.count(expected),2)
