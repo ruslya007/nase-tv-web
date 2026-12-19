@@ -127,10 +127,10 @@ pub static NvOptimusEnablement: u32 = 1;
 pub static AmdPowerXpressRequestHighPerformance: u32 = 1;
 
 fn kodek_nvenc() -> bool {
-    match Command::new("ffmpeg").args(["-v", "error", "-f", "lavfi", "-i", "color=c=gray:s=1280x720:d=0.2", "-pix_fmt", "yuv420p", "-c:v", "h264_nvenc", "-f", "null", "-"])
+    match Command::new("ffmpeg").args(["-v", "error", "-f", "lavfi", "-i", "color=c=gray:s=1280x720:r=25:d=2", "-pix_fmt", "yuv420p", "-c:v", "h264_nvenc", "-f", "null", "-"])
         .stdout(Stdio::null()).output() {
         Ok(o) if o.status.success() => true,
-        Ok(o) => { let e = String::from_utf8_lossy(&o.stderr); eprintln!("NVENC nedostupné: {}", e.lines().filter(|l| !l.trim().is_empty()).last().unwrap_or("bez popisu")); false }
+        Ok(o) => { let e = String::from_utf8_lossy(&o.stderr); eprintln!("NVENC nedostupné:"); for l in e.lines().filter(|l| !l.trim().is_empty()).take(8) { eprintln!("  NVENC> {l}"); } false }
         Err(e) => { eprintln!("NVENC nedostupné: {e}"); false }
     }
 }
