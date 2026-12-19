@@ -1,0 +1,23 @@
+name: Visual AI tests
+on:
+  push:
+    branches: [evolution]
+    paths:
+      - 'vyroba/ntv-visual-ai/**'
+      - '.github/workflows/visual-ai-tests.yml'
+permissions:
+  contents: read
+jobs:
+  tests:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -v
+        working-directory: vyroba/ntv-visual-ai
