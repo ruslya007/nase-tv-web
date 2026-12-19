@@ -25,3 +25,8 @@ Verze 2.11 – grafika počasí a plánování
 Předpověď má vlastní kreslené pozadí podle počasí (jasno, polojasno, zataženo, mlha, déšť, sníh, bouřka); nic se nestahuje. Kresbu najdete v portal074-monitor\media\grafika.
 Naplanovat-data.cmd zapne denní výrobu dat v 6:30 a 15:00 přes Plánovač úloh Windows (běží jen, když jste přihlášen). Dalším spuštěním se vypne. Předtím jednou spusťte Start29.cmd, aby se připravilo prostředí. Výpis je v portal074-monitor\vysledek-data.txt. Monitor naplánované výroby používá port 8771, takže může běžet vedle volby 2.
 Ve složce běží vždy jen jedna výroba najednou (zámek vyroba.lock); druhá počká a hotové zprávy přeskočí.
+
+Verze 2.12 – čistý obraz pro web
+Každý pořad střižený na GPU má dvě videa: vystup\<klíč>.mp4 (export: horní lišta, patička se zdroji a označením AI v obraze – pro YouTube a sociální sítě) a vystup\<klíč>-web.mp4 (čistý obraz pro webový přehrávač: bez lišty a patičky, protože logo, rubriku, počet diváků, ticker, MIMOŘÁDNĚ, označení AI a zdroje kreslí přehrávač nad videem). Moderátorka se vykresluje jen jednou, liší se jen vrstvy; na RTX s NVENC jde o dvě souběžná kódování.
+Bezpečné zóny čistého obrazu (Full HD): nahoře 0–150 px (logo, rubrika, diváci), dole 950–1080 px (ticker a pruh se zdrojem); pruh MIMOŘÁDNĚ může dočasně zakrýt 854–950 px. Spodní titulek je proto o 60 px výš, astronomický snímek menší. AI obrázky mají v čistém obraze malý štítek „ILUSTRACE AI“ vpravo nahoře. Video metadata (comment) uvádí AI moderátorku a hlas Kasandra v3 (Ondřej Šimek, CC BY 4.0).
+Čistý obraz vzniká jen při střihu na GPU; záložní CPU střih dělá pouze export. Vypnutí: NTV_CISTY=0. Napojení do přehrávače na webu je další krok (zatím se nic nenahrává).

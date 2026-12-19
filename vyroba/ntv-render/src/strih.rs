@@ -19,6 +19,14 @@ pub struct Strih {
     pub podklady: Vec<Podklad>,
     #[serde(default)]
     pub vrstvy: Vec<Vrstva>,
+    /// 2.11: druhý výstup „čistý obraz“ pro web – stejný render moderátorky, jiné vrstvy (bez lišty a patičky)
+    #[serde(default)]
+    pub cisty: Option<Cisty>,
+}
+#[derive(Deserialize)]
+pub struct Cisty {
+    pub vystup: String,
+    pub vrstvy: Vec<Vrstva>,
 }
 fn d_plocha() -> [f32; 2] { [1280.0, 720.0] }
 fn d_zaklad() -> [f32; 3] { [7.0 / 255.0, 27.0 / 255.0, 49.0 / 255.0] }
@@ -118,6 +126,7 @@ pub struct Comp {
     fbo: u32,
     assets: Vec<(u32, u32, u32)>,
     layers: Vec<u32>,
+    layers2: Vec<u32>,
     l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
 }
 
@@ -149,6 +158,7 @@ impl Comp {
             for (p, v) in [(gl::TEXTURE_MIN_FILTER, gl::LINEAR), (gl::TEXTURE_MAG_FILTER, gl::LINEAR), (gl::TEXTURE_WRAP_S, gl::CLAMP_TO_EDGE), (gl::TEXTURE_WRAP_T, gl::CLAMP_TO_EDGE)] { gl::TexParameteri(gl::TEXTURE_2D, p, v as _); }
             let assets = s.podklady.iter().map(|a| { let (w, h, d) = nacti(&rel(&a.soubor)); (textura(5, w, h, &d, true), w, h) }).collect();
             let layers = s.vrstvy.iter().map(|v| { let (w, h, d) = nacti(&rel(&v.soubor)); textura(6, w, h, &d, false) }).collect();
+            let layers2 = s.cisty.iter().flat_map(|c| c.vrstvy.iter()).map(|v| { let (w, h, d) = nacti(&rel(&v.soubor)); textura(6, w, h, &d, false) }).collect();
             let mut fbo = 0;
             gl::GenFramebuffers(1, &mut fbo);
             gl::BindFramebuffer(gl::FRAMEBUFFER, fbo);
@@ -169,18 +179,21 @@ impl Comp {
             let r = s.studio.rect;
             gl::Uniform4f(un("studioRect"), r[0], r[1], r[2], r[3]);
             gl::ActiveTexture(gl::TEXTURE0);
-            let c = Comp { prog, fbo, assets, layers,
+            let c = Comp { prog, fbo, assets, layers, layers2,
                 l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
                 l_arect: un("assetRect"), l_asz: un("assetSz"), s };
-            eprintln!("Střih na GPU: {}×{} · podklady {} · vrstvy {}", c.s.sirka, c.s.vyska, c.assets.len(), c.layers.len());
+            eprintln!("Střih na GPU: {}×{} · podklady {} · vrstvy {}{}", c.s.sirka, c.s.vyska, c.assets.len(), c.layers.len(),
+                if c.s.cisty.is_some() { format!(" · čistý obraz ({} vrstev)", c.layers2.len()) } else { String::new() });
             c
         }
     }
     pub fn rozmer(&self) -> (u32, u32) { (self.s.sirka, self.s.vyska) }
+    pub fn cisty_vystup(&self) -> Option<&str> { self.s.cisty.as_ref().map(|c| c.vystup.as_str()) }
     pub fn studio(&self, t: f32) -> bool { self.s.studio.intervaly.iter().any(|i| t >= i[0] && t < i[1]) }
     /// Složí snímek v čase t do `out` (RGB). Předtím musí být (je-li studio v obraze) vykreslena moderátorka.
     /// Po návratu je aktivní program `prog_zpet`, framebuffer `fbo_zpet` a viewport moderátorky.
-    pub fn draw(&self, t: f32, out: &mut [u8], prog_zpet: u32, fbo_zpet: u32, vp: (u32, u32)) {
+    /// `cisty` = vrstvy čistého obrazu místo exportních.
+    pub fn draw(&self, t: f32, cisty: bool, out: &mut [u8], prog_zpet: u32, fbo_zpet: u32, vp: (u32, u32)) {
         unsafe {
             gl::UseProgram(self.prog);
             gl::BindFramebuffer(gl::FRAMEBUFFER, self.fbo);
@@ -202,10 +215,14 @@ impl Comp {
             } else {
                 gl::Uniform1f(self.l_asset, 0.0);
             }
-            match self.s.vrstvy.iter().position(|v| t >= v.od && t < v.do_) {
+            let (sada, tex): (&[Vrstva], &[u32]) = match (&self.s.cisty, cisty) {
+                (Some(c), true) => (&c.vrstvy, &self.layers2),
+                _ => (&self.s.vrstvy, &self.layers),
+            };
+            match sada.iter().position(|v| t >= v.od && t < v.do_) {
                 Some(i) => {
                     gl::ActiveTexture(gl::TEXTURE6);
-                    gl::BindTexture(gl::TEXTURE_2D, self.layers[i]);
+                    gl::BindTexture(gl::TEXTURE_2D, tex[i]);
                     gl::Uniform1f(self.l_layer, 1.0);
                 }
                 None => gl::Uniform1f(self.l_layer, 0.0),

@@ -366,16 +366,24 @@ fn main() {
     let (fw, fh) = comp.as_ref().map_or((ow, oh), |c| c.rozmer());
     let mut cframe = vec![0u8; (fw * fh * 3) as usize];
     // jeden snímek: moderátorka (jen když je v obraze) a případně složení pořadu
-    let snimek = |t: f32, frame: &mut Vec<u8>, cframe: &mut Vec<u8>| -> bool {
+    let cisty_out = comp.as_ref().and_then(|c| c.cisty_vystup().map(String::from));
+    let mut cframe2 = if cisty_out.is_some() { vec![0u8; (fw * fh * 3) as usize] } else { Vec::new() };
+    // moderátorka se vykreslí jednou; složí se export a případně čistý obraz pro web
+    let snimek = |t: f32, frame: &mut Vec<u8>, cframe: &mut Vec<u8>, cframe2: &mut Vec<u8>| -> bool {
         match &comp {
-            Some(c) => { if c.studio(t) { kresli(t, frame, false); } c.draw(t, cframe, prog, fbo, (ow, oh)); true }
+            Some(c) => {
+                if c.studio(t) { kresli(t, frame, false); }
+                c.draw(t, false, cframe, prog, fbo, (ow, oh));
+                if !cframe2.is_empty() { c.draw(t, true, cframe2, prog, fbo, (ow, oh)); }
+                true
+            }
             None => { kresli(t, frame, true); false }
         }
     };
 
     if let Some(ts) = snimky {
         for t in ts {
-            let slozeno = snimek(t, &mut frame, &mut cframe);
+            let slozeno = snimek(t, &mut frame, &mut cframe, &mut Vec::new());
             let (frame, ow, oh) = if slozeno { (&cframe, fw, fh) } else { (&frame, ow, oh) };
             let name = rel(&format!("snimek_{t:.2}.png"));
             let f = std::fs::File::create(&name).unwrap_or_else(|e| chyba(e));
@@ -389,6 +397,7 @@ fn main() {
 
     let nv = match u.kodek.as_str() { "nvenc" => true, "x264" => false, _ => kodek_nvenc() };
     let out = rel(&u.vystup);
+    let out2 = cisty_out.as_ref().map(|v| rel(v));
     let size = format!("{fw}x{fh}"); let fps = u.fps.to_string();
     let mut a: Vec<String> = ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", &size, "-r", &fps, "-i", "-"].iter().map(|x| x.to_string()).collect();
     let zpom = u.zpomaleni.max(0.05);
@@ -399,15 +408,23 @@ fn main() {
     else { a.extend(["-c:v", "libx264", "-preset", "medium", "-crf", "18"].map(String::from)); }
     a.extend(["-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709"].map(String::from));
     if zvuk.is_some() { a.extend(["-c:a", "aac", "-b:a", "160k", "-ac", "2", "-shortest"].map(String::from)); }
-    a.extend(["-movflags".into(), "+faststart".into(), out.display().to_string()]);
-    let mut ff = Command::new("ffmpeg").args(&a).stdin(Stdio::piped()).spawn().unwrap_or_else(|e| chyba(format!("ffmpeg: {e}")));
+    a.extend(["-movflags".into(), "+faststart".into()]);
+    let spust = |cil: &std::path::Path, popis: &str| {
+        let mut b = a.clone();
+        b.extend(["-metadata".into(), format!("comment=FreeCZTV {popis}; AI moderátorka a hlas Kasandra v3 (Ondřej Šimek, CC BY 4.0)"), cil.display().to_string()]);
+        Command::new("ffmpeg").args(&b).stdin(Stdio::piped()).spawn().unwrap_or_else(|e| chyba(format!("ffmpeg: {e}")))
+    };
+    let mut ff = spust(&out, "export");
     let mut stdin = ff.stdin.take().unwrap();
+    let mut ff2 = out2.as_ref().map(|o| spust(o, "čistý obraz pro web – lišty, označení AI a zdroje kreslí přehrávač"));
+    let mut stdin2 = ff2.as_mut().map(|f| f.stdin.take().unwrap());
     let n = ((t_do - t_od) * zpom * u.fps as f32).ceil() as u32;
     let t0 = Instant::now();
     eprintln!("Kodek: {} · {}×{} · {} fps · {} snímků ({:.1} s)", if nv { "NVENC" } else { "x264" }, fw, fh, u.fps, n, delka);
     for i in 0..n {
-        let slozeno = snimek(t_od + i as f32 / u.fps as f32 / zpom, &mut frame, &mut cframe);
+        let slozeno = snimek(t_od + i as f32 / u.fps as f32 / zpom, &mut frame, &mut cframe, &mut cframe2);
         if stdin.write_all(if slozeno { &cframe } else { &frame }).is_err() { chyba("FFmpeg ukončil zápis (zkontrolujte kodek)"); }
+        if let Some(s2) = stdin2.as_mut() { if s2.write_all(&cframe2).is_err() { chyba("FFmpeg (čistý obraz) ukončil zápis"); } }
         if i % 10 == 0 || i + 1 == n {
             if let Some(p) = &u.prubeh {
                 let _ = std::fs::write(rel(p), format!("{{\"krok\":\"render\",\"i\":{},\"n\":{},\"delka\":{:.2}}}", i, n, delka));
@@ -416,8 +433,13 @@ fn main() {
         }
     }
     drop(stdin);
+    drop(stdin2);
     let st = ff.wait().unwrap_or_else(|e| chyba(e));
     if !st.success() { chyba("FFmpeg skončil chybou"); }
+    if let Some(mut f) = ff2 {
+        if !f.wait().map(|s| s.success()).unwrap_or(false) { chyba("FFmpeg (čistý obraz) skončil chybou"); }
+        eprintln!("Čistý obraz: {}", out2.as_ref().unwrap().display());
+    }
     let el = t0.elapsed().as_secs_f32();
     let dv = n as f32 / u.fps as f32;
     eprintln!("Hotovo: {} · {:.1} s práce · {:.1} snímků/s · {:.2}× reálný čas", out.display(), el, n as f32 / el, dv / el);

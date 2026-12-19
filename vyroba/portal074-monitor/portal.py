@@ -5,9 +5,9 @@ os.chdir(Path(__file__).resolve().parent)
 # Monitor výroby: http://127.0.0.1:8770/ (jen tento počítač). Stav popisuje STAV.md, stejný formát může vydávat i Rust výrobna.
 PORT=int(os.environ.get('NTV_MONITOR_PORT','8770'))
 L=threading.Lock();TED=threading.Event()
-S={'ver':1,'worker':'FreeCZTV 2.11','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
+S={'ver':1,'worker':'FreeCZTV 2.12','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
 MIN_MISTO_GB=float(os.getenv('NTV_MIN_MISTO_GB','2'))
-DOCASNE=('test.mp4','studio.mp4','uloha25.json','uloha29.json','prubeh.json','plan28.json','hlas25.wav','hlasky25.json','strih.json')
+DOCASNE=('test.mp4','test-web.mp4','studio.mp4','uloha25.json','uloha29.json','prubeh.json','plan28.json','hlas25.wav','hlasky25.json','strih.json')
 def nacti_chyby():
  try:return {k:v for k,v in json.load(open('vystup/chyby.json',encoding='utf8')).items() if isinstance(v,list) and len(v)==2}
  except (OSError,ValueError):return {}
@@ -18,7 +18,7 @@ def uloz_chyby():
  except OSError:pass
 def uklid():
  # zbytky po přerušené výrobě (pád, vypnutí PC); hotová videa ve vystup se nemažou
- for f in DOCASNE+tuple(str(p) for p in Path('.').glob('vrstva*.png')):Path(f).unlink(missing_ok=True)
+ for f in DOCASNE+tuple(str(p) for p in [*Path('.').glob('vrstva*.png'),*Path('.').glob('cisty*.png')]):Path(f).unlink(missing_ok=True)
  for f in Path('vystup').glob('*.tmp'):f.unlink(missing_ok=True)
 def misto_gb():
  return shutil.disk_usage('.').free/1e9
@@ -85,7 +85,7 @@ def spust(args,limit=None):
 def run(args,limit=None):
  r=spust(args,limit)
  for line in r.stderr.splitlines():
-  if line.startswith(('GPU:', 'Kodek:', 'Gesta', 'Hotovo:', 'Střih', 'NVENC', 'Úloha')):log(line)
+  if line.startswith(('GPU:', 'Kodek:', 'Gesta', 'Hotovo:', 'Střih', 'NVENC', 'Úloha', 'Čistý')):log(line)
  if r.returncode:log(r.stderr[-1500:])
  if r.returncode:raise RuntimeError((r.stderr or r.stdout or 'chyba').strip().splitlines()[-1][:300])
 def zpracuj(e,x):
@@ -110,30 +110,36 @@ def zpracuj(e,x):
  exe=os.getenv('NTV_RENDER') or ('../ntv-render/target/release/ntv-render'+('.exe' if os.name=='nt' else ''))
  job=dict(moderatorka='../moderatorky/'+x['host'],zvuk='hlas25.wav',hlasky='hlasky25.json',vystup='studio.mp4',prubeh='prubeh.json',oznaceni_ai=False,fps=int(os.getenv('NTV_FPS','50')),vyska=int(os.getenv('NTV_HEIGHT','1080')))
  Path('uloha25.json').write_text(json.dumps(job),encoding='utf8')
- for f in ('test.mp4','uloha29.json'):Path(f).unlink(missing_ok=True)
+ for f in ('test.mp4','test-web.mp4','uloha29.json'):Path(f).unlink(missing_ok=True)
  # 2.9: grafika a střih na GPU v jednom průchodu; při chybě nebo video podkladu dosavadní CPU cesta 2.8
  r=spust([sys.executable,'rezie29.py'],300)
  if r.returncode not in (0,3):log(r.stderr[-1500:]);raise RuntimeError('Režie: '+((r.stderr or r.stdout or 'chyba').strip().splitlines() or ['chyba'])[-1][:300])
  gpu=r.returncode==0 and Path('uloha29.json').exists()
  if gpu:
   try:log('Střih pořadu 16:9 na GPU');run([exe,'uloha29.json'],limit=lim)
-  except RuntimeError as ex:log('GPU střih selhal, přepínám na CPU: '+str(ex));gpu=False;Path('test.mp4').unlink(missing_ok=True)
+  except RuntimeError as ex:log('GPU střih selhal, přepínám na CPU: '+str(ex));gpu=False;Path('test.mp4').unlink(missing_ok=True);Path('test-web.mp4').unlink(missing_ok=True)
  if not gpu:
-  log('Střih pořadu 16:9 na CPU (2.8)')
+  log('Střih pořadu 16:9 na CPU (2.8) – bez čistého obrazu pro web')
   run([exe,'uloha25.json'],limit=lim)
   run([sys.executable,'rezie28.py'],limit=lim)
  Path('studio.mp4').unlink(missing_ok=True)
  casy['render']=time.time()-t1
  krok('kontrola')
- q=json.loads(sp.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,duration','-of','json','test.mp4'],timeout=60))['streams']
- if len(q)!=2 or any('duration' not in i for i in q) or set(i['codec_name'] for i in q)!={'aac','h264'} or abs(float(q[0]['duration'])-float(q[1]['duration']))>.2:raise ValueError('Chyba stop')
+ def stopy(f):
+  q=json.loads(sp.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,duration','-of','json',f],timeout=60))['streams']
+  if len(q)!=2 or any('duration' not in i for i in q) or set(i['codec_name'] for i in q)!={'aac','h264'} or abs(float(q[0]['duration'])-float(q[1]['duration']))>.2:raise ValueError('Chyba stop '+f)
+  return q
+ q=stopy('test.mp4')
+ web=Path('test-web.mp4').exists()
+ if web:stopy('test-web.mp4')
  Path('plan28.json').replace(dest.with_suffix('.json'))
+ if web:Path('test-web.mp4').replace(dest.with_name(e['key']+'-web.mp4'))
  Path('test.mp4').replace(dest)
- z={'key':e['key'],'id':e['id'],'title':e['title'],'trvani':round(time.time()-t0,1),'casy':{k:round(v,1) for k,v in casy.items()},'strih':'gpu' if gpu else 'cpu','delka':round(float(q[0]['duration']),2),'velikost':dest.stat().st_size,'cas':round(time.time())}
+ z={'key':e['key'],'id':e['id'],'title':e['title'],'trvani':round(time.time()-t0,1),'casy':{k:round(v,1) for k,v in casy.items()},'strih':'gpu' if gpu else 'cpu','web':web,'delka':round(float(q[0]['duration']),2),'velikost':dest.stat().st_size,'cas':round(time.time())}
  with open('vystup/denik.jsonl','a',encoding='utf8') as f:f.write(json.dumps(z,ensure_ascii=False)+'\n')
  if CHYBY.pop(e['key'],None):uloz_chyby()
  with L:e.update(z);e['stav']='hotovo';S['aktualni']=None
- log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s (hlas {z['casy']['hlas']} s, render a střih {z['casy']['render']} s, střih {z['strih'].upper()})")
+ log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s (hlas {z['casy']['hlas']} s, render a střih {z['casy']['render']} s, střih {z['strih'].upper()}{', + čistý obraz pro web' if web else ''})")
 def cycle(items,vse):
  D=denik();fr=[]
  for x in items:

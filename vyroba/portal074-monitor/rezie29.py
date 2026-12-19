@@ -104,72 +104,80 @@ if len(assets)>1 and not astro and not lesson and not uloha and not forecast and
 if times[-1]<duration-3.1:times.append(duration-1.95)
 print('Režie',cat,times,bg,flush=True)
 plan=[]
-for i,t in enumerate(times):
- im=Image.new('RGBA',(OUT_W,OUT_H));d=ImageDraw.Draw(im)
- studio=i==0 or (i==len(times)-1 and t>=duration-2.0)
- ai=min(max(i-1,0),len(assets)-1)
- asset=assets[ai] if assets else None
- shot=asset and not studio and not lesson and not uloha and not forecast and (not facts or i==1 or (astro and i==2))
- plan.append(dict(od=round(t,2),do=round(times[i+1] if i+1<len(times) else duration,2),typ='Studio' if studio else 'Obraz' if shot else 'Grafika',podklad=asset))
- if studio:
-  box(617,0,1279,719,(6,26,47,194 if bg else 255));box(615,0,618,719,accent)
-  if facts:
-   for j in range(14):
-    left=646+j*48
-    poly([(left,64),(left+26,64),(left-87,205),(left-113,205)],'#173852')
-  if lesson:board(0 if i==0 else 4,800,102,39)
-  if uloha:board_fen(uloha[0 if i==0 else -1]['fen'],800,102,39,[] if i==0 else uloha[-1]['zvyraz'],x['sachy'].get('bily_dole',True))
-  label((674,455 if lesson or uloha else 244),names[cat].upper(),20,accent,True)
-  para((672,494 if lesson or uloha else 294),x['title'],553,37 if lesson or uloha else 45,3)
- else:
-  box(0,0,1279,719,(6,26,47,255 if not bg else 0 if shot else 175))
-  if shot:
-   if astro:
-    box(0,61,611,658,navy)
-    label((55,172),'ASTRONOMIE',22,accent,True)
-    para((55,227),x['title'],505,46,5)
-    label((55,536),'Země  /  Apollo 17' if asset['file'].endswith('earth.jpg') else 'Slunce  /  SDO',24,white,True,510)
-   else:
-    box(0,507,1279,658,(6,26,47,215));para((52,534),x['title'],1160,36)
-  elif facts:
-   for j in range(13):
-    left=880+j*46
-    poly([(left,62),(left+20,62),(left-345,656),(left-365,656)],'#122e47')
-   label((64,144),'RALLYE  /  DAKAR' if 'dakar' in text else names[cat].upper(),26,accent,True)
-   para((60,221),x['title'],520,53,5)
-   for j,(k,v) in enumerate(facts[:3]):
-    y=154+j*145;col=accent if (i==1 and j==0 or i==2 and j>0) else muted
-    box(657,y,663,y+91,col);label((685,y+2),k,19,col,True,510);label((683,y+41),v,43,white,True,530)
-  elif uloha:
-   s=uloha[min(i,len(uloha))-1];bd=x['sachy'].get('bily_dole',True)
-   board_fen(s['fen'],657,76,68,s['zvyraz'],bd)
-   label((68,166),'ŠACHY  /  ÚLOHA DNE',22,accent,True)
-   label((64,233),s['tah'] or 'Najděte tah',62 if s['tah'] else 52,white,True,560)
-   para((68,366),s['popis'],485,36)
-   if x['sachy'].get('rating'):label((68,590),'Obtížnost '+str(x['sachy']['rating'])+'  /  Lichess',20,muted)
-  elif lesson:
-   board(i,657,76,68)
-   label((68,166),'ŠACHOVÁ ŠKOLA',22,accent,True)
-   label((64,233),['','1. e4','1. … e5','2. Jf3','2. … Jc6'][i],75,white,True)
-   para((68,366),['','Bílý otevírá střed','Černý odpovídá symetricky','Útok na pěšce e5','Jezdec kryje pěšce e5'][i],485,36)
-  elif forecast:
-   label((58,156),(x.get('misto') or ('Praha' if x.get('demo') else names[cat])).upper(),57,white,True)
-   for j,(hour,temp,desc) in enumerate(forecast[:3]):
-    xx=58+j*393;active=j==min(2,i-1)
-    box(xx,286,xx+374,575,(6,26,47,239));box(xx,286,xx+374,293,accent if active else '#55728b')
-    label((xx+23,323),hour,26,accent if active else muted,True)
-    label((xx+18,382),str(temp).replace('-','−')+' °C',74,white,True,333)
-    label((xx+24,510),desc,27,muted,False,320)
+# 2.11: dvě sady vrstev – export (lišta a patička v obraze) a čistý obraz pro web (lišty kreslí přehrávač)
+# bezpečné zóny čistého obrazu v ploše 1280×720: nahoře 100 px (logo, rubrika, diváci), dole od 633 (ticker, zdroj)
+for CISTY in (False,True) if os.getenv('NTV_CISTY','1')!='0' else (False,):
+ LD=40 if CISTY else 0  # spodní titulek výš, nad ticker přehrávače
+ for i,t in enumerate(times):
+  im=Image.new('RGBA',(OUT_W,OUT_H));d=ImageDraw.Draw(im)
+  studio=i==0 or (i==len(times)-1 and t>=duration-2.0)
+  ai=min(max(i-1,0),len(assets)-1)
+  asset=assets[ai] if assets else None
+  shot=asset and not studio and not lesson and not uloha and not forecast and (not facts or i==1 or (astro and i==2))
+  (None if CISTY else plan.append(dict(od=round(t,2),do=round(times[i+1] if i+1<len(times) else duration,2),typ='Studio' if studio else 'Obraz' if shot else 'Grafika',podklad=asset)))
+  if studio:
+   box(617,0,1279,719,(6,26,47,194 if bg else 255));box(615,0,618,719,accent)
+   if facts:
+    for j in range(14):
+     left=646+j*48
+     poly([(left,64),(left+26,64),(left-87,205),(left-113,205)],'#173852')
+   if lesson:board(0 if i==0 else 4,800,102,39)
+   if uloha:board_fen(uloha[0 if i==0 else -1]['fen'],800,102,39,[] if i==0 else uloha[-1]['zvyraz'],x['sachy'].get('bily_dole',True))
+   label((674,455 if lesson or uloha else 244),names[cat].upper(),20,accent,True)
+   para((672,494 if lesson or uloha else 294),x['title'],553,37 if lesson or uloha else 45,3)
   else:
-   if not bg:para((65,164),x['text'],1130,40,6,False)
-   box(0,478,1279,659,(6,26,47,226));para((52,504),x['title'],1160,38)
- box(0,0,1279,60,navy);box(0,0,11,60,accent)
- label((42,18),'FreeCZTV',26,white,True);label((226,21),names[cat].upper(),20,accent,True)
- label((1234,22),('UKÁZKA  /  ' if x.get('demo') else '')+(asset['kind'] if asset else 'GRAFIKA'),16,muted,True,470,'rt')
- box(0,661,1279,719,navy);box(0,659,1279,661,accent)
- label((37,682),(x.get('src') or 'FreeCZTV')+('  •  '+asset['credit'] if asset else ''),17,white,False,620)
- label((1240,682),'AI moderátorka a hlas   /   Kasandra v3 · Ondřej Šimek · CC BY 4.0',16,muted,False,560,'rt')
- im.save('vrstva%d.png'%i)
+   box(0,0,1279,719,(6,26,47,255 if not bg else 0 if shot else 175))
+   if shot:
+    if astro:
+     box(0,61,611,658,navy)
+     label((55,172),'ASTRONOMIE',22,accent,True)
+     para((55,227),x['title'],505,46,5)
+     label((55,536),'Země  /  Apollo 17' if asset['file'].endswith('earth.jpg') else 'Slunce  /  SDO',24,white,True,510)
+    else:
+     box(0,507-LD,1279,658-LD,(6,26,47,215));para((52,534-LD),x['title'],1160,36)
+   elif facts:
+    for j in range(13):
+     left=880+j*46
+     poly([(left,62),(left+20,62),(left-345,656),(left-365,656)],'#122e47')
+    label((64,144),'RALLYE  /  DAKAR' if 'dakar' in text else names[cat].upper(),26,accent,True)
+    para((60,221),x['title'],520,53,5)
+    for j,(k,v) in enumerate(facts[:3]):
+     y=154+j*145;col=accent if (i==1 and j==0 or i==2 and j>0) else muted
+     box(657,y,663,y+91,col);label((685,y+2),k,19,col,True,510);label((683,y+41),v,43,white,True,530)
+   elif uloha:
+    s=uloha[min(i,len(uloha))-1];bd=x['sachy'].get('bily_dole',True)
+    board_fen(s['fen'],657,76,68,s['zvyraz'],bd)
+    label((68,166),'ŠACHY  /  ÚLOHA DNE',22,accent,True)
+    label((64,233),s['tah'] or 'Najděte tah',62 if s['tah'] else 52,white,True,560)
+    para((68,366),s['popis'],485,36)
+    if x['sachy'].get('rating'):label((68,590),'Obtížnost '+str(x['sachy']['rating'])+'  /  Lichess',20,muted)
+   elif lesson:
+    board(i,657,76,68)
+    label((68,166),'ŠACHOVÁ ŠKOLA',22,accent,True)
+    label((64,233),['','1. e4','1. … e5','2. Jf3','2. … Jc6'][i],75,white,True)
+    para((68,366),['','Bílý otevírá střed','Černý odpovídá symetricky','Útok na pěšce e5','Jezdec kryje pěšce e5'][i],485,36)
+   elif forecast:
+    label((58,156),(x.get('misto') or ('Praha' if x.get('demo') else names[cat])).upper(),57,white,True)
+    for j,(hour,temp,desc) in enumerate(forecast[:3]):
+     xx=58+j*393;active=j==min(2,i-1)
+     box(xx,286,xx+374,575,(6,26,47,239));box(xx,286,xx+374,293,accent if active else '#55728b')
+     label((xx+23,323),hour,26,accent if active else muted,True)
+     label((xx+18,382),str(temp).replace('-','−')+' °C',74,white,True,333)
+     label((xx+24,510),desc,27,muted,False,320)
+   else:
+    if not bg:para((65,164),x['text'],1130,40,6,False)
+    box(0,478-LD,1279,659-LD,(6,26,47,226));para((52,504-LD),x['title'],1160,38)
+  if CISTY and shot and asset and 'AI' in asset['kind']:
+   # označení AI obrázku zůstává v obraze i bez lišty (pod horní zónou přehrávače, vpravo)
+   f=font(15,True);w=f.getlength(asset['kind'])/S
+   box(1234-w-16,106,1234,132,(6,26,47,215));label((1234-8,111),asset['kind'],15,white,True,400,'rt')
+  if not CISTY:box(0,0,1279,60,navy);box(0,0,11,60,accent)
+  if not CISTY:label((42,18),'FreeCZTV',26,white,True);label((226,21),names[cat].upper(),20,accent,True)
+  if not CISTY:label((1234,22),('UKÁZKA  /  ' if x.get('demo') else '')+(asset['kind'] if asset else 'GRAFIKA'),16,muted,True,470,'rt')
+  if not CISTY:box(0,661,1279,719,navy);box(0,659,1279,661,accent)
+  if not CISTY:label((37,682),(x.get('src') or 'FreeCZTV')+('  •  '+asset['credit'] if asset else ''),17,white,False,620)
+  if not CISTY:label((1240,682),'AI moderátorka a hlas   /   Kasandra v3 · Ondřej Šimek · CC BY 4.0',16,muted,False,560,'rt')
+  im.save(('cisty%d.png' if CISTY else 'vrstva%d.png')%i)
 Path('plan28.json').write_text(json.dumps(dict(title=x['title'],source=x.get('src'),url=x.get('url'),shots=plan),ensure_ascii=False,indent=2),encoding='utf8')
 if any((M/a['file']).suffix.lower()=='.mp4' for a in assets) or os.getenv('NTV_STRIH','gpu')=='cpu':
  print('Střih na CPU (video podklad nebo NTV_STRIH=cpu)',flush=True);raise SystemExit(3)
@@ -179,9 +187,10 @@ for asset in assets:
  shots=[k for k in plan if k['podklad']==asset and k['typ']!='Studio']
  start=next((k['od'] for k in plan if k['podklad']==asset),duration)  # jako 2.8: od prvního výskytu, i pod studiem
  konec=shots[-1]['do'] if shots else duration
- podklady.append(dict(soubor=str((M/asset['file']).resolve()),rect=[655,70,580,580] if astro else [0,0,1280,720],fit=bool(astro),od=start,konec=konec,pohyb=0 if astro else .06))
+ podklady.append(dict(soubor=str((M/asset['file']).resolve()),rect=[680,100,520,520] if astro else [0,0,1280,720],fit=bool(astro),od=start,konec=konec,pohyb=0 if astro else .06))
 uloha=dict(job,vystup='test.mp4',oznaceni_ai=False,strih=dict(sirka=OUT_W,vyska=OUT_H,plocha=[1280,720],
  studio=dict(rect=[0,0,618,720],intervaly=[[0,times[1] if len(times)>1 else duration+1],[end,duration+1]]),
- podklady=podklady,vrstvy=[dict(soubor='vrstva%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)]))
+ podklady=podklady,vrstvy=[dict(soubor='vrstva%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)],
+ cisty=dict(vystup='test-web.mp4',vrstvy=[dict(soubor='cisty%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)]) if os.getenv('NTV_CISTY','1')!='0' else None))
 Path('uloha29.json').write_text(json.dumps(uloha,ensure_ascii=False,indent=1),encoding='utf8')
 print('Úloha střihu na GPU: uloha29.json',flush=True)
