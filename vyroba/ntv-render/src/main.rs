@@ -118,9 +118,21 @@ fn pauzy(p: &Path) -> Vec<f32> {
     v.windows(2).filter(|w| w[0].1 == "_" && w[1].0 - w[0].0 >= 0.2).map(|w| w[0].0).collect()
 }
 
+// Notebooky s dvěma grafikami (NVIDIA Optimus, AMD): tyto exportované symboly řeknou ovladači, ať program běží na výkonné kartě.
+#[no_mangle]
+#[used]
+pub static NvOptimusEnablement: u32 = 1;
+#[no_mangle]
+#[used]
+pub static AmdPowerXpressRequestHighPerformance: u32 = 1;
+
 fn kodek_nvenc() -> bool {
-    Command::new("ffmpeg").args(["-v", "error", "-f", "lavfi", "-i", "color=s=256x256:d=0.2", "-c:v", "h264_nvenc", "-f", "null", "-"])
-        .stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s| s.success()).unwrap_or(false)
+    match Command::new("ffmpeg").args(["-v", "error", "-f", "lavfi", "-i", "color=c=gray:s=1280x720:d=0.2", "-pix_fmt", "yuv420p", "-c:v", "h264_nvenc", "-f", "null", "-"])
+        .stdout(Stdio::null()).output() {
+        Ok(o) if o.status.success() => true,
+        Ok(o) => { let e = String::from_utf8_lossy(&o.stderr); eprintln!("NVENC nedostupné: {}", e.lines().filter(|l| !l.trim().is_empty()).last().unwrap_or("bez popisu")); false }
+        Err(e) => { eprintln!("NVENC nedostupné: {e}"); false }
+    }
 }
 
 fn main() {

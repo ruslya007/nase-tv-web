@@ -14,7 +14,7 @@ cd /d "%~dp0test"
 "..\ntv-render\target\release\ntv-render.exe" uloha.json >> "%LOG%" 2>&1 || goto chyba
 echo.
 echo ===== Výsledek (uloženo do vysledek.txt) =====
-findstr /C:"GPU:" /C:"Kodek:" /C:"Hotovo:" "%LOG%"
+findstr /C:"GPU:" /C:"NVENC" /C:"Kodek:" /C:"Hotovo:" "%LOG%"
 start "" tereza-21.mp4
 pause
 exit /b
