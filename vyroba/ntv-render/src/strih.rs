@@ -36,6 +36,15 @@ pub struct Studio {
     pub rect: [f32; 4],
     /// časové intervaly [od, do], kdy je studio v obraze
     pub intervaly: Vec<[f32; 2]>,
+    #[serde(default)]
+    pub kompozice: Vec<StudioZaber>,
+}
+#[derive(Deserialize)]
+pub struct StudioZaber {
+    pub od: f32,
+    #[serde(rename = "do")]
+    pub do_: f32,
+    pub rect: [f32; 4],
 }
 #[derive(Deserialize)]
 pub struct Podklad {
@@ -127,7 +136,7 @@ pub struct Comp {
     assets: Vec<(u32, u32, u32)>,
     layers: Vec<u32>,
     layers2: Vec<u32>,
-    l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
+    l_srect: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
 }
 
 impl Comp {
@@ -180,7 +189,7 @@ impl Comp {
             gl::Uniform4f(un("studioRect"), r[0], r[1], r[2], r[3]);
             gl::ActiveTexture(gl::TEXTURE0);
             let c = Comp { prog, fbo, assets, layers, layers2,
-                l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
+                l_srect: un("studioRect"), l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
                 l_arect: un("assetRect"), l_asz: un("assetSz"), s };
             eprintln!("Střih na GPU: {}×{} · podklady {} · vrstvy {}{}", c.s.sirka, c.s.vyska, c.assets.len(), c.layers.len(),
                 if c.s.cisty.is_some() { format!(" · čistý obraz ({} vrstev)", c.layers2.len()) } else { String::new() });
@@ -199,6 +208,8 @@ impl Comp {
             gl::BindFramebuffer(gl::FRAMEBUFFER, self.fbo);
             gl::Viewport(0, 0, self.s.sirka as _, self.s.vyska as _);
             gl::Uniform1f(self.l_studio, if self.studio(t) { 1.0 } else { 0.0 });
+            let r = self.s.studio.kompozice.iter().find(|z| t >= z.od && t < z.do_).map(|z| z.rect).unwrap_or(self.s.studio.rect);
+            gl::Uniform4f(self.l_srect, r[0], r[1], r[2], r[3]);
             // nejpozději nastoupivší podklad je navrchu
             let a = self.s.podklady.iter().enumerate().filter(|(_, p)| t >= p.od).max_by(|x, y| x.1.od.partial_cmp(&y.1.od).unwrap().then(x.0.cmp(&y.0)));
             if let Some((i, p)) = a {
