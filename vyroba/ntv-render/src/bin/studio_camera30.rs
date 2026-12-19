@@ -1,6 +1,6 @@
 use serde::Deserialize;
 type V=[f64;3];
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 struct Camera { id:String, position:V, target:V, fov:f64 }
 #[derive(Deserialize)]
 struct Scene { cameras:Vec<Camera> }
@@ -35,4 +35,29 @@ mod tests{
         assert!(project(&c,[0.,0.,6.],1.).is_none());
         assert!((project(&c,[1.,0.,0.],1.).unwrap()[0]-0.2).abs()<1e-9);
     }
+}
+
+#[derive(Deserialize)]
+struct Keyframe { time:f64, position:V, target:V, fov:f64 }
+fn sample(keys:&[Keyframe],t:f64)->Option<Camera>{
+    if keys.is_empty() || !t.is_finite() || keys.iter().any(|k| !k.time.is_finite() || !(1.0..179.0).contains(&k.fov) || k.position.iter().chain(k.target.iter()).any(|x| !x.is_finite())) || keys.windows(2).any(|w| w[0].time>=w[1].time){return None;}
+    let make=|k:&Keyframe| Camera{id:"trajectory".into(),position:k.position,target:k.target,fov:k.fov};
+    if t<=keys[0].time{return Some(make(&keys[0]));}
+    for w in keys.windows(2){
+        if t<=w[1].time{
+            let k=(t-w[0].time)/(w[1].time-w[0].time);
+            let e=k*k*(3.-2.*k);
+            let mix=|a:V,b:V| std::array::from_fn(|i|a[i]+(b[i]-a[i])*e);
+            return Some(Camera{id:"trajectory".into(),position:mix(w[0].position,w[1].position),target:mix(w[0].target,w[1].target),fov:w[0].fov+(w[1].fov-w[0].fov)*e});
+        }
+    }
+    keys.last().map(make)
+}
+#[test]
+fn trajectory_midpoint(){
+    let keys=[Keyframe{time:0.,position:[0.,1.,5.],target:[0.,1.,0.],fov:60.},Keyframe{time:4.,position:[2.,1.,3.],target:[0.,1.,0.],fov:40.}];
+    let c=sample(&keys,2.).unwrap();
+    assert_eq!(c.position,[1.,1.,4.]);
+    assert_eq!(c.fov,50.);
+    assert!(project(&c,c.target,16./9.).is_some());
 }
