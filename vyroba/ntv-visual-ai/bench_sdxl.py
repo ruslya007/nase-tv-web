@@ -14,6 +14,7 @@ import time
 import urllib.parse
 from pathlib import Path
 import comfy_local
+import modely
 from archive import Archive
 from gpu_lease import lease
 from prompt_engine import prompt
@@ -59,11 +60,12 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("checkpoint"); p.add_argument("vystup", type=Path)
     p.add_argument("--na-rubriku", type=int, default=2)
+    p.add_argument("--model", help="klíč z modely.json (sdxl, sdxl-lightning, flux-schnell, flux-dev); bez něj CHECKPOINT jako SDXL")
     p.add_argument("--lock", type=Path, default=Path(__file__).resolve().parent.parent / "portal074-monitor" / "vyroba.lock")
     a = p.parse_args()
     out = a.vystup.resolve(); (out / "obrazky").mkdir(parents=True, exist_ok=True)
     arch = Archive(out / "archiv")
-    zaznam = {"checkpoint": a.checkpoint, "rozliseni": "1344x768", "kroky": 25, "obrazky": [], "chyby": []}
+    zaznam = {"model": a.model or "sdxl", "checkpoint": a.checkpoint, "rozliseni": "1344x768", "kroky": 25, "obrazky": [], "chyby": []}
     u0, total = vram_mb(); zaznam["vram_celkem_mb"] = total; zaznam["vram_pred_mb"] = u0
     t_all = time.monotonic()
     with lease(a.lock, timeout=1800):
@@ -73,13 +75,13 @@ def main():
                 for k in range(a.na_rubriku):
                     sp = Spicka(); sp.start(); t = time.monotonic()
                     try:
-                        r = comfy_local.generate(pr, a.checkpoint, timeout=900)
+                        r = comfy_local.generate(pr, a.checkpoint, timeout=900, m=modely.model(a.model) if a.model else None)
                         dt = time.monotonic() - t
                         soubor = stahni(r["images"][0], out / "obrazky" / f"{rubrika}-{k + 1}.png")
                         q = inspect_image(soubor)
                         i = arch.ingest(soubor, dict(category=pr["category"], topic=pr["topic"], kind="ILUSTRACE AI",
                                                      description=veta, credit="FreeCZTV / AI", license="",
-                                                     checkpoint=a.checkpoint, seed=r["seed"], positive=pr["positive"], negative=pr["negative"]))
+                                                     checkpoint=a.checkpoint, seed=r["seed"], model=r.get("model","sdxl"), model_license=r.get("model_license"), broadcast_ok=r.get("broadcast_ok",True), positive=pr["positive"], negative=pr["negative"]))
                         zaznam["obrazky"].append(dict(rubrika=rubrika, poradi=k + 1, cas_s=round(dt, 1), vram_spicka_mb=sp.max,
                                                       seed=r["seed"], kontrola=q, archiv=i[:12], soubor=soubor.name))
                         print(f"{rubrika} #{k + 1}: {dt:.1f} s, špička VRAM {sp.max} MB, {q}", flush=True)

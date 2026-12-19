@@ -31,7 +31,7 @@ def run_pending(pending,archive,output_root,checkpoint,lock,limit=3):
                 if not quality["ok"]:raise ValueError(str(quality))
                 meta=dict(category=p["category"],topic=p.get("topic"),kind="ILUSTRACE AI",
                           description=p["source_sentence"],tags=[],credit="FreeCZTV / AI",
-                          license="",checkpoint=checkpoint,seed=result["seed"],
+                          license="",checkpoint=checkpoint,seed=result["seed"],model=result.get("model","sdxl"),model_license=result.get("model_license"),broadcast_ok=result.get("broadcast_ok",True),
                           positive=p["positive"],negative=p["negative"])
                 results.append(archive.ingest(path,meta))
       except BaseException:

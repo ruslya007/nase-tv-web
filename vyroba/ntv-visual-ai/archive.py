@@ -122,6 +122,9 @@ class Archive:
         generated = bool(meta.get("checkpoint") or meta.get("seed") is not None)
         if generated and "AI" not in str(meta.get("kind", "")):
             raise ValueError("Generated asset must keep the ILUSTRACE AI label")
+        if meta.get("broadcast_ok") is False:
+            # 0.4.11: např. FLUX.1 dev (nekomerční licence) – jen pro test, do vysílání nelze schválit
+            raise ValueError("Model license does not allow broadcast use: " + str(meta.get("model_license")))
         meta.update(rights_verified=True, review_required=False, license=license.strip(),
                     reviewed_by=reviewer.strip(), reviewed_at=_now())
         if credit:
