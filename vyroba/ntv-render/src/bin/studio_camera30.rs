@@ -3,7 +3,9 @@ type V=[f64;3];
 #[derive(Clone, Deserialize)]
 struct Camera { id:String, position:V, target:V, fov:f64 }
 #[derive(Deserialize)]
-struct Scene { cameras:Vec<Camera> }
+struct Scene { cameras:Vec<Camera>, objects:Vec<Object> }
+#[derive(Deserialize)]
+struct Object { center:V, size:V, color:V }
 fn sub(a:V,b:V)->V {[a[0]-b[0],a[1]-b[1],a[2]-b[2]]}
 fn dot(a:V,b:V)->f64 {a.iter().zip(b).map(|(x,y)|x*y).sum()}
 fn cross(a:V,b:V)->V {[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]}
@@ -22,6 +24,12 @@ fn project(c:&Camera,p:V,aspect:f64)->Option<[f64;2]>{
 fn main(){
     let path=std::env::args().nth(1).expect("studio JSON path");
     let scene:Scene=serde_json::from_str(&std::fs::read_to_string(path).expect("read scene")).expect("parse scene");
+    if let Some(output)=std::env::args().nth(2) {
+        let id=std::env::args().nth(3).unwrap_or_else(||"wide".into());
+        let c=scene.cameras.iter().find(|c|c.id==id).expect("camera ID");
+        std::fs::write(output,wireframe(c,&scene.objects)).expect("write SVG");
+        return;
+    }
     for c in scene.cameras {
         println!("{}: target NDC {:?}",c.id,project(&c,c.target,16./9.).expect("valid camera"));
     }
@@ -60,4 +68,23 @@ fn trajectory_midpoint(){
     assert_eq!(c.position,[1.,1.,4.]);
     assert_eq!(c.fov,50.);
     assert!(project(&c,c.target,16./9.).is_some());
+}
+
+fn wireframe(c:&Camera,objects:&[Object])->String{
+    use std::fmt::Write;
+    let mut svg=String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#101c29"/>"##);
+    for o in objects{
+        let points:Vec<_>=(0..8).map(|i|{
+            let p=std::array::from_fn(|j|o.center[j]+o.size[j]*if i&(1<<j)==0 {-0.5}else{0.5});
+            project(c,p,16./9.).map(|p|[640.+640.*p[0],360.-360.*p[1]])
+        }).collect();
+        let rgb=o.color.map(|v|(v.clamp(0.,1.)*255.) as u8);
+        for i in 0..8 {for j in 0..3{
+            let k=i^(1<<j);
+            if i<k {if let (Some(a),Some(b))=(points[i],points[k]){
+                write!(svg,r#"<line x1="{}" y1="{}" x2="{}" y2="{}" stroke="rgb({},{},{})" stroke-width="2"/>"#,a[0],a[1],b[0],b[1],rgb[0],rgb[1],rgb[2]).unwrap();
+            }}
+        }}
+    }
+    svg.push_str("</svg>");svg
 }
