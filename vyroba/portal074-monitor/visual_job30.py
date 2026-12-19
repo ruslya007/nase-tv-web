@@ -43,6 +43,8 @@ def main():
     preview=json.loads(a.preview.read_text(encoding="utf-8"))["preview"]
     job=build_job(base,preview,a.media_root,a.base_job.parent,a.output_dir)
     a.output_dir.mkdir(parents=True,exist_ok=False)
+    from visual_graphics30 import overlays
+    job["strih"]["vrstvy"]=overlays(preview,a.output_dir,Path(job["moderatorka"]).name)
     with (a.output_dir/"experimental30.json").open("x",encoding="utf-8") as f:
         json.dump(job,f,ensure_ascii=False,indent=2)
 
