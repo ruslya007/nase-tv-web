@@ -36,3 +36,19 @@ Větev: claude/visual-ai-049 (od evolution 91b487d). Bez změn main a WEDOS.
 vyroba/ntv-visual-ai: python -m unittest discover
 Skutečný test (Windows, ComfyUI běží): vyroba\Test-visual-ai.cmd [checkpoint] → test-visual-ai\vysledek-visual-ai.txt,
 test-visual-ai\sdxl\bench.json, ke-schvaleni.html. Instalace: vyroba/ntv-visual-ai/NAVOD-SDXL.txt.
+
+## Skutečný test u správce – 2026-12-19 21:39 (Windows, RTX 4060 Laptop 8 GB, ovladač 621.47)
+Spuštěno: vyroba\Test-visual-ai.cmd (větev claude/visual-ai-049), ComfyUI portable, sd_xl_base_1.0.safetensors.
+- Build ntv-render (--bin) OK; testy na Windows: preview30 28/28, visual-ai 28/28.
+- SDXL 1344×768, 25 kroků, dpmpp_2m karras: **10/10 ilustrací, 0 chyb, celkem 204,4 s**
+  (sport, ekonomika, region, zdravi, kultura × 2). První 28,2 s (načtení modelu), další průměrně **18,7 s** (18,1–20,2).
+- VRAM: před 83 MB, **špička 7 013 MB z 8 188**, po dávce 4 645 MB (model zůstává), **po /free 165 MB** (free_ok).
+- Předání GPU: render pod stejným zámkem vyroba.lock hned po dávce: VRAM před renderem 165 MiB,
+  GPU RTX 4060, **NVENC**, 1920×1080, 50 fps, 506 snímků, export + čistý obraz, **105,4 snímků/s, 2,11× reálný čas**.
+- Všechny ilustrace prošly technickou kontrolou (rozlišení, formát, poměr); v archivu NESCHVÁLENÉ (10 ke schválení).
+- Neověřeno: vizuální kvalita a vhodnost ilustrací (čeká na správce, ke-schvaleni.html); FLUX a SDXL Lightning (nestaženo).
+
+## Závěr
+Lokální výrobna funguje end-to-end na RTX 4060: generování SDXL → archiv → schvalování → plán → Rust GPU render (NVENC,
+oba Full HD výstupy) se sekvenčním předáním GPU. Bez placeného API. Integrace do běžné výroby až po vizuální kontrole
+ilustrací a dořešení P2 (opakování obrázků napříč zprávami).
