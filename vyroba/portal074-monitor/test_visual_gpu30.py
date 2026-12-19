@@ -22,3 +22,14 @@ class GpuTests(unittest.TestCase):
     def test_gap(self):
         with self.assertRaises(ValueError):
             compile_strih({"shots":[{"od":1,"do":4,"typ":"Studio"}]},".")
+
+    def test_wall_layouts(self):
+        with TemporaryDirectory() as d:
+            (Path(d)/"a.png").touch()
+            a=dict(file="a.png",rights_verified=True,credit="Test",kind="TEST",license="CC0")
+            p={"shots":[{"od":0,"do":4,"typ":"Obraz","podklad":a,"layout":"wall_left"},{"od":4,"do":8,"typ":"Obraz","podklad":a,"layout":"wall_right"},{"od":8,"do":12,"typ":"Studio"}]}
+            r=compile_strih(p,d)
+            self.assertEqual(r["studio"]["kompozice"][0]["rect"],[0,0,560,720])
+            self.assertEqual(r["studio"]["kompozice"][1]["rect"],[720,0,560,720])
+            self.assertEqual(r["podklady"][1]["rect"],[0,80,720,510])
+            self.assertEqual(r["studio"]["intervaly"],[[0,4],[4,8],[8,12]])
