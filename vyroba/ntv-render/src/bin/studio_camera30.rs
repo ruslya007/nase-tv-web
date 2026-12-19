@@ -27,7 +27,8 @@ fn main(){
     if let Some(output)=std::env::args().nth(2) {
         let id=std::env::args().nth(3).unwrap_or_else(||"wide".into());
         let c=scene.cameras.iter().find(|c|c.id==id).expect("camera ID");
-        std::fs::write(output,wireframe(c,&scene.objects)).expect("write SVG");
+        let svg=if std::env::args().nth(4).as_deref()==Some("solid"){solid(c,&scene.objects)}else{wireframe(c,&scene.objects)};
+        std::fs::write(output,svg).expect("write SVG");
         return;
     }
     for c in scene.cameras {
@@ -85,6 +86,33 @@ fn wireframe(c:&Camera,objects:&[Object])->String{
                 write!(svg,r#"<line x1="{}" y1="{}" x2="{}" y2="{}" stroke="rgb({},{},{})" stroke-width="2"/>"#,a[0],a[1],b[0],b[1],rgb[0],rgb[1],rgb[2]).unwrap();
             }}
         }}
+    }
+    svg.push_str("</svg>");svg
+}
+
+fn solid(c:&Camera,objects:&[Object])->String{
+    use std::fmt::Write;
+    let mut svg=String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#101c29"/>"##);
+    let Some(f)=unit(sub(c.target,c.position)) else{return svg+"</svg>";};
+    let mut faces=Vec::new();
+    for o in objects{
+        let vertices:[V;8]=std::array::from_fn(|i|std::array::from_fn(|j|o.center[j]+o.size[j]*if i&(1<<j)==0 {-0.5}else{0.5}));
+        for (ids,n) in [([0,4,6,2],[-1.,0.,0.]),([1,3,7,5],[1.,0.,0.]),([0,1,5,4],[0.,-1.,0.]),([2,6,7,3],[0.,1.,0.]),([0,2,3,1],[0.,0.,-1.]),([4,5,7,6],[0.,0.,1.])]{
+            let center:V=std::array::from_fn(|j|ids.iter().map(|&i|vertices[i][j]).sum::<f64>()/4.);
+            if dot(n,sub(c.position,center))<=0. {continue;}
+            let points:Option<Vec<_>>=ids.iter().map(|&i|project(c,vertices[i],16./9.)).collect();
+            if let Some(points)=points{
+                let depth=dot(sub(center,c.position),f);
+                let light=0.35+0.65*dot(n,unit([0.4,1.,0.6]).unwrap()).max(0.);
+                let rgb=o.color.map(|v|(v.clamp(0.,1.)*light*255.) as u8);
+                faces.push((depth,points,rgb));
+            }
+        }
+    }
+    faces.sort_by(|a,b|b.0.total_cmp(&a.0));
+    for (_,points,rgb) in faces{
+        let coords=points.iter().map(|p|format!("{},{}",640.+640.*p[0],360.-360.*p[1])).collect::<Vec<_>>().join(" ");
+        write!(svg,r#"<polygon points="{}" fill="rgb({},{},{})"/>"#,coords,rgb[0],rgb[1],rgb[2]).unwrap();
     }
     svg.push_str("</svg>");svg
 }
