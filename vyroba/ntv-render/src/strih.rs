@@ -36,10 +36,13 @@ pub struct Studio {
     pub rect: [f32; 4],
     /// časové intervaly [od, do], kdy je studio v obraze
     pub intervaly: Vec<[f32; 2]>,
-    /// 2.13: velikost moderátorky v okně (1.0 = detail obličeje jako dřív, 0.72 = běžný záběr jako na webu);
-    /// postava stojí dole uprostřed, okolí doplní světlé pozadí portrétu s měkkým přechodem
+    /// 2.13: zmenšení postavy v okně (1.0 = na výšku okna); postava stojí dole uprostřed,
+    /// volné místo doplní světlé pozadí portrétu s měkkým přechodem
     #[serde(default = "d_meritko")]
     pub meritko: f32,
+    /// 2.13: detail obličeje – jen horní čtverec portrétu (u portrétu do pasu); běžně celá postava do pasu
+    #[serde(default)]
+    pub detail: bool,
 }
 fn d_meritko() -> f32 { 1.0 }
 #[derive(Deserialize)]
@@ -71,7 +74,7 @@ uniform sampler2D modTex, assetTex, layerTex;
 uniform vec2 outSz, canvas, modSz, assetSz;
 uniform vec3 base;
 uniform vec4 studioRect, assetRect;
-uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko;
+uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail;
 out vec4 col;
 void main() {
   vec2 q = gl_FragCoord.xy * canvas / outSz;          // řádek 0 nahoře (stejně jako tvar.frag)
@@ -95,14 +98,17 @@ void main() {
     vec2 l = q - studioRect.xy;
     if (l.x >= 0.0 && l.y >= 0.0 && l.x < studioRect.z && l.y < studioRect.w) {
       float m = clamp(meritko, 0.3, 1.0);
-      float k = studioRect.w / modSz.y * m;            // m=1: výška studia = výška renderu moderátorky
+      float v = detail > 0.5 ? min(1.0, modSz.x / modSz.y) : 1.0;   // viditelná část výšky portrétu (shora)
+      float k = studioRect.w / (modSz.y * v) * m;
       vec2 ps = modSz * k;
-      vec2 o = vec2((studioRect.z - ps.x) * 0.5, studioRect.w - ps.y);  // vodorovně na střed, dole
+      vec2 o = vec2((studioRect.z - ps.x) * 0.5, studioRect.w - ps.y * v);  // vodorovně na střed, dole
       vec2 uv = (l - o) / ps;
       vec3 fg = texture(modTex, clamp(uv, 0.0, 1.0)).rgb;
-      if (m < 0.999) {
-        vec3 bg = mix(texture(modTex, vec2(0.03, 0.04)).rgb, texture(modTex, vec2(0.97, 0.04)).rgb, clamp(uv.x, 0.0, 1.0));
-        float d = min(min(uv.x, 1.0 - uv.x), uv.y);
+      float d = 1.0;
+      if (o.x > 0.0) d = min(d, min(uv.x, 1.0 - uv.x));
+      if (o.y > 0.0) d = min(d, uv.y);
+      if (d < 0.07) {
+        vec3 bg = mix(texture(modTex, vec2(0.03, 0.03)).rgb, texture(modTex, vec2(0.97, 0.03)).rgb, clamp(uv.x, 0.0, 1.0));
         c = mix(bg, fg, smoothstep(0.0, 0.07, d));
       } else { c = fg; }
     }
@@ -192,6 +198,7 @@ impl Comp {
             let r = s.studio.rect;
             gl::Uniform4f(un("studioRect"), r[0], r[1], r[2], r[3]);
             gl::Uniform1f(un("meritko"), s.studio.meritko);
+            gl::Uniform1f(un("detail"), if s.studio.detail { 1.0 } else { 0.0 });
             gl::ActiveTexture(gl::TEXTURE0);
             let c = Comp { prog, fbo, assets, layers, layers2,
                 l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),

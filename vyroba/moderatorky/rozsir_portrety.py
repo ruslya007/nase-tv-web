@@ -1,0 +1,103 @@
+"""FreeCZTV 2.13 – rozšíření portrétů moderátorek dolů až do pasu (lokální ComfyUI + SDXL, žádné placené API).
+
+  python rozsir_portrety.py              vytvoří 3 varianty pro každou moderátorku → varianty\vyber.html
+  python rozsir_portrety.py --vyber tereza 2   nainstaluje variantu 2 (původní portrét zůstane jako portret_detail.png)
+
+Horní čtverec portrétu (obličej, ústa, oči) zůstává beze změny, takže tvar.json a animace úst platí dál.
+Doplní se jen spodní část (ramena, ruce, pas). Výsledek je ILUSTRACE AI stejně jako původní portrét.
+"""
+import io, json, random, sys, time, urllib.request, uuid
+from pathlib import Path
+from PIL import Image, ImageFilter
+
+R = Path(__file__).resolve().parent
+API = "http://127.0.0.1:8188"
+CKPT = "sd_xl_base_1.0.safetensors"
+MOD = ["tereza", "adela", "vera", "simona"]
+POMER = 1.5                     # výška / šířka po rozšíření (1254 → 1881 px)
+GEN = (832, 1248)               # velikost pro SDXL
+PROMPT = ("waist-up photograph of a female television news presenter standing in a bright light blue television studio, "
+          "same clothing continues down to the waist, arms relaxed, hands together at waist level, professional broadcast lighting, "
+          "photorealistic, sharp focus, natural proportions")
+NEG = "text, logo, watermark, extra arms, extra hands, deformed hands, extra fingers, cropped, dark background, desk, microphone stand, nsfw"
+
+
+def req(path, data=None, ctype="application/json"):
+    body = data if isinstance(data, (bytes, type(None))) else json.dumps(data).encode()
+    r = urllib.request.Request(API + path, body, {"Content-Type": ctype} if body is not None else {})
+    with urllib.request.urlopen(r, timeout=60) as f:
+        b = f.read(); return json.loads(b) if b.strip().startswith((b"{", b"[")) else b
+
+
+def nahraj(img, jmeno):
+    buf = io.BytesIO(); img.save(buf, "PNG"); hr = "----ntv" + uuid.uuid4().hex
+    body = (f"--{hr}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{jmeno}\"\r\nContent-Type: image/png\r\n\r\n").encode() \
+        + buf.getvalue() + f"\r\n--{hr}\r\nContent-Disposition: form-data; name=\"overwrite\"\r\n\r\ntrue\r\n--{hr}--\r\n".encode()
+    return req("/upload/image", body, "multipart/form-data; boundary=" + hr)["name"]
+
+
+def workflow(obr, maska, seed):
+    n = lambda c, **i: {"class_type": c, "inputs": i}
+    return {"1": n("CheckpointLoaderSimple", ckpt_name=CKPT),
+            "2": n("LoadImage", image=obr), "3": n("LoadImage", image=maska),
+            "4": n("ImageToMask", image=["3", 0], channel="red"),
+            "5": n("VAEEncodeForInpaint", pixels=["2", 0], vae=["1", 2], mask=["4", 0], grow_mask_by=16),
+            "6": n("CLIPTextEncode", text=PROMPT, clip=["1", 1]), "7": n("CLIPTextEncode", text=NEG, clip=["1", 1]),
+            "8": n("KSampler", model=["1", 0], positive=["6", 0], negative=["7", 0], latent_image=["5", 0], seed=seed,
+                   steps=30, cfg=6.5, sampler_name="dpmpp_2m", scheduler="karras", denoise=1.0),
+            "9": n("VAEDecode", samples=["8", 0], vae=["1", 2]), "10": n("SaveImage", images=["9", 0], filename_prefix="NTV/portret")}
+
+
+def generuj(m, seed):
+    p = Image.open(R / m / "portret.png").convert("RGB"); w, h = p.size
+    H = round(w * POMER)
+    plat = Image.new("RGB", (w, H), p.getpixel((w // 2, 5)))
+    plat.paste(p, (0, 0))
+    # spodní pruh původního obrázku rozmazaně protáhnout jako výchozí barvy (lepší navázání oblečení)
+    pruh = p.crop((0, h - 8, w, h)).resize((w, H - h)).filter(ImageFilter.GaussianBlur(25)); plat.paste(pruh, (0, h))
+    mask = Image.new("L", (w, H), 0); mask.paste(255, (0, h - 24, w, H))
+    gw, gh = GEN
+    o = nahraj(plat.resize((gw, gh), Image.LANCZOS), f"ntv_{m}.png")
+    k = nahraj(mask.resize((gw, gh)).convert("RGB"), f"ntv_{m}_maska.png")
+    pid = req("/prompt", {"prompt": workflow(o, k, seed)})["prompt_id"]
+    for _ in range(600):
+        h_ = req("/history/" + pid).get(pid)
+        if h_:
+            im = h_["outputs"]["10"]["images"][0]
+            data = req(f"/view?filename={im['filename']}&subfolder={im['subfolder']}&type=output")
+            g = Image.open(io.BytesIO(data)).convert("RGB").resize((w, H), Image.LANCZOS)
+            # horní část přesně původní, měkký přechod 40 px
+            prechod = Image.new("L", (w, H), 0); prechod.paste(255, (0, 0, w, h - 40))
+            for i in range(40): prechod.paste(255 - round(255 * i / 40), (0, h - 40 + i, w, h - 39 + i))
+            vysl = Image.composite(plat.crop((0, 0, w, H)), g, prechod)
+            vysl.paste(p.crop((0, 0, w, h - 40)), (0, 0))
+            return vysl
+        time.sleep(1.5)
+    raise TimeoutError(m)
+
+
+def main():
+    if "--vyber" in sys.argv:
+        i = sys.argv.index("--vyber"); m, n = sys.argv[i + 1], int(sys.argv[i + 2])
+        src = R / "varianty" / f"{m}-{n}.png"; d = R / m
+        if not (d / "portret_detail.png").exists(): (d / "portret.png").replace(d / "portret_detail.png")
+        Image.open(src).save(d / "portret.png"); print("Nainstalováno:", m, "varianta", n); return
+    out = R / "varianty"; out.mkdir(exist_ok=True)
+    html = ["<!doctype html><meta charset=utf-8><title>Portréty do pasu</title><style>body{font-family:sans-serif;background:#eef4fb}"
+            "img{height:480px;margin:4px;border:2px solid #bcd}</style><h1>Vyberte variantu pro každou moderátorku</h1>"
+            "<p>Instalace: <code>python rozsir_portrety.py --vyber JMENO ČÍSLO</code></p>"]
+    for m in MOD:
+        if not (R / m / "portret.png").exists(): continue
+        if Image.open(R / m / "portret.png").size[1] > Image.open(R / m / "portret.png").size[0] * 1.2:
+            print(m, "už má portrét do pasu, přeskakuji"); continue
+        html.append(f"<h2>{m}</h2>")
+        for v in (1, 2, 3):
+            print(f"{m} varianta {v}...", flush=True)
+            generuj(m, random.randrange(2**31)).save(out / f"{m}-{v}.png")
+            html.append(f"<figure style='display:inline-block'><img src='{m}-{v}.png'><figcaption>{m} {v}</figcaption></figure>")
+    req("/free", {"unload_models": True, "free_memory": True})
+    (out / "vyber.html").write_text("".join(html), encoding="utf-8"); print("Hotovo:", out / "vyber.html")
+
+
+if __name__ == "__main__":
+    main()
