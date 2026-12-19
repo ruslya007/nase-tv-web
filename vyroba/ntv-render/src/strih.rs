@@ -43,6 +43,9 @@ pub struct Studio {
     /// 2.13: detail obličeje – jen horní čtverec portrétu (u portrétu do pasu); běžně celá postava do pasu
     #[serde(default)]
     pub detail: bool,
+    /// Optional top safe margin in logical canvas pixels; legacy default zero.
+    #[serde(default)]
+    pub horni_okraj: f32,
 }
 fn d_meritko() -> f32 { 1.0 }
 #[derive(Deserialize)]
@@ -74,7 +77,7 @@ uniform sampler2D modTex, assetTex, layerTex;
 uniform vec2 outSz, canvas, modSz, assetSz;
 uniform vec3 base;
 uniform vec4 studioRect, assetRect;
-uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail;
+uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail, horniOkraj;
 out vec4 col;
 void main() {
   vec2 q = gl_FragCoord.xy * canvas / outSz;          // řádek 0 nahoře (stejně jako tvar.frag)
@@ -99,7 +102,11 @@ void main() {
     if (l.x >= 0.0 && l.y >= 0.0 && l.x < studioRect.z && l.y < studioRect.w) {
       float m = clamp(meritko, 0.3, 1.0);
       float v = detail > 0.5 ? min(1.0, modSz.x / modSz.y) : 1.0;   // viditelná část výšky portrétu (shora)
-      float k = studioRect.w / (modSz.y * v) * m;
+      float safeH = studioRect.w - clamp(horniOkraj, 0.0, studioRect.w * 0.35);
+      float k = safeH / (modSz.y * v) * m;
+      if (horniOkraj > 0.0 && detail < 0.5 && modSz.y > modSz.x * 1.2) {
+        k = min(k, studioRect.z / modSz.x);
+      }
       vec2 ps = modSz * k;
       vec2 o = vec2((studioRect.z - ps.x) * 0.5, studioRect.w - ps.y * v);  // vodorovně na střed, dole
       vec2 uv = (l - o) / ps;
@@ -199,6 +206,7 @@ impl Comp {
             gl::Uniform4f(un("studioRect"), r[0], r[1], r[2], r[3]);
             gl::Uniform1f(un("meritko"), s.studio.meritko);
             gl::Uniform1f(un("detail"), if s.studio.detail { 1.0 } else { 0.0 });
+            gl::Uniform1f(un("horniOkraj"), s.studio.horni_okraj);
             gl::ActiveTexture(gl::TEXTURE0);
             let c = Comp { prog, fbo, assets, layers, layers2,
                 l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
