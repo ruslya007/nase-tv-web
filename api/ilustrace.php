@@ -12,7 +12,7 @@
 session_set_cookie_params(['httponly' => true, 'secure' => !empty($_SERVER['HTTPS']), 'samesite' => 'Strict', 'path' => '/']);
 require __DIR__ . '/../lib/ilustrace.php';
 header('Content-Type: application/json; charset=utf-8'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: no-store');
-const VYR_KEY_HASH = '3b9282c425c3fadbcc98b89b5a777f52b893c393687e8aaa96d560a2da2946ba';
+const VYR_KEY_HASH = '7bfed8ed4904e48b1cf876e4542b71701306b3bf3d51e04508550a14449c5fd6';
 function out($a) { echo json_encode($a, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
 function fail($m, $c = 400) { http_response_code($c); out(['ok' => false, 'error' => $m]); }
 $a = (string)($_GET['a'] ?? '');

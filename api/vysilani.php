@@ -17,7 +17,7 @@
 */
 header('X-Robots-Tag: noindex');
 require __DIR__.'/../lib/vstore.php';
-const VYR_KEY_HASH='3b9282c425c3fadbcc98b89b5a777f52b893c393687e8aaa96d560a2da2946ba';
+const VYR_KEY_HASH='7bfed8ed4904e48b1cf876e4542b71701306b3bf3d51e04508550a14449c5fd6';
 const GUARD="<?php http_response_code(404);exit;?>\n";
 const KEEP_DAYS=30, AUDIO_DAYS=7, PUBLIC_HOURS=48, MAX_ITEMS=2500, MAX_MP3=4194304, MAX_MP4=41943040, VIDEO_DAYS=7;
 $D=__DIR__.'/../data/vysilani';
