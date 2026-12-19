@@ -32,7 +32,9 @@ echo 3  Pocasi, sachy a sport
 echo 4  Archiv a kontrola zdroju
 echo 5  Hlasy A/B - porovnani vysky hlasu moderatorek
 echo 6  Skutecna data: pocasi Liberec (Open-Meteo) a sachova uloha dne (Lichess)
-choice /c 123456 /n /m "Volba 1 az 6 "
+echo 7  Vyroba ze seznamu FreeCZTV + nahrani videi na web freecztv.online
+choice /c 1234567 /n /m "Volba 1 az 7 "
+if errorlevel 7 goto webvideo
 if errorlevel 6 goto data
 if errorlevel 5 goto hlasy
 if errorlevel 4 goto archiv
@@ -58,6 +60,10 @@ start "" "%CD%\ab\index.html"
 exit /b 0
 :archiv
 ".venv25\Scripts\python.exe" portal.py --archiv || goto chyba
+exit /b 0
+:webvideo
+if not exist "..\hlasy-moderatorek\nastaveni.ini" (echo Chybi hlasy-moderatorek\nastaveni.ini s klicem vyrobny. & goto chyba)
+".venv25\Scripts\python.exe" portal.py --web-video || goto chyba
 exit /b 0
 :portal
 ".venv25\Scripts\python.exe" portal.py || goto chyba
