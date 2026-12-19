@@ -1,0 +1,24 @@
+Lokální SDXL pro FreeCZTV (RTX 4060 Laptop, 8 GB VRAM) – bez placeného API
+
+1. ComfyUI (asi 2 GB ke stažení, rozbalené asi 6 GB)
+   https://github.com/comfyanonymous/ComfyUI/releases  → soubor ComfyUI_windows_portable_nvidia.7z
+   Rozbalte např. do D:\ComfyUI (7-Zip). Spuštění: D:\ComfyUI\run_nvidia_gpu.bat
+   ComfyUI poslouchá jen na 127.0.0.1:8188 (nespouštějte s --listen).
+   Licence ComfyUI: GPL-3.0 (používáme jako samostatný program přes lokální API).
+
+2. Model SDXL base 1.0 (6,9 GB)
+   https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0  → soubor sd_xl_base_1.0.safetensors
+   Uložit do D:\ComfyUI\ComfyUI\models\checkpoints\
+   Licence: CreativeML Open RAIL++-M – výstupy lze použít i komerčně, ale s omezeními použití
+   (zákaz klamání, napodobování skutečných osob, škodlivého obsahu). Text licence si uložte k modelu.
+
+3. 8 GB VRAM: ComfyUI se nastaví sám (normal VRAM, při nedostatku odkládá do RAM).
+   Rozlišení 1344×768 (SDXL nativní 16:9), 25 kroků, dpmpp_2m karras. Při chybě paměti spusťte
+   run_nvidia_gpu.bat s přidaným parametrem --lowvram.
+
+4. Test: nechte ComfyUI běžet a spusťte vyroba\Test-visual-ai.cmd
+   (případně jiný model: Test-visual-ai.cmd nazev_modelu.safetensors).
+
+5. Schválení: otevřete test-visual-ai\sdxl\ke-schvaleni.html. Schvaluje se jen ručně:
+   python schvaleni.py ..\test-visual-ai\sdxl\archiv schval ID --kdo "Jméno" --licence "AI ilustrace FreeCZTV, SDXL (Open RAIL++-M)" --potvrzuji-prava
+   Neschvalujte obraz, který vypadá jako skutečná událost, osoba, logo, text nebo vymyšlený graf.

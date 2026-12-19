@@ -10,6 +10,10 @@ def tokens(text):
 
 def prompt(category,title,sentence,profiles=None):
     cfg=profiles or json.loads(Path(__file__).with_name("profiles.json").read_text(encoding="utf-8"))
+    if category in cfg.get("blocked",{}):
+        # 0.4.10: rubrika bez generování (počasí) – zůstává studio nebo vlastní datová grafika
+        return {"category":category,"topic":None,"blocked":True,"reason":cfg["blocked"][category],
+                "kind":"ILUSTRACE AI","review_required":True,"source_sentence":sentence}
     category=category if category in cfg["profiles"] else "domaci"
     profile=cfg["profiles"][category]
     words=tokens(title+" "+sentence)

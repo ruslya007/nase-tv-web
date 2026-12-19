@@ -4,14 +4,17 @@ import json
 import urllib.request
 import time
 import secrets
+import os
 from pathlib import Path
 
-BASE="http://127.0.0.1:8188"
+BASE=os.environ.get("NTV_COMFY","http://127.0.0.1:8188")
+if not BASE.startswith(("http://127.0.0.1","http://localhost")):raise SystemExit("ComfyUI must be local (127.0.0.1)")
 
 def request(path,payload=None):
     req=urllib.request.Request(BASE+path,data=None if payload is None else json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=30) as response:
-        return json.load(response)
+        body=response.read()
+        return json.loads(body) if body.strip() else {}
 
 def workflow(prompt,checkpoint,seed):
     def node(cls,**inputs):return {"class_type":cls,"inputs":inputs}
@@ -41,7 +44,22 @@ def generate(prompt,checkpoint,timeout=600):
             if not images:raise RuntimeError("No generated image")
             return {"images":images,"seed":seed,"checkpoint":checkpoint,"kind":"ILUSTRACE AI","review_required":True,"rights_verified":False}
         time.sleep(2)
-    raise TimeoutError("Generation may still be running; inspect local ComfyUI queue")
+    # 0.4.10: nenechat úlohu běžet po vypršení – zastavit ji a vyčistit frontu dřív, než se pustí zámek GPU
+    stop()
+    raise TimeoutError("Generation timed out; ComfyUI job interrupted and queue cleared")
+
+def stop():
+    """Interrupt the running job and clear the pending queue (best effort)."""
+    for path,payload in (("/interrupt",{}),("/queue",{"clear":True})):
+        try:request(path,payload)
+        except Exception:pass
+
+def free():
+    """Unload models and free VRAM so the Rust renderer gets the GPU (ComfyUI /free)."""
+    try:
+        request("/free",{"unload_models":True,"free_memory":True});return True
+    except Exception:
+        return False
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()

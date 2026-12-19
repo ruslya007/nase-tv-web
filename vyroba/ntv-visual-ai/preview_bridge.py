@@ -19,6 +19,7 @@ def build(article,category,archive,duration,cuts=None):
     uses={}
     for i,(sentence,shot) in enumerate(zip(parts,board["shots"])):
         p=prompt(category,article["title"],sentence)
+        if p.get("blocked"):continue  # počasí: bez AI obrazu, shot zůstává studio
         matches=[a for a in archive.search(p["category"],p["topic"]) if Path(a["file"]).suffix.lower() in (".png",".jpg",".jpeg") and candidate(a,archive.root,p["category"],p["topic"])["ok"]]
         if matches:
             asset=min(matches,key=lambda a:(uses.get(a["file"],0),a["file"]))

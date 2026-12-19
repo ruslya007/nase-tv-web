@@ -3,9 +3,11 @@ import argparse
 import json
 from pathlib import Path
 from archive import Archive
-from comfy_local import generate
+from comfy_local import generate, free, stop
 from gpu_lease import lease
 from quality import inspect_image
+# Renderer (portal074-monitor, Zamek) zamyká stejný soubor; generování a render se tak nikdy nepřekrývají.
+DEFAULT_LOCK=Path(__file__).resolve().parent.parent/"portal074-monitor"/"vyroba.lock"
 
 def run_pending(pending,archive,output_root,checkpoint,lock,limit=3):
     if not 1<=limit<=20:raise ValueError("limit must be 1..20")
@@ -13,7 +15,9 @@ def run_pending(pending,archive,output_root,checkpoint,lock,limit=3):
     results=[]
     seen=set()
     with lease(lock):
+      try:
         for p in pending:
+            if p.get("blocked"):continue
             key=(p["positive"],p["negative"])
             if key in seen:continue
             if len(seen)>=limit:break
@@ -30,11 +34,17 @@ def run_pending(pending,archive,output_root,checkpoint,lock,limit=3):
                           license="",checkpoint=checkpoint,seed=result["seed"],
                           positive=p["positive"],negative=p["negative"])
                 results.append(archive.ingest(path,meta))
+      except BaseException:
+        stop();raise
+      finally:
+        # uvolnit model z VRAM dřív, než zámek dostane renderer
+        free()
     return results
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    for name in ("preview","archive","comfy_output","lock"):p.add_argument(name,type=Path)
+    for name in ("preview","archive","comfy_output"):p.add_argument(name,type=Path)
+    p.add_argument("--lock",type=Path,default=DEFAULT_LOCK)
     p.add_argument("checkpoint");p.add_argument("--limit",type=int,default=3)
     p.add_argument("--submit",action="store_true")
     a=p.parse_args()
