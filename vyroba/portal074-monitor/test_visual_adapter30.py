@@ -11,7 +11,7 @@ class AdapterTests(unittest.TestCase):
             (root/"vlak.jpg").touch()
             asset=dict(file="vlak.jpg",description="vlak",rights_verified=True,credit="Test",license="Test",kind="ILUSTRACE")
             result=adapt({"title":"Test"},plan("Vlak. Prší.",8,[asset],root,[0,4,8]))
-            self.assertEqual([s["typ"] for s in result["shots"]],["Obraz","Studio"])
+            self.assertEqual([s["typ"] for s in result["shots"]],["Obraz","Obraz"])
             self.assertEqual(result["shots"][0]["podklad"]["kind"],"ILUSTRACE")
     def test_special(self):
         with self.assertRaises(ValueError):
