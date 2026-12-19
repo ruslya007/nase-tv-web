@@ -1,0 +1,24 @@
+{
+ "verze": "2.22",
+ "profil": "zpravy",
+ "zabery_studia": [
+  {
+   "od": 0.0,
+   "detail": false
+  }
+ ],
+ "kamery": [
+  {
+   "od": 0.0,
+   "kamera": "front",
+   "prechod": "strih"
+  }
+ ],
+ "pohyb_tela": 0.4,
+ "horni_okraj": 65.0,
+ "portret_do_pasu": true,
+ "duvody": [
+  "0.0 s: úvod celek (profil zpravy)"
+ ],
+ "varovani": []
+}
