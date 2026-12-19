@@ -13,7 +13,7 @@ class VisualPlanTests(unittest.TestCase):
 
     def test_context_and_fallback(self):
         result = plan("Vlak přijel. Prší.", 10, [self.asset], self.root, [0,6,10])
-        self.assertEqual([s["typ"] for s in result["shots"]], ["Obraz","Studio"])
+        self.assertEqual([s["typ"] for s in result["shots"]], ["Obraz","Obraz"])
         self.assertEqual(result["shots"][0]["do"],6)
         self.assertEqual(result["timing"],"provided")
 

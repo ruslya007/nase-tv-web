@@ -16,9 +16,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install graphic dependencies
+        run: python -m pip install "Pillow>=10,<12"
       - name: Run unit tests
         working-directory: vyroba/portal074-monitor
-        run: python -m unittest -v test_visual_plan30 test_visual_adapter30 test_visual_pipeline30 test_visual_gpu30 test_visual_job30
+        run: python -m unittest -v test_visual_plan30 test_visual_adapter30 test_visual_pipeline30 test_visual_gpu30 test_visual_job30 test_visual_speech30 test_visual_graphics30
       - name: Install FFmpeg
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Run real media preflight demo
