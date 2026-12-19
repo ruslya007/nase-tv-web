@@ -38,6 +38,8 @@ pub struct Studio {
     pub intervaly: Vec<[f32; 2]>,
     #[serde(default)]
     pub kompozice: Vec<StudioZaber>,
+    #[serde(default)]
+    pub prechod: f32,
 }
 #[derive(Deserialize)]
 pub struct StudioZaber {
@@ -208,7 +210,21 @@ impl Comp {
             gl::BindFramebuffer(gl::FRAMEBUFFER, self.fbo);
             gl::Viewport(0, 0, self.s.sirka as _, self.s.vyska as _);
             gl::Uniform1f(self.l_studio, if self.studio(t) { 1.0 } else { 0.0 });
-            let r = self.s.studio.kompozice.iter().find(|z| t >= z.od && t < z.do_).map(|z| z.rect).unwrap_or(self.s.studio.rect);
+            let mut r = self.s.studio.rect;
+            if let Some(z) = self.s.studio.kompozice.iter().find(|z| t >= z.od && t < z.do_) {
+                r = z.rect;
+                // Only interpolate between contiguous presenter layouts; never across a cutaway.
+                if self.s.studio.prechod.is_finite() && self.s.studio.prechod > 0.0 {
+                    if let Some(prev) = self.s.studio.kompozice.iter().find(|p| (p.do_ - z.od).abs() < 0.0001 && p.od < z.od) {
+                        let d = self.s.studio.prechod.min((z.do_ - z.od) * 0.5);
+                        if d > 0.0 {
+                            let k = ((t-z.od)/d).clamp(0.0,1.0);
+                            let e = k*k*(3.0-2.0*k);
+                            for i in 0..4 { r[i] = prev.rect[i] + (z.rect[i]-prev.rect[i])*e; }
+                        }
+                    }
+                }
+            }
             gl::Uniform4f(self.l_srect, r[0], r[1], r[2], r[3]);
             // nejpozději nastoupivší podklad je navrchu
             let a = self.s.podklady.iter().enumerate().filter(|(_, p)| t >= p.od).max_by(|x, y| x.1.od.partial_cmp(&y.1.od).unwrap().then(x.0.cmp(&y.0)));
