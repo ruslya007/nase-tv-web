@@ -51,7 +51,7 @@ if($a==='seznam'){
     if(!empty($it['url']))$o['url']=$it['url'];
     if(!empty($it['reg']))$o['reg']=$it['reg'];
     if(!empty($it['brk']))$o['brk']=1;if(!empty($it['mt']))$o['mt']=$it['mt'];
-    if(!empty($it['audio']))$o['audio']=['url'=>'api/vysilani.php?a=zvuk&id='.$it['id'].'&v='.$it['audio']['v'],'dur'=>$it['audio']['dur'],'words'=>$it['audio']['words']];
+    if(!empty($it['audio']))$o['audio']=['url'=>'api/vysilani.php?a=zvuk&id='.$it['id'].'&v='.$it['audio']['v'],'dur'=>$it['audio']['dur'],'words'=>$it['audio']['words'],'voice'=>(string)($it['audio']['voice']??'')];
     /* jen překlady, které prošly kontrolou jmen ve výrobně (engine argos2); vynechané a staré neukazujeme */
     $tr=[];foreach((array)$it['tr'] as $l=>$t){if(empty($t['skip'])&&($t['engine']??'')!=='argos')$tr[$l]=$t;}if($tr)$o['tr']=$tr;
     $L[]=$o;}
@@ -157,7 +157,12 @@ if($a==='ukoly'){
   $jz=array_filter(array_map(function($x){return preg_replace('/[^a-z]/','',$x);},explode(',',(string)($_GET['jazyky']??''))));
   $L=[];
   with_index(function(&$idx)use($hl,$jz,&$L){
-    $idx['vyrobna']=['kdy'=>time(),'verze'=>substr((string)($_SERVER['HTTP_X_NTV_VERZE']??''),0,40),'hlasy'=>array_values($hl),'jazyky'=>array_values($jz)];
+    /* víc výroben naráz (hlasy moderátorů, hlasy moderátorek): stav = sjednocení těch, které se ozvaly v poslední hodině */
+    $ver=substr((string)($_SERVER['HTTP_X_NTV_VERZE']??''),0,40);$V=(array)($idx['vyrobny']??[]);
+    $V[$ver]=['kdy'=>time(),'hlasy'=>array_values($hl),'jazyky'=>array_values($jz)];
+    $V=array_filter($V,function($v){return ($v['kdy']??0)>time()-3600;});$idx['vyrobny']=$V;
+    $uh=[];$uj=[];foreach($V as $v){$uh=array_merge($uh,(array)$v['hlasy']);$uj=array_merge($uj,(array)$v['jazyky']);}
+    $idx['vyrobna']=['kdy'=>time(),'verze'=>implode(' + ',array_keys($V)),'hlasy'=>array_values(array_unique($uh)),'jazyky'=>array_values(array_unique($uj))];
     foreach($idx['items'] as $it){$needA=empty($it['audio'])&&in_array($it['host'],$hl,true);$needT=array_values(array_filter($jz,function($l)use($it){$t=((array)$it['tr'])[$l]??null;return !$t||(($t['engine']??'')==='argos');}));
       if($needA||$needT)$L[]=['id'=>$it['id'],'ts'=>$it['ts'],'title'=>$it['title'],'text'=>$it['text'],'host'=>$it['host'],'hlas'=>$needA,'jazyky'=>$needT];}});
   usort($L,function($x,$y){return $y['ts']<=>$x['ts'];});

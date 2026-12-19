@@ -1932,7 +1932,7 @@ try {
         var s = {
           title: r ? r.title : t.title,
           text: r ? r.text : t.text,
-          src: t.src,
+          src: t.src + (!r && t.audio && /kasandra/i.test(t.audio.voice || "") ? " · hlas Kasandra v3 (Ondřej Šimek, CC BY 4.0)" : ""),
           persona: Tt(t),
           scene: W(t),
           labels: i,
