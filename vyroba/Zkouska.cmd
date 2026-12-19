@@ -12,6 +12,8 @@ cargo build --release --features portable >> "%LOG%" 2>&1 || goto chyba
 echo Renderuji ukázku...
 cd /d "%~dp0test"
 "..\ntv-render\target\release\ntv-render.exe" uloha.json >> "%LOG%" 2>&1 || goto chyba
+echo Renderuji zpomalený detail mrknutí...
+"..\ntv-render\target\release\ntv-render.exe" uloha_detail.json >> "%LOG%" 2>&1 || goto chyba
 echo.
 echo ===== Výsledek (uloženo do vysledek.txt) =====
 findstr /C:"GPU:" /C:"NVENC" /C:"Kodek:" /C:"Hotovo:" "%LOG%"
