@@ -1,0 +1,8 @@
+Monitor výroby (doplněk k Portal 0.7.4)
+1. Zkopírujte portal.py, Hlas.py, scena.py, monitor.html a STAV.md do složky Portalu (přepíše původní 3 skripty).
+2. Spusťte jako dosud Spustit.cmd. Prohlížeč otevře http://127.0.0.1:8770/ (jen tento počítač, ven nic neposílá).
+3. Volby: --vse zpracuje v jednom cyklu všechny čekající zprávy (bez ní jen jednu jako dřív),
+   --bez-prohlizece neotevře okno, NTV_MONITOR_PORT=8771 změní port.
+4. V monitoru: fronta se stavy a důvodem přeskočení, aktuální zpráva s kroky a snímky, odhad času,
+   přehrání hotového videa (▶), záznam a tlačítko Zpracovat teď. Hotové výroby se ukládají do vystup\denik.jsonl.
+Chybná zpráva se zkouší nejvýš 3×, pak zůstane označená jako chyba až do restartu.

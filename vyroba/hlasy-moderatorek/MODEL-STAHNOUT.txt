@@ -1,0 +1,3 @@
+Model hlasu kasandra-v3.onnx (19 MB) a kasandra-v3.json nejsou v repozitáři.
+Zdroj: https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-kasandra_v3-medium-espeak (model_int8.onnx -> hlasy/kasandra-v3.onnx),
+nebo Eva.onnx + config.json z Portal074 / Eva-038 (stejný soubor). Licence CC BY 4.0, autor Ondřej Šimek.

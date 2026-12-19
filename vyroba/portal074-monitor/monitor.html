@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Výrobna FreeCZTV · monitor</title>
+<style>
+:root{--bg:#091c31;--pan:#0f2843;--pan2:#14324f;--ln:#22476b;--tx:#eaf2fb;--mu:#9fb7cf;--ac:#68e1cf;--ok:#7ddc8a;--wa:#f2c46b;--er:#ff8a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+h1{font-size:19px;margin:0;font-weight:700}h1 span{color:var(--ac)}
+.pill{padding:3px 12px;border-radius:99px;font-size:13px;font-weight:600;background:var(--pan2);color:var(--mu)}
+.pill.pracuje{background:#123f3a;color:var(--ac)}.pill.chyba,.pill.odpojeno{background:#4a1f1d;color:var(--er)}.pill.ceka{background:#3d3418;color:var(--wa)}
+.sp{flex:1}.mu{color:var(--mu)}button{font:inherit;background:var(--ac);color:#05302a;border:0;border-radius:6px;padding:6px 14px;font-weight:600;cursor:pointer}
+button:focus-visible,.chip:focus-visible{outline:2px solid var(--tx);outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+main{padding:18px 24px;display:grid;gap:18px;max-width:1400px;margin:0 auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.st{background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:10px 14px}.st b{display:block;font-size:26px;line-height:1.2}.st small{color:var(--mu)}
+section{background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:16px 18px}h2{font-size:15px;margin:0 0 12px;color:var(--mu);font-weight:600}
+#cur h3{margin:0 0 4px;font-size:20px;line-height:1.3}
+.steps{display:flex;gap:6px;margin:14px 0 10px}.step{flex:1;padding:6px 10px;border-radius:6px;background:var(--pan2);color:var(--mu);font-size:13px}
+.step.on{background:#123f3a;color:var(--ac);font-weight:600}.step.ok{color:var(--ok)}.step.ok::before{content:"✓ "}
+.bar{height:10px;background:var(--pan2);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac);width:0;transition:width .4s}
+.row{display:flex;gap:24px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.chips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}.chip{background:var(--pan2);color:var(--mu);border:1px solid var(--ln);border-radius:99px;padding:2px 12px;font-size:13px;cursor:pointer}.chip.on{color:var(--tx);border-color:var(--ac)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mu);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid #183a5c;vertical-align:top}td.t{max-width:560px}tr.zpracovava td{background:#103a3a}
+.b{font-size:12px;padding:1px 8px;border-radius:4px;white-space:nowrap;font-weight:600}.b.ceka{background:#3d3418;color:var(--wa)}.b.hotovo{background:#173f22;color:var(--ok)}.b.chyba{background:#4a1f1d;color:var(--er)}.b.preskoceno{background:var(--pan2);color:var(--mu)}.b.zpracovava{background:#123f3a;color:var(--ac)}
+.why{display:block;color:var(--mu);font-size:12px}.play{background:transparent;color:var(--ac);border:1px solid var(--ln);padding:1px 10px;font-size:13px}
+#log{font:13px/1.5 ui-monospace,Consolas,monospace;max-height:220px;overflow:auto;margin:0;white-space:pre-wrap;color:var(--mu)}#log .e{color:var(--er)}
+dialog{background:var(--pan);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:12px;max-width:min(92vw,1100px)}dialog::backdrop{background:#000a}video{width:100%;display:block;border-radius:4px}
+.empty{color:var(--mu);padding:8px 0}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+<header><h1>Výrobna <span>FreeCZTV</span></h1><span id="stav" class="pill">připojuji…</span><span id="next" class="mu"></span><span class="sp"></span><span id="worker" class="mu"></span><button id="ted">Zpracovat teď</button></header>
+<main>
+<div class="stats">
+ <div class="st"><b id="sCeka">–</b><small>čeká ve frontě</small></div>
+ <div class="st"><b id="sHot">–</b><small>hotovo</small></div>
+ <div class="st"><b id="sChy">–</b><small>chyby</small></div>
+ <div class="st"><b id="sPre">–</b><small>přeskočeno filtrem</small></div>
+ <div class="st"><b id="sRych">–</b><small>rychlost výroby (× reálný čas)</small></div>
+ <div class="st"><b id="sEta">–</b><small>odhad do konce fronty</small></div>
+</div>
+<section id="cur"><h2>Právě se vyrábí</h2><div id="curBody" class="empty">Nic se nezpracovává.</div></section>
+<section><h2>Fronta zpráv</h2>
+ <div class="chips" role="group" aria-label="Filtr stavu"><button class="chip on" data-f="">Vše</button><button class="chip" data-f="ceka">Čeká</button><button class="chip" data-f="hotovo">Hotovo</button><button class="chip" data-f="chyba">Chyby</button><button class="chip" data-f="preskoceno">Přeskočeno</button></div>
+ <table><thead><tr><th>Přijato</th><th>Rubrika</th><th>Titulek</th><th>Znaků</th><th>Stav</th><th>Výroba</th><th>Video</th><th>Velikost</th><th></th></tr></thead><tbody id="q"></tbody></table>
+ <div id="qEmpty" class="empty" hidden>Ve frontě nic není.</div>
+</section>
+<section><h2>Záznam</h2><pre id="log"></pre></section>
+</main>
+<dialog id="dlg"><video id="vid" controls></video><p id="vidT" class="mu" style="margin:8px 0 0"></p><form method="dialog" style="text-align:right;margin-top:8px"><button>Zavřít</button></form></dialog>
+<script>
+var $=function(i){return document.getElementById(i)},F="",last=null,KROKY=[["hlas","Hlas"],["render","Render a kódování"],["kontrola","Kontrola"]];
+var NAZ={ceka:"čeká",hotovo:"hotovo",chyba:"chyba",preskoceno:"přeskočeno",zpracovava:"vyrábí se",pracuje:"pracuje",stahuji:"stahuji seznam",start:"startuje"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function dur(s){if(s==null||!isFinite(s))return "–";s=Math.max(0,Math.round(s));var m=Math.floor(s/60),h=Math.floor(m/60);return h?h+" h "+(m%60)+" min":m?m+" min "+(s%60)+" s":s+" s";}
+function cas(t){if(!t)return "–";var d=new Date(t*1000);return d.toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric"})+" "+d.toLocaleTimeString("cs-CZ",{hour:"2-digit",minute:"2-digit"});}
+function mb(b){return b?(b/1048576).toFixed(1)+" MB":"–";}
+function render(o){
+ var fr=o.fronta||[],c={ceka:0,hotovo:0,chyba:0,preskoceno:0,zpracovava:0};fr.forEach(function(e){c[e.stav]=(c[e.stav]||0)+1;});
+ var st=$("stav");st.className="pill "+o.stav;st.textContent=NAZ[o.stav]||o.stav;
+ $("next").textContent=o.dalsi_cyklus?"další kontrola za "+dur(o.dalsi_cyklus-o.ts):"";
+ $("worker").textContent=(o.worker||"")+" · běží "+dur(o.ts-o.start);
+ $("sCeka").textContent=c.ceka+c.zpracovava;$("sHot").textContent=c.hotovo;$("sChy").textContent=c.chyba;$("sPre").textContent=c.preskoceno;
+ var done=fr.filter(function(e){return e.stav==="hotovo"&&e.trvani>0&&e.delka>0;}),T=0,D=0,Z=0;done.forEach(function(e){T+=e.trvani;D+=e.delka;Z+=e.znaky;});
+ $("sRych").textContent=T?(D/T).toFixed(2)+"×":"–";
+ var sek=Z?T/Z:null,zb=0;fr.forEach(function(e){if(e.stav==="ceka")zb+=e.znaky;});
+ var a=o.aktualni,cur=0;
+ if(a){var p=a.prubeh||{},ki=KROKY.findIndex(function(k){return k[0]===a.krok;}),f=0;
+  if(p.krok===a.krok&&p.n)f=(p.i||0)/p.n;
+  var podil=[.35,.6,.05],prog=0;for(var i=0;i<ki;i++)prog+=podil[i];prog+=podil[Math.max(0,ki)]*f;
+  var uply=o.ts-a.zacatek,eta=prog>.05?uply/prog-uply:(sek?sek*a.znaky-uply:null);cur=eta||0;
+  var det=a.krok==="render"&&p.n?"snímek "+p.i+" / "+p.n+(p.delka?" · video "+p.delka.toFixed(1)+" s":""):a.krok==="hlas"?(p.pozn||(p.n?"věta "+(p.i+1)+" / "+p.n:"")):"ffprobe, délky stop";
+  $("curBody").className="";
+  $("curBody").innerHTML="<h3>"+esc(a.title)+"</h3><span class='mu'>"+esc(a.c)+" · "+a.znaky+" znaků · "+esc(a.id)+"</span><div class='steps'>"+KROKY.map(function(k,i){return "<div class='step "+(i<ki?"ok":i===ki?"on":"")+"'>"+k[1]+"</div>";}).join("")+
+   "</div><div class='bar' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='"+Math.round(prog*100)+"'><i style='width:"+(prog*100).toFixed(1)+"%'></i></div><div class='row'><span>"+Math.round(prog*100)+" %</span><span class='mu'>"+esc(det)+"</span><span>uplynulo "+dur(uply)+"</span><span>zbývá asi "+dur(eta)+"</span></div>";
+ }else{$("curBody").className="empty";$("curBody").textContent=o.stav==="ceka"?"Fronta je zpracovaná, výrobna čeká na další kontrolu.":"Nic se nezpracovává.";}
+ $("sEta").textContent=sek&&(zb||a)?dur(sek*zb+cur):"–";
+ var rows=fr.filter(function(e){return !F||e.stav===F;}).sort(function(x,y){var r={zpracovava:0,ceka:1,chyba:2,hotovo:3,preskoceno:4};return (r[x.stav]-r[y.stav])||((y.ts||0)-(x.ts||0));});
+ $("q").innerHTML=rows.map(function(e){return "<tr class='"+e.stav+"'><td>"+cas(e.ts)+"</td><td>"+esc(e.c)+"</td><td class='t'>"+esc(e.title)+(e.duvod?"<span class='why'>"+esc(e.duvod)+"</span>":"")+"</td><td>"+e.znaky+"</td><td><span class='b "+e.stav+"'>"+(NAZ[e.stav]||e.stav)+"</span></td><td>"+(e.trvani?dur(e.trvani):"–")+"</td><td>"+(e.delka?e.delka.toFixed(1)+" s":"–")+"</td><td>"+mb(e.velikost)+"</td><td>"+(e.stav==="hotovo"?"<button class='play' data-k='"+esc(e.key)+"' data-t='"+esc(e.title)+"' aria-label='Přehrát video'>▶</button>":"")+"</td></tr>";}).join("");
+ $("qEmpty").hidden=rows.length>0;
+ var lg=$("log"),dole=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-8;
+ lg.innerHTML=(o.log||[]).slice(-150).map(function(l){var t=new Date(l[0]*1000).toLocaleTimeString("cs-CZ");return "<span"+(/chyb/i.test(l[1])?" class='e'":"")+">"+t+"  "+esc(l[1])+"</span>";}).join("\n");
+ if(dole)lg.scrollTop=lg.scrollHeight;
+}
+function tick(){fetch("stav.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(o){last=o;render(o);}).catch(function(){var s=$("stav");s.className="pill odpojeno";s.textContent="výrobna neběží";$("next").textContent="";}).finally(function(){setTimeout(tick,1000);});}
+document.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){F=b.dataset.f;document.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===b);});if(last)render(last);};});
+$("q").onclick=function(ev){var b=ev.target.closest(".play");if(!b)return;$("vid").src="video/"+b.dataset.k+".mp4";$("vidT").textContent=b.dataset.t;$("dlg").showModal();$("vid").play().catch(function(){});};
+$("dlg").addEventListener("close",function(){$("vid").pause();$("vid").removeAttribute("src");$("vid").load();});
+$("ted").onclick=function(){var b=this;b.disabled=true;fetch("ted",{method:"POST"}).finally(function(){setTimeout(function(){b.disabled=false;},3000);});};
+tick();
+</script></body></html>

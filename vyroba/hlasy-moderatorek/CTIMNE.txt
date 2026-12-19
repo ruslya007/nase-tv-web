@@ -1,0 +1,19 @@
+Naše TV – hlasy moderátorek (doplněk domácí výrobny)
+
+Co to dělá: namlouvá zprávy moderátorek Terezy, Adély, Věry a Simony českým neuronovým hlasem
+Kasandra v3 a nahrává MP3 s časy slov na freecztv.online. Diváci pak slyší tento hlas místo hlasu
+prohlížeče. Běží vedle stávající výrobny (Marek, Ondřej a překlady), nic v ní nemění.
+
+Instalace:
+1. Obsah tohoto balíčku zkopírujte do složky, kde máte domácí výrobnu (tam je nastaveni.ini s klíčem).
+   Nic se nepřepíše, všechny soubory jsou nové.
+2. Spusťte INSTALOVAT-HLASY.bat. Doinstaluje knihovny, namluví ukázky do složky ukazky
+   a nastaví automatické spouštění každých 10 minut.
+3. První průchod hned: SPUSTIT-HLASY-NYNI.bat (záznam v hlasy_moderatorek.log).
+
+Ladění hlasu: nastaveni_hlasu.ini, sekce [moderatorky]: tempo a výška v půltónech pro každou zvlášť
+(záporné číslo = hlubší). Změna platí pro nové zprávy.
+Vypnutí: VYPNOUT-HLASY.bat.
+
+Licence hlasu: Kasandra v3, autor Ondřej Šimek (ondrazarici), CC BY 4.0 – viz hlasy/kasandra-v3-LICENCE.md.
+Web autora uvádí v zápatí každé zprávy s tímto hlasem.
