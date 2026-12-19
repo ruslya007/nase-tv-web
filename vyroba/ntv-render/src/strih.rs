@@ -11,7 +11,7 @@ pub struct Strih {
     pub vyska: u32,
     #[serde(default = "d_plocha")]
     pub plocha: [f32; 2],
-    /// barva pozadí 0–1 (výchozí tmavě modrá FreeCZTV #071B31)
+    /// barva pozadí 0–1 (výchozí světle modrá #EEF4FB – bílomodrá grafika, bez tmavých ploch)
     #[serde(default = "d_zaklad")]
     pub zaklad: [f32; 3],
     pub studio: Studio,
@@ -29,7 +29,7 @@ pub struct Cisty {
     pub vrstvy: Vec<Vrstva>,
 }
 fn d_plocha() -> [f32; 2] { [1280.0, 720.0] }
-fn d_zaklad() -> [f32; 3] { [7.0 / 255.0, 27.0 / 255.0, 49.0 / 255.0] }
+fn d_zaklad() -> [f32; 3] { [238.0 / 255.0, 244.0 / 255.0, 251.0 / 255.0] }
 #[derive(Deserialize)]
 pub struct Studio {
     /// x, y, šířka, výška okna se studiem v ploše

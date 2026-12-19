@@ -23,8 +23,8 @@ for host,jm in JMENA.items():
         print(jm,popis,v,flush=True)
     radky.append(f'<tr><th>{jm}<br><small>tempo {prof[host]["tempo"]}</small></th>{"".join(bunky)}</tr>')
 (out/'index.html').write_text(f'''<!doctype html><meta charset="utf-8"><title>Hlasy A/B – FreeCZTV</title>
-<style>body{{font:16px system-ui,sans-serif;background:#071b31;color:#e8eef5;margin:2rem}}table{{border-collapse:collapse}}
-td,th{{border:1px solid #2a4766;padding:.8rem;text-align:left;vertical-align:top}}th{{width:8rem}}audio{{width:15rem;margin-top:.4rem}}</style>
+<style>body{{font:16px system-ui,sans-serif;background:#eef4fb;color:#1e2440;margin:2rem}}table{{border-collapse:collapse}}
+td,th{{border:1px solid #b9cce6;padding:.8rem;text-align:left;vertical-align:top}}th{{width:8rem}}audio{{width:15rem;margin-top:.4rem}}</style>
 <h1>Výška hlasu moderátorek</h1>
 <p>Věta: „{html.escape(TEXT)}“</p>
 <table>{"".join(radky)}</table>
