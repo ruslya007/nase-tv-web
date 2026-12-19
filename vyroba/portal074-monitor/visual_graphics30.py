@@ -12,6 +12,9 @@ KNOWN={"tereza":"Tereza","klara":"Klára","eva":"Eva","viktorie":"Viktorie",
 def presenter_name(identifier):
     return KNOWN.get(str(identifier).lower(),str(identifier).replace("_"," ").title())
 
+def voice_credit(presenter):
+    return f"AI moderátorka {presenter_name(presenter)} a hlas Kasandra v3 · Ondřej Šimek · CC BY 4.0"
+
 def overlays(preview, output_dir, presenter="", *, clean=False, width=1920, height=1080):
     """Create one overlay per sentence. Both sets use SAME canvas and timestamps."""
     if (width,height) not in ((1280,720),(1920,1080)):
@@ -49,12 +52,15 @@ def overlays(preview, output_dir, presenter="", *, clean=False, width=1920, heig
         else:
             rect(d,(0,0,1280,60),BAR)
             label(d,(32,14),"FreeCZTV  |  EXPERIMENTÁLNÍ NÁHLED",bold,WHITE,1200)
-            rect(d,(0,505,1280,659),PANEL)
+            rect(d,(0,505,1280,660),PANEL)
             label(d,(35,525),title,bold,INK,1200)
             rect(d,(0,661,1280,720),BAR)
-            detail=("%s | %s | %s"%(asset["kind"],asset["credit"],asset["license"])) if asset else name
+            detail=("%s | %s | %s"%(asset["kind"],asset["credit"],asset["license"])) if asset else "Neveřejný test"
             label(d,(28,666),detail,regular,WHITE,1220)
-            label(d,(28,693),"AI moderátorka a hlas • neveřejný test",small,WHITE,1220)
+            credit=voice_credit(name)
+            if d.textlength(credit,font=small)>1220*scale:
+                raise ValueError("Voice attribution does not fit footer")
+            label(d,(28,693),credit,small,WHITE,1220)
         filename=("clean30_" if clean else "overlay30_")+("%04d.png"%i)
         path=output_dir/filename
         with path.open("xb") as f:
