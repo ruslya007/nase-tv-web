@@ -198,8 +198,21 @@ for asset in assets:
  start=next((k['od'] for k in plan if k['podklad']==asset),duration)  # jako 2.8: od prvního výskytu, i pod studiem
  konec=shots[-1]['do'] if shots else duration
  podklady.append(dict(soubor=str((M/asset['file']).resolve()),rect=[680,100,520,520] if astro else [0,0,1280,720],fit=bool(astro),od=start,konec=konec,pohyb=0 if astro else .06))
+INTERVALY=[[0,times[1] if len(times)>1 else duration+1],[end,duration+1]]
+# 2.22: logika automatické režie (rezie222) – zapíná NTV_REZIE222=1 nebo zprava.json "rezie": "auto";
+# ruční pokyny redakce mají přednost; plán se ukládá do rezie222.json, render zatím čte jen 2D část
+if os.getenv('NTV_REZIE222')=='1' or x.get('rezie')=='auto':
+ import rezie222
+ try:pas=rezie222.portret_do_pasu(Path(job['moderatorka']))
+ except OSError:pas=False
+ PLAN=rezie222.planuj(x,duration,cuts,INTERVALY,pas,x.get('host'))
+ Path('rezie222.json').write_text(json.dumps(PLAN,ensure_ascii=False,indent=1),encoding='utf8')
+ ZABERY=PLAN['zabery_studia'];POHYB_TELA=PLAN['pohyb_tela'];HORNI_OKRAJ=float(os.getenv('NTV_HORNI_OKRAJ',PLAN['horni_okraj']))
+ print('Režie 2.22:',PLAN['profil'],len(ZABERY),'záběrů,',len(PLAN['kamery']),'kamer',*(('pozor: '+v) for v in PLAN['varovani']),flush=True)
+else:
+ import rezie222;ZABERY=rezie222.normalizuj_zabery(ZABERY,duration)
 uloha=dict(job,vystup='test.mp4',oznaceni_ai=False,strih=dict(sirka=OUT_W,vyska=OUT_H,plocha=[1280,720],zaklad=[238/255,244/255,251/255],
- studio=dict(rect=[0,0,618,720],meritko=MERITKO,detail=DETAIL,horni_okraj=HORNI_OKRAJ,zabery=ZABERY,pohyb_tela=POHYB_TELA,intervaly=[[0,times[1] if len(times)>1 else duration+1],[end,duration+1]]),
+ studio=dict(rect=[0,0,618,720],meritko=MERITKO,detail=DETAIL,horni_okraj=HORNI_OKRAJ,zabery=ZABERY,pohyb_tela=POHYB_TELA,intervaly=INTERVALY),
  podklady=podklady,vrstvy=[dict(soubor='vrstva%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)],
  cisty=dict(vystup='test-web.mp4',vrstvy=[dict(soubor='cisty%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)]) if os.getenv('NTV_CISTY','1')!='0' else None))
 Path('uloha29.json').write_text(json.dumps(uloha,ensure_ascii=False,indent=1),encoding='utf8')
