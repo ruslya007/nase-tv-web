@@ -33,6 +33,17 @@ class VisualPlanTests(unittest.TestCase):
         self.assertEqual(r["shots"][0]["do"],6)
         self.assertEqual(r["shots"][-1]["do"],9)
 
+    def test_three_verified_rubric_illustrations_cover_three_sentences(self):
+        for name in ("sport1.jpg","sport2.jpg","sport3.jpg"):
+            (self.root/name).touch()
+        assets=[dict(file=name,description="rubrika sport",tags=["sport"],
+                     kind="ILUSTRACE RUBRIKY",rights_verified=True,
+                     credit="FreeCZTV",license="interní test")
+                for name in ("sport1.jpg","sport2.jpg","sport3.jpg")]
+        storyboard=plan("Rallye Dakar pokračuje. Posádka bojuje. Kamion jede.",9,assets,self.root,[0,3,6,9])
+        self.assertEqual([x["typ"] for x in storyboard["shots"]],["Obraz"]*3)
+        self.assertEqual({x["podklad"]["file"] for x in storyboard["shots"]},{"sport1.jpg","sport2.jpg","sport3.jpg"})
+
     def test_invalid(self):
         for duration,cuts in [(0,None),(float("nan"),None),(5,[0,4]),(5,[0,0,5])]:
             with self.assertRaises(ValueError):
