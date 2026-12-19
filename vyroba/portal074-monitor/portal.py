@@ -5,7 +5,7 @@ os.chdir(Path(__file__).resolve().parent)
 # Monitor výroby: http://127.0.0.1:8770/ (jen tento počítač). Stav popisuje STAV.md, stejný formát může vydávat i Rust výrobna.
 PORT=int(os.environ.get('NTV_MONITOR_PORT','8770'))
 L=threading.Lock();TED=threading.Event()
-S={'ver':1,'worker':'FreeCZTV 2.10','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
+S={'ver':1,'worker':'FreeCZTV 2.11','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
 MIN_MISTO_GB=float(os.getenv('NTV_MIN_MISTO_GB','2'))
 DOCASNE=('test.mp4','studio.mp4','uloha25.json','uloha29.json','prubeh.json','plan28.json','hlas25.wav','hlasky25.json','strih.json')
 def nacti_chyby():
@@ -23,6 +23,29 @@ def uklid():
 def misto_gb():
  return shutil.disk_usage('.').free/1e9
 CHYBY=nacti_chyby()
+class Zamek:
+ # jedna výroba ve složce najednou (monitor fronty + naplánovaná data); zámek pustí i pád procesu
+ def __enter__(self):
+  self.f=open('vyroba.lock','a+');ohlaseno=False
+  while True:
+   try:
+    if os.name=='nt':
+     import msvcrt;self.f.seek(0);msvcrt.locking(self.f.fileno(),msvcrt.LK_NBLCK,1)
+    else:
+     import fcntl;fcntl.flock(self.f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    return self
+   except OSError:
+    if not ohlaseno:log('Čekám, až doběhne jiná výroba v této složce…');ohlaseno=True
+    with L:S['stav']='ceka na jinou vyrobu'
+    time.sleep(10)
+ def __exit__(self,*a):
+  try:
+   if os.name=='nt':
+    import msvcrt;self.f.seek(0);msvcrt.locking(self.f.fileno(),msvcrt.LK_UNLCK,1)
+   else:
+    import fcntl;fcntl.flock(self.f,fcntl.LOCK_UN)
+  except OSError:pass
+  self.f.close()
 def log(t):
  print(t,flush=True)
  try:
@@ -126,9 +149,14 @@ def cycle(items,vse):
   if e['stav']!='ceka':continue
   if misto_gb()<MIN_MISTO_GB:
    log(f'Výroba pozastavena: na disku zbývá {misto_gb():.1f} GB (minimum {MIN_MISTO_GB} GB, NTV_MIN_MISTO_GB)');break
-  try:zpracuj(e,x)
+  try:
+   with Zamek():
+    with L:S['stav']='pracuje'
+    if (Path('vystup')/(e['key']+'.mp4')).exists():e['stav']='hotovo';continue  # mezitím vyrobila jiná výroba
+    try:zpracuj(e,x)
+    except Exception:uklid();raise
   except Exception as ex:
-   n=CHYBY.get(e['key'],[0])[0]+1;CHYBY[e['key']]=[n,str(ex)];uloz_chyby();uklid()
+   n=CHYBY.get(e['key'],[0])[0]+1;CHYBY[e['key']]=[n,str(ex)];uloz_chyby()
    with L:e['stav']='chyba';e['duvod']=str(ex);S['aktualni']=None
    log(f'Chyba ({n}/3) {e["id"]}: {ex}')
   if not vse:break
@@ -190,7 +218,7 @@ if __name__=='__main__':
   if '--bez-prohlizece' not in sys.argv:webbrowser.open(f'http://127.0.0.1:{PORT}/')
  except OSError as ex:raise SystemExit(f'Monitor se nespustil (port {PORT}): {ex}')
  if '--archiv' not in sys.argv:
-  uklid()
+  with Zamek():uklid()
   if CHYBY:log(f'Z minula {len(CHYBY)} chybných zpráv (vystup/chyby.json; po 3 pokusech se přeskakují, smazáním souboru se zkusí znovu)')
  if '--archiv' in sys.argv:
   S['stav']='ceka'

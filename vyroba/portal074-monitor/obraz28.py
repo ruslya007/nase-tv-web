@@ -26,6 +26,9 @@ def select(x,text,cat):
     add(p,'FreeCZTV • ověřit práva','REDAKČNÍ PODKLAD','Shoda s ID zprávy')
     break
  if rows:return rows
+ if isinstance(x.get('grafika'),str) and re.fullmatch(r'grafika/[0-9a-f]{16}\.jpg',x['grafika']):
+  add(M/x['grafika'],'FreeCZTV · grafika podle předpovědi','GRAFIKA','Počasí podle předpovědi')
+  if rows:return rows
  if re.search(r'\b(slunovrat\w*|rovnodennost\w*|astronomick\w* zim\w*)',text):
   for row in json.loads((R/'zdroje28.json').read_text()):
    try:add(cache(row),row['by']+' · '+row['license'],'ARCHIV NASA','Astronomie • ilustrační snímek',row['link'])

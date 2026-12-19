@@ -77,7 +77,13 @@ def pocasi(misto='Liberec',data=None,ted=None,host='klara'):
     rozsah=f'{tt(min(tep))} až {tt(max(tep))}\u00a0°C' if min(tep)!=max(tep) else f'{tt(tep[0])}\u00a0°C'
     titul=f'{misto}: {kdy} {rozsah}, {wmo(body[1]["kod"])[0].lower()}'
     text=f'Předpověď pro {misto_4p(misto)} na {kdy4}. '+' '.join(f'{b["slovo"][0].upper()+b["slovo"][1:]} {tt(b["t"])} °C, {wmo(b["kod"])[0].lower()}.' for b in body)
-    return dict(id=_id('pocasi',misto,sloty[0][0],*tep,*(b['kod'] for b in body)),host=host,c='pocasi',
+    zid=_id('pocasi',misto,sloty[0][0],*tep,*(b['kod'] for b in body))
+    try:
+        import pocasi_grafika
+        pocasi_grafika.pozadi([b['kod'] for b in body],Path(__file__).resolve().parent/'media'/'grafika'/f'{zid}.jpg',zid)
+        graf=f'grafika/{zid}.jpg'
+    except Exception:graf=None   # bez grafiky se použije ilustrace rubriky
+    return dict(id=zid,grafika=graf,host=host,c='pocasi',
                 title=titul,misto=misto,text=text,voiceover=' '.join(vety),src=f'Open-Meteo.com (CC BY 4.0)  •  {misto}',data=True,
                 forecast=[[f'{b["hod"]:02d}.00',b['t'],wmo(b['kod'])[0]] for b in body])
 _2P={'Liberec':'Liberec','Praha':'Prahu','Česká Lípa':'Českou Lípu','Jablonec nad Nisou':'Jablonec nad Nisou',
