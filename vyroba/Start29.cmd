@@ -15,7 +15,8 @@ ffmpeg -hide_banner -version 2>nul | findstr /b "ffmpeg version" >> "%LOG%"
 ffmpeg -version >nul || goto chyba
 ffprobe -version >nul || goto chyba
 ffmpeg -hide_banner -filters 2>nul | findstr /i rubberband >nul || goto chyba
-if not exist "hlasy-moderatorek\hlasy\kasandra-v3.onnx" goto chyba
+if not exist "hlasy-moderatorek\hlasy\kasandra-v3.onnx" (echo Instaluji hlasy moderatorek... & powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0hlasy-moderatorek\instalace_hlasu.ps1")
+if not exist "hlasy-moderatorek\hlasy\kasandra-v3.onnx" (echo Chybi model hlasu Kasandra. & goto chyba)
 cd ntv-render
 cargo build --locked --release --features portable >> "%LOG%" 2>&1 || goto chyba
 cd ..\portal074-monitor
