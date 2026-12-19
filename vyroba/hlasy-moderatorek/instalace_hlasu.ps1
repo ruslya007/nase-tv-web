@@ -17,6 +17,14 @@ $P = Join-Path $D ".venv\Scripts\python.exe"
 Krok "2/4 Knihovny (ONNX Runtime, Piper fonetizace, MP3)"
 & $P -m pip install --quiet onnx onnxruntime piper-tts lameenc numpy
 if ($LASTEXITCODE) { throw "instalace knihoven selhala" }
+if (-not (Test-Path "hlasy\kasandra-v3.onnx")) {
+  Krok "Stahuji model hlasu Kasandra v3 (19 MB, CC BY 4.0, Ondřej Šimek)"
+  New-Item -ItemType Directory -Force hlasy | Out-Null
+  $U = "https://huggingface.co/OpenVoiceOS-Model-Exports/vits-cs_cz-kasandra_v3-medium-espeak/resolve/main"
+  curl.exe -L --fail -o "hlasy\kasandra-v3.onnx.part" "$U/model_int8.onnx"; if ($LASTEXITCODE) { throw "stažení modelu hlasu selhalo" }
+  if ((Get-FileHash "hlasy\kasandra-v3.onnx.part" -Algorithm SHA256).Hash -ne "CB6B400908D99425DDF37202F2D9C7A13F6BE5F329E911A4BBB6544B7DEF2250") { throw "model hlasu má jiný kontrolní součet" }
+  Move-Item -Force "hlasy\kasandra-v3.onnx.part" "hlasy\kasandra-v3.onnx"
+}
 Krok "3/4 Ukázky hlasů (složka ukazky)"
 & $P hlasy_moderatorek.py --ukazka
 if ($LASTEXITCODE) { throw "ukázka selhala – podívejte se do hlasy_moderatorek.log" }
