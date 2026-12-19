@@ -8,6 +8,7 @@ def compile_strih(preview, root, width=1280, height=720):
     root=Path(root).resolve()
     studio=[]
     backgrounds=[]
+    compositions=[]
     end=0.0
     for shot in preview["shots"]:
         a,b=float(shot["od"]),float(shot["do"])
@@ -24,7 +25,11 @@ def compile_strih(preview, root, width=1280, height=720):
                 raise ValueError("Missing or unsafe media")
             if p.suffix.lower() not in {".jpg",".jpeg",".png"}:
                 raise ValueError("Video requires existing CPU fallback")
-            backgrounds.append(dict(soubor=str(p),rect=[0,0,1280,720],fit=False,od=a,konec=b,pohyb=.04))
+            wall=shot.get("layout")=="wall"
+            if wall:
+                studio.append([a,b])
+                compositions.append({"od":a,"do":b,"rect":[0,0,560,720]})
+            backgrounds.append(dict(soubor=str(p),rect=[560,80,720,510] if wall else [0,0,1280,720],fit=wall,od=a,konec=b,pohyb=0 if wall else .04))
         else:
             raise ValueError("Unsupported shot")
         end=b
@@ -32,7 +37,7 @@ def compile_strih(preview, root, width=1280, height=720):
         raise ValueError("Empty timeline")
     # Full-frame studio intentionally covers the persistent background.
     return dict(sirka=width,vyska=height,plocha=[1280,720],
-                studio=dict(rect=[0,0,1280,720],intervaly=studio),
+                studio=dict(rect=[0,0,1280,720],intervaly=studio,kompozice=compositions),
                 podklady=backgrounds,vrstvy=[],cisty=None)
 
 # Deliberately not a complete render job: editorial overlays and audio
