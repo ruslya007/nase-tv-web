@@ -25,11 +25,15 @@ def compile_strih(preview, root, width=1280, height=720):
                 raise ValueError("Missing or unsafe media")
             if p.suffix.lower() not in {".jpg",".jpeg",".png"}:
                 raise ValueError("Video requires existing CPU fallback")
-            wall=shot.get("layout")=="wall"
+            layout=shot.get("layout","full")
+            if layout not in {"full","wall","wall_left","wall_right"}:
+                raise ValueError("Unknown layout")
+            wall=layout!="full"
+            right=layout=="wall_right"
             if wall:
                 studio.append([a,b])
-                compositions.append({"od":a,"do":b,"rect":[0,0,560,720]})
-            backgrounds.append(dict(soubor=str(p),rect=[560,80,720,510] if wall else [0,0,1280,720],fit=wall,od=a,konec=b,pohyb=0 if wall else .04))
+                compositions.append({"od":a,"do":b,"rect":[720 if right else 0,0,560,720]})
+            backgrounds.append(dict(soubor=str(p),rect=[0 if right else 560,80,720,510] if wall else [0,0,1280,720],fit=wall,od=a,konec=b,pohyb=0 if wall else .04))
         else:
             raise ValueError("Unsupported shot")
         end=b
