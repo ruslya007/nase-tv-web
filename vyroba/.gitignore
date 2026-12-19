@@ -1,0 +1,14 @@
+hlasy-moderatorek/hlasy/
+**/__pycache__/
+ntv-render/target/
+portal074-monitor/.venv*/
+portal074-monitor/vystup/
+portal074-monitor/*.wav
+portal074-monitor/*.mp4
+portal074-monitor/hlasky25.json
+portal074-monitor/uloha25.json
+portal074-monitor/prubeh.json
+portal074-monitor/zprava.json
+portal074-monitor/text.txt
+portal074-monitor/strih.json
+portal074-monitor/vrstva*.png

@@ -1,0 +1,68 @@
+{
+  "jmeno": "Klara",
+  "hlava": {
+    "stred": [
+      636,
+      360
+    ],
+    "polomer": [
+      330,
+      414
+    ]
+  },
+  "oci": [
+    {
+      "vnejsi": [
+        498,
+        393
+      ],
+      "vnitrni": [
+        593,
+        399
+      ],
+      "horni": 23,
+      "dolni": 9,
+      "duhovka": [
+        548,
+        387,
+        17
+      ]
+    },
+    {
+      "vnejsi": [
+        771,
+        386
+      ],
+      "vnitrni": [
+        677,
+        395
+      ],
+      "horni": 22,
+      "dolni": 9,
+      "duhovka": [
+        720,
+        383,
+        17
+      ]
+    }
+  ],
+  "usta": [
+    641,
+    570
+  ],
+  "krivka": [
+    76,
+    -8,
+    0,
+    -13
+  ],
+  "styl": {
+    "hlava": 1.12,
+    "kyvani": 1.05,
+    "dech": 1,
+    "seed": 13,
+    "duraz": 0.29,
+    "pohled": 1.07,
+    "usmev": 1.0
+  }
+}

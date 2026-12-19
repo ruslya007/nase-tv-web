@@ -1,0 +1,68 @@
+{
+  "jmeno": "Viktorie",
+  "hlava": {
+    "stred": [
+      837,
+      293
+    ],
+    "polomer": [
+      264,
+      330
+    ]
+  },
+  "oci": [
+    {
+      "vnejsi": [
+        730,
+        334
+      ],
+      "vnitrni": [
+        805,
+        339
+      ],
+      "horni": 17,
+      "dolni": 8,
+      "duhovka": [
+        767,
+        330,
+        14
+      ]
+    },
+    {
+      "vnejsi": [
+        947,
+        320
+      ],
+      "vnitrni": [
+        874,
+        333
+      ],
+      "horni": 17,
+      "dolni": 8,
+      "duhovka": [
+        910,
+        322,
+        14
+      ]
+    }
+  ],
+  "usta": [
+    851,
+    482
+  ],
+  "krivka": [
+    63,
+    -7,
+    -1,
+    -17
+  ],
+  "styl": {
+    "hlava": 0.97,
+    "kyvani": 0.88,
+    "dech": 1.04,
+    "seed": 48,
+    "duraz": 0.22,
+    "pohled": 0.93,
+    "usmev": 0.8
+  }
+}

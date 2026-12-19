@@ -9,6 +9,7 @@ use std::{ffi::CString, io::Write, path::{Path, PathBuf}, process::{Command, Std
 
 #[derive(Deserialize)]
 struct Uloha {
+    #[serde(default)] oznaceni_ai: bool,
     /// složka moderátorky (portret.png + tvar.json)
     moderatorka: String,
     /// WAV s hlasem (volitelně)
@@ -43,6 +44,7 @@ fn d_kodek() -> String { "auto".into() }
 struct Hlava { stred: [f32; 2], polomer: [f32; 2] }
 #[derive(Deserialize, Default)]
 struct Styl {
+    #[serde(default)] usmev:f32,
     #[serde(default = "one")] hlava: f32,
     #[serde(default = "one")] kyvani: f32,
     #[serde(default = "one")] dech: f32,
@@ -55,7 +57,7 @@ struct Styl {
 fn d_duraz() -> f32 { 0.2 }
 fn one() -> f32 { 1.0 }
 #[derive(Deserialize)]
-struct Tvar { hlava: Hlava, #[serde(default)] oci: Vec<Oko>, #[serde(default)] styl: Styl }
+struct Tvar { #[serde(default)] krivka:Option<[f32;4]>, #[serde(default)] usta: Option<[f32;2]>, hlava: Hlava, #[serde(default)] oci: Vec<Oko>, #[serde(default)] styl: Styl }
 #[derive(Deserialize)]
 struct Oko { vnejsi: [f32; 2], vnitrni: [f32; 2], horni: f32, dolni: f32, duhovka: [f32; 3] }
 
@@ -110,7 +112,7 @@ fn plan_oci(delka: f32, pauzy: &[f32], st: &Styl, hu: f32) -> Oci {
     let mut body: Vec<f32> = pauzy.iter().copied().filter(|&p| p > 0.5).collect();
     body.push(delka);
     for p in body {
-        while p - last > 5.3 { last += r.r(2.9, 4.1); if last < delka - 0.3 { k.push(last); } }
+        while p - last > 5.3 { last += r.r(2.9, 4.1); if last > 0.45 && last < delka - 0.3 { k.push(last); } }
         if p - last > 1.45 && p < delka - 0.3 { last = p + 0.09; k.push(last); }
     }
     k.sort_by(|a, b| a.partial_cmp(b).unwrap());
@@ -196,6 +198,8 @@ fn kodek_nvenc() -> bool {
     }
 }
 
+mod vizemy;
+mod duraz;
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let cesta = args.get(1).unwrap_or_else(|| chyba("použití: ntv-render uloha.json [--snimky 0.5,3]"));
@@ -210,7 +214,17 @@ fn main() {
     let zvuk = u.zvuk.as_deref().map(rel);
     let delka = zvuk.as_deref().and_then(wav_delka).or(u.delka).unwrap_or(10.0);
     let pz = u.hlasky.as_deref().map(|h| pauzy(&rel(h))).unwrap_or_default();
-    let pl = plan(delka, &pz, &tvar.styl);
+    let atlas = if md.join("Mouth.png").exists(){md.join("Mouth.png")}else{md.join("../Mouth.png")};
+    let events = match (&u.hlasky,tvar.usta) {
+        (Some(h),Some(_)) if atlas.exists()=>vizemy::read(&rel(h)).unwrap_or_else(|e|chyba(e)),
+        _=>{eprintln!("Bez animace úst (chybí časování, střed nebo Mouth.png)");vec![]}
+    };
+    let mut pl = plan(delka, &pz, &tvar.styl);
+    let onset=events.iter().find(|e|e.1!="_").map_or(0.55,|e|e.0);
+    if let Some(p)=&zvuk{
+        duraz::add(p,&mut pl.nod,tvar.styl.kyvani);
+        eprintln!("Gesta včetně pozdravu a pauz: {}",pl.nod.len());
+    }
     let hu = tvar.oci.first().map(|o| o.horni).unwrap_or(15.0);
     let oc = plan_oci(delka, &pz, &tvar.styl, hu);
     if !tvar.oci.is_empty() { eprintln!("Mrknutí: {} za {:.1} s ({})", oc.mrk.len(), delka, oc.mrk.iter().map(|m| format!("{:.2}", m.k)).collect::<Vec<_>>().join(" ")); }
@@ -258,6 +272,43 @@ fn main() {
         gl::FramebufferTexture2D(gl::FRAMEBUFFER, gl::COLOR_ATTACHMENT0, gl::TEXTURE_2D, tex_out, 0);
         if gl::CheckFramebufferStatus(gl::FRAMEBUFFER) != gl::FRAMEBUFFER_COMPLETE { chyba("framebuffer"); }
         gl::BindTexture(gl::TEXTURE_2D, tex);
+        if !events.is_empty(){
+            let (w,h,data)=png_rgb(&atlas);
+            let mut id=0;
+            gl::GenTextures(1,&mut id);
+            gl::ActiveTexture(gl::TEXTURE1);
+            gl::BindTexture(gl::TEXTURE_2D,id);
+            gl::TexImage2D(gl::TEXTURE_2D,0,gl::RGB8 as _,w as _,h as _,0,gl::RGB,gl::UNSIGNED_BYTE,data.as_ptr().cast());
+            for p in [gl::TEXTURE_MIN_FILTER,gl::TEXTURE_MAG_FILTER]{gl::TexParameteri(gl::TEXTURE_2D,p,gl::LINEAR as _);}
+            gl::ActiveTexture(gl::TEXTURE0);
+            let [x,y]=tvar.usta.unwrap();
+            gl::Uniform2f(un(prog,"mouth"),x,y);
+            let [w,l,m,r]=tvar.krivka.unwrap_or([41.*s,0.,0.,-3.*s]);
+            gl::Uniform4f(un(prog,"curve"),w,l,m,r);
+            gl::Uniform1i(un(prog,"teeth"),1);
+        }
+        if !tvar.oci.is_empty(){
+            let (w,h,data)=png_rgb(&md.join("../Lids.png"));
+            let mut id=0; gl::GenTextures(1,&mut id);
+            gl::ActiveTexture(gl::TEXTURE2); gl::BindTexture(gl::TEXTURE_2D,id);
+            gl::TexImage2D(gl::TEXTURE_2D,0,gl::RGB8 as _,w as _,h as _,0,gl::RGB,gl::UNSIGNED_BYTE,data.as_ptr().cast());
+            for p in [gl::TEXTURE_MIN_FILTER,gl::TEXTURE_MAG_FILTER]{gl::TexParameteri(gl::TEXTURE_2D,p,gl::LINEAR as _);}
+            gl::Uniform1i(un(prog,"shut"),2);
+            gl::ActiveTexture(gl::TEXTURE0);
+        }
+        gl::Uniform1i(un(prog,"credit262"),3);
+        gl::Uniform1f(un(prog,"creditH"),if u.oznaceni_ai {oh as f32} else {0.0});
+        if u.oznaceni_ai {
+            let pixels: &[u8; 172020] = include_bytes!("credit262.rgb");
+            let mut id=0;
+            gl::GenTextures(1,&mut id);
+            gl::ActiveTexture(gl::TEXTURE3);
+            gl::BindTexture(gl::TEXTURE_2D,id);
+            gl::PixelStorei(gl::UNPACK_ALIGNMENT,1);
+            gl::TexImage2D(gl::TEXTURE_2D,0,gl::RGB8 as _,610,94,0,gl::RGB,gl::UNSIGNED_BYTE,pixels.as_ptr().cast());
+            for p in [gl::TEXTURE_MIN_FILTER,gl::TEXTURE_MAG_FILTER]{gl::TexParameteri(gl::TEXTURE_2D,p,gl::LINEAR as _);}
+            gl::ActiveTexture(gl::TEXTURE0);
+        }
         gl::Viewport(0, 0, ow as _, oh as _);
         gl::Uniform1i(un(prog, "img"), 0);
         gl::Uniform2f(un(prog, "isz"), iw as f32, ih as f32);
@@ -280,6 +331,9 @@ fn main() {
     let ma_oci = !tvar.oci.is_empty();
     let (l_yaw, l_roll, l_nod, l_breath, l_sway) = (un(prog, "yaw"), un(prog, "roll"), un(prog, "nod"), un(prog, "breath"), un(prog, "sway"));
     let mut frame = vec![0u8; (ow * oh * 3) as usize];
+    let gesture=un(prog,"gesture");
+    let shutter=[un(prog,"exposure[0]"),un(prog,"exposure[1]")];
+    let speech=un(prog,"speech");
     let kresli = |t: f32, out: &mut Vec<u8>| unsafe {
         gl::Uniform1f(l_yaw, suma(&pl.yaw, t));
         gl::Uniform1f(l_roll, suma(&pl.roll, t));
@@ -288,9 +342,16 @@ fn main() {
         gl::Uniform1f(l_sway, (t * 0.83).sin());
         for i in 0..2 {
             let (a, e) = if ma_oci { oko_stav(&oc, t, i) } else { (0.0, 0.0) };
-            gl::Uniform1f(l_bl[i], a); gl::Uniform1f(l_ap[i], e);
+            let before=oko_stav(&oc,t-0.005,i).0;
+            let after=oko_stav(&oc,t+0.005,i).0;
+            gl::Uniform3f(shutter[i],before,a,after);
+            gl::Uniform1f(l_bl[i], a.max(before).max(after)); gl::Uniform1f(l_ap[i], e);
         }
         gl::Uniform1f(l_gz, if ma_oci { pohled(&oc, t) } else { 0.0 });
+        let [a,o,u,e]=vizemy::pose(&events,t);
+        let smile=if events.is_empty(){0.}else{tvar.styl.usmev*(-((t-onset+0.04)/0.67).powi(2)).exp()};
+        gl::Uniform2f(gesture,smile,smile*0.9+suma(&pl.nod,t+0.14)*0.11);
+        gl::Uniform4f(speech,a,o,u,e);
         gl::DrawArrays(gl::TRIANGLES, 0, 3);
         gl::ReadPixels(0, 0, ow as _, oh as _, gl::RGB, gl::UNSIGNED_BYTE, out.as_mut_ptr().cast());
         let e = gl::GetError(); if e != 0 { chyba(format!("OpenGL chyba {e}")); }

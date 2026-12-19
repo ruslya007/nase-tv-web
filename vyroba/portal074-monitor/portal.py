@@ -5,7 +5,7 @@ os.chdir(Path(__file__).resolve().parent)
 # Monitor výroby: http://127.0.0.1:8770/ (jen tento počítač). Stav popisuje STAV.md, stejný formát může vydávat i Rust výrobna.
 PORT=int(os.environ.get('NTV_MONITOR_PORT','8770'))
 L=threading.Lock();TED=threading.Event()
-S={'ver':1,'worker':'portal 0.7.4','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
+S={'ver':1,'worker':'FreeCZTV 2.8','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
 CHYBY={}
 def log(t):
  print(t,flush=True)
@@ -19,8 +19,8 @@ def denik():
  except OSError:pass
  return d
 def duvod(x):
- if x['host']!='tereza':return 'moderátor '+x['host']
- if x.get('audio'):return 'má hlas z výrobny'
+ if x['host'] not in ('tereza','klara','eva','viktorie'):return 'moderátor '+x['host']
+
  if not x['text'].strip():return 'prázdný text'
  if not re.fullmatch('[a-z0-9]{16}',x['id']):return 'neplatné ID'
  if len(x['text'])>550:return 'text nad 550 znaků'
@@ -28,6 +28,9 @@ def duvod(x):
  return None
 def run(args):
  r=sp.run(args,capture_output=True,text=True,encoding='utf8',errors='replace')
+ for line in r.stderr.splitlines():
+  if line.startswith(('GPU:', 'Kodek:', 'Gesta', 'Hotovo:')):log(line)
+ if r.returncode:log(r.stderr[-1500:])
  if r.returncode:raise RuntimeError((r.stderr or r.stdout or 'chyba').strip().splitlines()[-1][:300])
 def zpracuj(e,x):
  content=x['title'].strip().rstrip('.')+'. '+x['text'].strip()
@@ -36,16 +39,25 @@ def zpracuj(e,x):
  Path('zprava.json').write_text(json.dumps(x,ensure_ascii=False),encoding='utf8')
  t0=time.time()
  def krok(k):
-  with L:S['aktualni']={'key':e['key'],'id':e['id'],'title':e['title'],'c':e['c'],'znaky':e['znaky'],'zacatek':t0,'krok':k,'krok_zacatek':time.time()}
+  with L:S['aktualni']={'key':e['key'],'id':e['id'],'title':e['title'],'host':e['host'],'c':e['c'],'znaky':e['znaky'],'zacatek':t0,'krok':k,'krok_zacatek':time.time()}
   try:os.remove('prubeh.json')
   except OSError:pass
  with L:e['stav']='zpracovava'
  log('Začínám: '+e['title'][:90])
- krok('hlas');run([sys.executable,'Hlas.py','Tereza'])
- krok('render');run([sys.executable,'scena.py'])
+ krok('hlas');run([sys.executable,'hlas27.py'])
+ krok('render')
+ exe=os.getenv('NTV_RENDER') or ('../ntv-render/target/release/ntv-render'+('.exe' if os.name=='nt' else ''))
+ job=dict(moderatorka='../moderatorky/'+x['host'],zvuk='hlas25.wav',hlasky='hlasky25.json',vystup='studio.mp4',prubeh='prubeh.json',oznaceni_ai=False,fps=int(os.getenv('NTV_FPS','50')),vyska=int(os.getenv('NTV_HEIGHT','1080')))
+ Path('uloha25.json').write_text(json.dumps(job),encoding='utf8')
+ Path('test.mp4').unlink(missing_ok=True)
+ run([exe,'uloha25.json'])
+ log('Střih pořadu 16:9')
+ run([sys.executable,'rezie28.py'])
+ Path('studio.mp4').unlink(missing_ok=True)
  krok('kontrola')
  q=json.loads(sp.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,duration','-of','json','test.mp4']))['streams']
- if set(i['codec_name'] for i in q)!={'aac','h264'} or abs(float(q[0]['duration'])-float(q[1]['duration']))>.2:raise ValueError('Chyba stop')
+ if len(q)!=2 or set(i['codec_name'] for i in q)!={'aac','h264'} or abs(float(q[0]['duration'])-float(q[1]['duration']))>.2:raise ValueError('Chyba stop')
+ Path('plan28.json').replace(dest.with_suffix('.json'))
  Path('test.mp4').replace(dest)
  z={'key':e['key'],'id':e['id'],'title':e['title'],'trvani':round(time.time()-t0,1),'delka':round(float(q[0]['duration']),2),'velikost':dest.stat().st_size,'cas':round(time.time())}
  with open('vystup/denik.jsonl','a',encoding='utf8') as f:f.write(json.dumps(z,ensure_ascii=False)+'\n')
@@ -55,7 +67,7 @@ def cycle(items,vse):
  D=denik();fr=[]
  for x in items:
   key=x['id']+'-'+hashlib.sha256((x['title']+'\n'+x['text']).encode()).hexdigest()[:12]
-  e={'key':key,'id':x['id'],'title':x['title'],'c':x.get('c',''),'ts':x.get('ts'),'znaky':len(x['title'])+len(x['text']),'stav':'ceka','duvod':None}
+  e={'key':key,'id':x['id'],'title':x['title'],'host':x['host'],'c':x.get('c',''),'ts':x.get('ts'),'znaky':len(x['title'])+len(x['text']),'stav':'ceka','duvod':None}
   r=duvod(x);dest=Path('vystup')/(key+'.mp4')
   if r:e['stav']='preskoceno';e['duvod']=r
   elif dest.exists():e['stav']='hotovo';e.update(D.get(key,{}));e['velikost']=dest.stat().st_size
@@ -70,6 +82,16 @@ def cycle(items,vse):
    with L:e['stav']='chyba';e['duvod']=str(ex);S['aktualni']=None
    log(f'Chyba ({n}/3) {e["id"]}: {ex}')
   if not vse:break
+ if '--nahled075' in sys.argv and os.getenv('NTV_VIDEO_KEY') and '--demo' not in sys.argv:
+  from prenos import upload
+  for e,x in fr:
+   if e['stav']!='hotovo' or x['host']!='tereza':continue
+   try:e['prenos']=upload(Path('vystup')/(e['key']+'.mp4'))
+   except Exception as exc:
+    e['prenos']='opakovat'
+    log('Přenos '+e['id']+': '+str(exc)[:120])
+   else:
+    if e['prenos']=='přijato':log('Náhled přijat: '+e['id'])
 class H(BaseHTTPRequestHandler):
  def log_message(self,*a):pass
  def send(self,code,body,typ):
@@ -77,6 +99,11 @@ class H(BaseHTTPRequestHandler):
  def do_GET(self):
   p=self.path.split('?')[0]
   if p in('/','/monitor.html'):return self.send(200,Path('monitor.html').read_bytes(),'text/html; charset=utf-8')
+  preview=re.fullmatch(r'/plan/([a-z0-9]{16}-[0-9a-f]{12}\.json)',p)
+  if preview:
+   path=Path('vystup')/preview[1]
+   if path.is_file():return self.send(200,path.read_bytes(),'application/json; charset=utf-8')
+   return self.send(404,b'{}','application/json')
   if p=='/stav.json':
    with L:o=json.loads(json.dumps(S))
    if o['aktualni']:
@@ -111,13 +138,25 @@ if __name__=='__main__':
   srv=ThreadingHTTPServer(('127.0.0.1',PORT),H);threading.Thread(target=srv.serve_forever,daemon=True).start()
   log(f'Monitor výroby: http://127.0.0.1:{PORT}/')
   if '--bez-prohlizece' not in sys.argv:webbrowser.open(f'http://127.0.0.1:{PORT}/')
- except OSError as ex:log(f'Monitor se nespustil (port {PORT}): {ex}')
+ except OSError as ex:raise SystemExit(f'Monitor se nespustil (port {PORT}): {ex}')
+ if '--archiv' in sys.argv:
+  S['stav']='ceka'
+  for entry in denik().values():
+   if not re.fullmatch('[a-z0-9]{16}-[0-9a-f]{12}',entry['key']):continue
+   if not (Path('vystup')/(entry['key']+'.mp4')).is_file():continue
+   S['fronta'].append(dict(entry,stav='hotovo',c='Archiv',znaky=0,ts=entry['cas'],duvod=None))
+  while True:time.sleep(3600)
  while True:
   with L:S['stav']='stahuji';S['dalsi_cyklus']=None
   try:
-   with u.urlopen('https://freecztv.online/api/vysilani.php?a=seznam',timeout=35) as f:items=json.loads(f.read(10000000))['items']
+   if '--demo' in sys.argv:
+    items=json.loads(Path('demo27.json' if '--skola' in sys.argv else 'demo28.json').read_text(encoding='utf8'))
+    once=vse=True
+   else:
+    with u.urlopen('https://freecztv.online/api/vysilani.php?a=seznam',timeout=35) as f:items=json.loads(f.read(10000000))['items']
    with L:S['stav']='pracuje'
    cycle(items,vse)
+   if once and any(e['stav']=='chyba' for e in S['fronta']):raise RuntimeError('Výroba selhala')
   except Exception as e:
    log(e);S['stav']='chyba'
    if once:raise

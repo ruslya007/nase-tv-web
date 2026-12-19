@@ -1,0 +1,49 @@
+[
+  {
+    "id": "b981838565807770",
+    "host": "tereza",
+    "c": "domaci",
+    "title": "Zimní slunovrat",
+    "text": "Praha - V pondělí ve 21:50 středoevropského času nastane zimní slunovrat a začne astronomická zima, která potrvá do jarní rovnodennosti v sobotu 20. března 2027.",
+    "src": "České noviny – zprávy (ČTK)",
+    "url": "https://www.ceskenoviny.cz/zpravy/v-pondeli-nastane-zimni-slunovrat-dny-se-zacnou-pozvolna-prodluzovat/2917792?utm_source=rss&utm_medium=feed",
+    "demo": true,
+    "porad": "veda",
+    "voiceover": "Kdy vlastně začíná astronomická zima? V pondělí večer, přesně ve dvacet jedna hodin a padesát minut, nastane zimní slunovrat. Dny se pak začnou pomalu prodlužovat. Na jarní rovnodennost si počkáme do dvacátého března.",
+    "facts": [
+      [
+        "ZIMNÍ SLUNOVRAT",
+        "21.50 SEČ"
+      ],
+      [
+        "JARNÍ ROVNODENNOST",
+        "20. března 2027"
+      ]
+    ]
+  },
+  {
+    "id": "demo270000000003",
+    "title": "Aleš Loprais chystá nový vůz pro Dakar",
+    "host": "tereza",
+    "text": "Frenštát pod Radhoštěm (Novojičínsko) - Automobilový jezdec Aleš Loprais vyrazí na nadcházející Rallye Dakar s novým vozem. Jeho konstruktérem je Mario Kress z týmu MKR Technology.",
+    "c": "domaci",
+    "src": "Archiv  /  ČTK · České noviny",
+    "demo": true,
+    "voiceover": "Aleš Loprais se na Rallye Dakar vydá s novým vozem. Kdo ho zkonstruoval? Za novým vozem stojí Mario Kress z týmu em ká er Teknolodži.",
+    "facts": [
+      [
+        "JEZDEC",
+        "Aleš Loprais"
+      ],
+      [
+        "KONSTRUKTÉR",
+        "Mario Kress"
+      ],
+      [
+        "TÝM",
+        "MKR Technology"
+      ]
+    ],
+    "url": "https://www.ceskenoviny.cz/zpravy/loprais-pojede-dakar-s-novym-vozem-nese-jmeno-nadprirozene-rychleho-kone/2917285?utm_source=rss&utm_medium=feed"
+  }
+]

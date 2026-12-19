@@ -112,7 +112,7 @@ def spoken_text(item):
     return (title + ". " + item["text"].strip()).strip()
 
 
-def veta(cfg, text, ls):
+def veta(cfg, text, ls, events=None):
     """Jedna věta -> (zvuk float32, začátky fonetických slov v sekundách)."""
     import numpy as np
     M = model(cfg)
@@ -128,6 +128,8 @@ def veta(cfg, text, ls):
             d = out[1].flatten()
             p, new = pos, True
             for c, n in zip(toks, d):
+                if events is not None and c not in "^_ˈˌː":
+                    events.append([p / M["rate"], c if c.isalpha() else "_"])
                 if c == " ":
                     new = True
                 elif c not in "^_$ˈˌː" and new and (c.isalpha() or c in "ɲʃʒɦɾʔ"):
@@ -149,7 +151,7 @@ def teplo(x, rate, db):
     return np.fft.irfft(F * g, n).astype("float32")
 
 
-def synth(item, h, cfg):
+def synth(item, h, cfg, video=False):
     """MP3, délka, časy slov. Výška se snižuje převzorkováním (o h['pt'] půltónů), tempo se předem vyrovná."""
     import numpy as np, lameenc
     k = 2 ** (-h["pt"] / 12.0)  # >1 pro hlubší hlas
@@ -157,8 +159,11 @@ def synth(item, h, cfg):
     rate = model(cfg)["rate"]
     pcm, words, t = [], [], 0.0
     pause = np.zeros(int(rate * 0.28), dtype="float32")
+    events = []
     for s in sentences(spoken_text(item)):
-        a, st = veta(cfg, s, ls)
+        line = []
+        a, st = veta(cfg, s, ls, line if video else None)
+        events.extend([[(t + when) * k, ph] for when, ph in line])
         d = len(a) / rate
         toks = s.split()
         if len(st) == len(toks):  # přesné časy z délek hlásek
@@ -178,6 +183,12 @@ def synth(item, h, cfg):
     x = teplo(x, rate, cfg["teplo_db"])
     rms = float(np.sqrt(np.mean(x[np.abs(x) > 1e-3] ** 2))) if np.any(np.abs(x) > 1e-3) else 1.0
     x = x * min(0.1 / max(rms, 1e-6), 0.89 / max(1e-6, float(np.max(np.abs(x)))))  # stejná hlasitost, bez přebuzení
+    if video:
+        if not events:
+            raise RuntimeError("Model nedodal časování hlásek")
+        pad = int(rate * 0.48)
+        x = np.pad(x, (pad, pad))
+        return rate, (np.clip(x,-1,1)*32767).astype("<i2").tobytes(), [[t+pad/rate,c] for t,c in events]+[[len(x)/rate,"_"]]
     enc = lameenc.Encoder(); enc.set_bit_rate(cfg["kbps"]); enc.set_in_sample_rate(rate); enc.set_channels(1); enc.set_quality(2)
     mp3 = enc.encode((np.clip(x, -1, 1) * 32767).astype("<i2").tobytes()) + enc.flush()
     return bytes(mp3), round(len(x) / rate, 2), words

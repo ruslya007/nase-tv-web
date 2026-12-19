@@ -1,6 +1,5 @@
 {
   "jmeno": "Tereza",
-  "poznamka": "Souřadnice v pixelech portrétu 1254×1254. Hlava a ústa ze scena.py (Portal 0.7.4, ×2), oči změřené 19. 12. 2026: koutky, výška horního a dolního víčka, střed a poloměr duhovky.",
   "hlava": {
     "stred": [
       636,
@@ -51,12 +50,19 @@
     648,
     664
   ],
+  "krivka": [
+    82,
+    1,
+    0,
+    -7
+  ],
   "styl": {
-    "hlava": 0.8,
-    "kyvani": 0.9,
-    "dech": 1.0,
+    "hlava": 0.78,
+    "kyvani": 0.72,
+    "dech": 1,
     "seed": 7,
     "duraz": 0.2,
-    "pohled": 1.0
+    "pohled": 1,
+    "usmev": 0.54
   }
 }

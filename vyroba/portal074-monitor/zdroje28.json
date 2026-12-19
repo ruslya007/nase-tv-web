@@ -1,0 +1,18 @@
+[
+  {
+    "file": "earth.jpg",
+    "by": "NASA / Apollo 17",
+    "link": "https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg",
+    "license": "Public domain",
+    "sha256": "51049ed4e34514880bfbe39d34e2dd2c56e31f55919e7f4f0b34ef1698cb9f50"
+  },
+  {
+    "file": "sun.jpg",
+    "by": "NASA / SDO (AIA)",
+    "link": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg",
+    "license": "Public domain",
+    "sha256": "bbd565553013514fa0ad68249b2fc188c3696065b242f4aad8e14bcb09580c3f"
+  }
+]

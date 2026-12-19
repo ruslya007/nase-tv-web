@@ -1,0 +1,67 @@
+[
+  {
+    "id": "demo270000000001",
+    "host": "klara",
+    "c": "pocasi",
+    "title": "Po ránu mlha, odpoledne slunce",
+    "src": "Modelová předpověď • Praha",
+    "demo": true,
+    "text": "V Praze se ráno drží mlha. Teploměr ukáže čtyři stupně. Kolem poledne se obloha začne vyjasňovat a teplota vystoupí na devět stupňů. Odpoledne už nás čeká slunce a příjemných třináct stupňů.",
+    "forecast": [
+      [
+        "07.00",
+        4,
+        "Mlha"
+      ],
+      [
+        "12.00",
+        9,
+        "Polojasno"
+      ],
+      [
+        "15.00",
+        13,
+        "Slunečno"
+      ]
+    ]
+  },
+  {
+    "id": "demo270000000002",
+    "host": "tereza",
+    "c": "sachy",
+    "title": "První tahy otevřené hry",
+    "src": "FreeCZTV  /  Šachová škola",
+    "demo": true,
+    "text": "Proč šachisté tak často začínají pěšcem před králem? Bílý i černý tím otevřou cestu střelci a dámě. Teď bílý vyvede jezdce. Napadá černého pěšce ve středu šachovnice. Černý ho druhým jezdcem pokryje.",
+    "moves": [
+      "e2e4",
+      "e7e5",
+      "g1f3",
+      "b8c6"
+    ]
+  },
+  {
+    "id": "demo270000000003",
+    "title": "Aleš Loprais chystá nový vůz pro Dakar",
+    "host": "tereza",
+    "text": "Frenštát pod Radhoštěm (Novojičínsko) - Automobilový jezdec Aleš Loprais vyrazí na nadcházející Rallye Dakar s novým vozem. Jeho konstruktérem je Mario Kress z týmu MKR Technology.",
+    "c": "domaci",
+    "src": "Archiv  /  ČTK · České noviny",
+    "demo": true,
+    "voiceover": "Aleš Loprais se na Rallye Dakar vydá s novým vozem. Kdo ho zkonstruoval? Za novým vozem stojí Mario Kress z týmu em ká er Teknolodži.",
+    "facts": [
+      [
+        "JEZDEC",
+        "Aleš Loprais"
+      ],
+      [
+        "KONSTRUKTÉR",
+        "Mario Kress"
+      ],
+      [
+        "TÝM",
+        "MKR Technology"
+      ]
+    ]
+  }
+]

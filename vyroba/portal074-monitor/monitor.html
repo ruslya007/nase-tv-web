@@ -47,7 +47,7 @@ dialog{background:var(--pan);color:var(--tx);border:1px solid var(--ln);border-r
 </section>
 <section><h2>Záznam</h2><pre id="log"></pre></section>
 </main>
-<dialog id="dlg"><video id="vid" controls></video><p id="vidT" class="mu" style="margin:8px 0 0"></p><form method="dialog" style="text-align:right;margin-top:8px"><button>Zavřít</button></form></dialog>
+<dialog id="dlg"><video id="vid" controls></video><p id="vidT" class="mu" style="margin:8px 0 0"></p><div id="zabery" style="max-height:22vh;overflow:auto"></div><form method="dialog" style="text-align:right;margin-top:8px"><button>Zavřít</button></form></dialog>
 <script>
 var $=function(i){return document.getElementById(i)},F="",last=null,KROKY=[["hlas","Hlas"],["render","Render a kódování"],["kontrola","Kontrola"]];
 var NAZ={ceka:"čeká",hotovo:"hotovo",chyba:"chyba",preskoceno:"přeskočeno",zpracovava:"vyrábí se",pracuje:"pracuje",stahuji:"stahuji seznam",start:"startuje"};
@@ -71,12 +71,12 @@ function render(o){
   var uply=o.ts-a.zacatek,eta=prog>.05?uply/prog-uply:(sek?sek*a.znaky-uply:null);cur=eta||0;
   var det=a.krok==="render"&&p.n?"snímek "+p.i+" / "+p.n+(p.delka?" · video "+p.delka.toFixed(1)+" s":""):a.krok==="hlas"?(p.pozn||(p.n?"věta "+(p.i+1)+" / "+p.n:"")):"ffprobe, délky stop";
   $("curBody").className="";
-  $("curBody").innerHTML="<h3>"+esc(a.title)+"</h3><span class='mu'>"+esc(a.c)+" · "+a.znaky+" znaků · "+esc(a.id)+"</span><div class='steps'>"+KROKY.map(function(k,i){return "<div class='step "+(i<ki?"ok":i===ki?"on":"")+"'>"+k[1]+"</div>";}).join("")+
+  $("curBody").innerHTML="<h3>"+esc(a.host||"")+" · "+esc(a.title)+"</h3><span class='mu'>"+esc(a.c)+" · "+a.znaky+" znaků · "+esc(a.id)+"</span><div class='steps'>"+KROKY.map(function(k,i){return "<div class='step "+(i<ki?"ok":i===ki?"on":"")+"'>"+k[1]+"</div>";}).join("")+
    "</div><div class='bar' role='progressbar' aria-valuemin='0' aria-valuemax='100' aria-valuenow='"+Math.round(prog*100)+"'><i style='width:"+(prog*100).toFixed(1)+"%'></i></div><div class='row'><span>"+Math.round(prog*100)+" %</span><span class='mu'>"+esc(det)+"</span><span>uplynulo "+dur(uply)+"</span><span>zbývá asi "+dur(eta)+"</span></div>";
  }else{$("curBody").className="empty";$("curBody").textContent=o.stav==="ceka"?"Fronta je zpracovaná, výrobna čeká na další kontrolu.":"Nic se nezpracovává.";}
  $("sEta").textContent=sek&&(zb||a)?dur(sek*zb+cur):"–";
  var rows=fr.filter(function(e){return !F||e.stav===F;}).sort(function(x,y){var r={zpracovava:0,ceka:1,chyba:2,hotovo:3,preskoceno:4};return (r[x.stav]-r[y.stav])||((y.ts||0)-(x.ts||0));});
- $("q").innerHTML=rows.map(function(e){return "<tr class='"+e.stav+"'><td>"+cas(e.ts)+"</td><td>"+esc(e.c)+"</td><td class='t'>"+esc(e.title)+(e.duvod?"<span class='why'>"+esc(e.duvod)+"</span>":"")+"</td><td>"+e.znaky+"</td><td><span class='b "+e.stav+"'>"+(NAZ[e.stav]||e.stav)+"</span></td><td>"+(e.trvani?dur(e.trvani):"–")+"</td><td>"+(e.delka?e.delka.toFixed(1)+" s":"–")+"</td><td>"+mb(e.velikost)+"</td><td>"+(e.stav==="hotovo"?"<button class='play' data-k='"+esc(e.key)+"' data-t='"+esc(e.title)+"' aria-label='Přehrát video'>▶</button>":"")+"</td></tr>";}).join("");
+ $("q").innerHTML=rows.map(function(e){return "<tr class='"+e.stav+"'><td>"+cas(e.ts)+"</td><td>"+esc(e.c)+"</td><td class='t'>"+esc(e.host||"")+" · "+esc(e.title)+(e.duvod?"<span class='why'>"+esc(e.duvod)+"</span>":"")+"</td><td>"+e.znaky+"</td><td><span class='b "+e.stav+"'>"+(NAZ[e.stav]||e.stav)+"</span></td><td>"+(e.trvani?dur(e.trvani):"–")+"</td><td>"+(e.delka?e.delka.toFixed(1)+" s":"–")+"</td><td>"+mb(e.velikost)+"</td><td>"+(e.stav==="hotovo"?"<button class='play' data-k='"+esc(e.key)+"' data-t='"+esc(e.host||"")+" · "+esc(e.title)+"' aria-label='Přehrát video'>▶</button>":"")+"</td></tr>";}).join("");
  $("qEmpty").hidden=rows.length>0;
  var lg=$("log"),dole=lg.scrollTop+lg.clientHeight>=lg.scrollHeight-8;
  lg.innerHTML=(o.log||[]).slice(-150).map(function(l){var t=new Date(l[0]*1000).toLocaleTimeString("cs-CZ");return "<span"+(/chyb/i.test(l[1])?" class='e'":"")+">"+t+"  "+esc(l[1])+"</span>";}).join("\n");
@@ -84,8 +84,23 @@ function render(o){
 }
 function tick(){fetch("stav.json",{cache:"no-store"}).then(function(r){return r.json();}).then(function(o){last=o;render(o);}).catch(function(){var s=$("stav");s.className="pill odpojeno";s.textContent="výrobna neběží";$("next").textContent="";}).finally(function(){setTimeout(tick,1000);});}
 document.querySelectorAll(".chip").forEach(function(b){b.onclick=function(){F=b.dataset.f;document.querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===b);});if(last)render(last);};});
-$("q").onclick=function(ev){var b=ev.target.closest(".play");if(!b)return;$("vid").src="video/"+b.dataset.k+".mp4";$("vidT").textContent=b.dataset.t;$("dlg").showModal();$("vid").play().catch(function(){});};
+$("q").onclick=function(ev){var b=ev.target.closest(".play");if(!b)return;$("vid").src="video/"+b.dataset.k+".mp4";$("vidT").textContent=b.dataset.t;$("dlg").showModal();plan28(b.dataset.k);$("vid").play().catch(function(){});};
 $("dlg").addEventListener("close",function(){$("vid").pause();$("vid").removeAttribute("src");$("vid").load();});
 $("ted").onclick=function(){var b=this;b.disabled=true;fetch("ted",{method:"POST"}).finally(function(){setTimeout(function(){b.disabled=false;},3000);});};
 tick();
+</script><script>
+async function plan28(key){
+ const box=document.getElementById('zabery');box.dataset.key=key;box.textContent='Načítám zdroje…';
+ try{
+ const plan=await (await fetch('/plan/'+key+'.json')).json();
+ if(box.dataset.key!==key)return;
+ box.textContent='Kontrola před vysíláním • '+(plan.source||'FreeCZTV');
+ function odkaz(url){if(/^https:\/\//.test(url)){let a=document.createElement('a');a.textContent=' Otevřít zdroj ↗ ';a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.style.color='#58bedf';box.append(a)}}
+ odkaz(plan.url);
+ for(const z of plan.shots){
+ let b=document.createElement('button');b.textContent=z.od+' s · '+z.typ;b.onclick=()=>{document.getElementById('vid').currentTime=z.od+0.06};box.append(document.createElement('br'),b);
+ if(z.podklad){box.append(' '+z.podklad.reason+' / '+z.podklad.credit);odkaz(z.podklad.url)}
+ }
+ }catch(e){box.textContent='Plán záběrů není k dispozici.'}
+}
 </script></body></html>

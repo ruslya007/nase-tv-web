@@ -1,0 +1,48 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+chcp 65001 >nul
+set "PATH=%USERPROFILE%\.cargo\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%SystemRoot%\System32;%PATH%"
+for /d %%G in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*") do for /d %%H in ("%%G\ffmpeg*") do call set "PATH=%%H\bin;%%PATH%%"
+set "NTV_VIDEO_KEY="
+set "NTV_RENDER="
+set "CMAKE_POLICY_VERSION_MINIMUM=3.5"
+set "PYTHONUTF8=1"
+ffmpeg -version >nul || goto chyba
+ffprobe -version >nul || goto chyba
+ffmpeg -hide_banner -filters 2>nul | findstr /i rubberband >nul || goto chyba
+if not exist "hlasy-moderatorek\hlasy\kasandra-v3.onnx" goto chyba
+cd ntv-render
+cargo build --locked --release --features portable || goto chyba
+cd ..\portal074-monitor
+if not exist ".venv25\Scripts\python.exe" py -3.12 -m venv .venv25
+if not exist ".venv25\Scripts\python.exe" goto chyba
+if not exist ".venv25\ready27" (
+ ".venv25\Scripts\python.exe" -m pip install -r requirements25.txt || goto chyba
+ echo OK > .venv25\ready27
+)
+echo 1  Slunovrat a Dakar - ukazky 16x9
+echo 2  Mistni vyroba ze seznamu FreeCZTV s monitorem
+echo 3  Pocasi, sachy a sport
+echo 4  Archiv a kontrola zdroju
+choice /c 1234 /n /m "Volba 1, 2, 3 nebo 4 "
+if errorlevel 4 goto archiv
+if errorlevel 3 goto skola
+if errorlevel 2 goto portal
+".venv25\Scripts\python.exe" portal.py --demo --bez-prohlizece || goto chyba
+start "" "%CD%\vystup"
+exit /b 0
+:skola
+".venv25\Scripts\python.exe" portal.py --demo --skola --bez-prohlizece || goto chyba
+start "" "%CD%\vystup"
+exit /b 0
+:archiv
+".venv25\Scripts\python.exe" portal.py --archiv || goto chyba
+exit /b 0
+:portal
+".venv25\Scripts\python.exe" portal.py || goto chyba
+exit /b 0
+:chyba
+echo Chyba. Zkontrolujte vypis, Rust MSVC, CMake, FFmpeg, Python 3.12 a model hlasu.
+pause
+exit /b 1
