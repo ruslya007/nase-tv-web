@@ -6,7 +6,8 @@
 Horní čtverec portrétu (obličej, ústa, oči) zůstává beze změny, takže tvar.json a animace úst platí dál.
 Doplní se jen spodní část (ramena, ruce, pas). Výsledek je ILUSTRACE AI stejně jako původní portrét.
 """
-import io, json, random, sys, time, urllib.request, uuid
+import io, json, random, sys, time, urllib.request, uuid, os
+from PIL import ImageChops
 from pathlib import Path
 from PIL import Image, ImageFilter
 
@@ -76,12 +77,40 @@ def generuj(m, seed):
     raise TimeoutError(m)
 
 
+def instaluj(root, m, n):
+    if m not in MOD or n not in (1, 2, 3):
+        raise ValueError("Neplatná moderátorka nebo varianta")
+    d = root / m
+    current = d / "portret.png"
+    backup = d / "portret_detail.png"
+    original = backup if backup.exists() else current
+    with Image.open(original) as im:
+        p = im.convert("RGB")
+    with Image.open(root / "varianty" / f"{m}-{n}.png") as im:
+        v = im.convert("RGB")
+    w, h = p.size
+    if w != h or v.size != (w, round(w * POMER)):
+        raise ValueError("Neplatné rozměry portrétu")
+    if ImageChops.difference(p.crop((0,0,w,h-40)),v.crop((0,0,w,h-40))).getbbox():
+        raise ValueError("Varianta mění původní obličej")
+    if not backup.exists():
+        tmp = d / (uuid.uuid4().hex + ".png")
+        try:
+            p.save(tmp, "PNG")
+            os.replace(tmp, backup)
+        finally:
+            tmp.unlink(missing_ok=True)
+    tmp = d / (uuid.uuid4().hex + ".png")
+    try:
+        v.save(tmp, "PNG")
+        os.replace(tmp, current)
+    finally:
+        tmp.unlink(missing_ok=True)
+
 def main():
     if "--vyber" in sys.argv:
         i = sys.argv.index("--vyber"); m, n = sys.argv[i + 1], int(sys.argv[i + 2])
-        src = R / "varianty" / f"{m}-{n}.png"; d = R / m
-        if not (d / "portret_detail.png").exists(): (d / "portret.png").replace(d / "portret_detail.png")
-        Image.open(src).save(d / "portret.png"); print("Nainstalováno:", m, "varianta", n); return
+        instaluj(R, m, n); print("Nainstalováno:", m, "varianta", n); return
     out = R / "varianty"; out.mkdir(exist_ok=True)
     html = ["<!doctype html><meta charset=utf-8><title>Portréty do pasu</title><style>body{font-family:sans-serif;background:#eef4fb}"
             "img{height:480px;margin:4px;border:2px solid #bcd}</style><h1>Vyberte variantu pro každou moderátorku</h1>"
