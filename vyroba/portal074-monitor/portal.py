@@ -205,6 +205,15 @@ if __name__=='__main__':
    if '--demo' in sys.argv:
     items=json.loads(Path('demo27.json' if '--skola' in sys.argv else 'demo28.json').read_text(encoding='utf8'))
     once=vse=True
+   elif '--data' in sys.argv:
+    # 2.10: skutečná data (Open-Meteo, Lichess) jen pro místní výrobu; NTV_MISTA="Liberec,Turnov"
+    import data_dnes
+    mista=[m.strip() for m in os.getenv('NTV_MISTA','Liberec').split(',') if m.strip() in data_dnes.MISTA] or ['Liberec']
+    items=data_dnes.ziskej(mista,vzor='--vzor' in sys.argv,log=log)
+    Path('data_dnes.json').write_text(json.dumps(items,ensure_ascii=False,indent=1),encoding='utf8')
+    log('Data – počet pořadů %d: %s'%(len(items),' | '.join(i['title'] for i in items)))
+    if not items:raise RuntimeError('Žádná data (zkontrolujte připojení k internetu)')
+    once=vse=True
    else:
     with u.urlopen('https://freecztv.online/api/vysilani.php?a=seznam',timeout=35) as f:items=json.loads(f.read(10000000))['items']
    with L:S['stav']='pracuje'

@@ -21,9 +21,9 @@ cargo build --locked --release --features portable >> "%LOG%" 2>&1 || goto chyba
 cd ..\portal074-monitor
 if not exist ".venv25\Scripts\python.exe" py -3.12 -m venv .venv25
 if not exist ".venv25\Scripts\python.exe" goto chyba
-if not exist ".venv25\ready27" (
+if not exist ".venv25\ready210" (
  ".venv25\Scripts\python.exe" -m pip install -r requirements25.txt || goto chyba
- echo OK > .venv25\ready27
+ echo OK > .venv25\ready210
 )
 echo.
 echo 1  Slunovrat a Dakar - ukazky 16x9
@@ -31,7 +31,9 @@ echo 2  Mistni vyroba ze seznamu FreeCZTV s monitorem
 echo 3  Pocasi, sachy a sport
 echo 4  Archiv a kontrola zdroju
 echo 5  Hlasy A/B - porovnani vysky hlasu moderatorek
-choice /c 12345 /n /m "Volba 1 az 5 "
+echo 6  Skutecna data: pocasi Liberec (Open-Meteo) a sachova uloha dne (Lichess)
+choice /c 123456 /n /m "Volba 1 az 6 "
+if errorlevel 6 goto data
 if errorlevel 5 goto hlasy
 if errorlevel 4 goto archiv
 if errorlevel 3 goto skola
@@ -42,6 +44,11 @@ start "" "%CD%\vystup"
 exit /b 0
 :skola
 ".venv25\Scripts\python.exe" portal.py --demo --skola --bez-prohlizece || goto chyba
+call :souhrn
+start "" "%CD%\vystup"
+exit /b 0
+:data
+".venv25\Scripts\python.exe" portal.py --data --bez-prohlizece || goto chyba
 call :souhrn
 start "" "%CD%\vystup"
 exit /b 0

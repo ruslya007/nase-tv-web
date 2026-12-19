@@ -1,6 +1,7 @@
 """Pořadové šablony. Grafické vrstvy mají vždy rozměr 1280 × 720."""
 import json,re,subprocess as sp,unicodedata,wave,os
 from pathlib import Path
+S=1  # rezie28: grafika v 1280×720
 from PIL import Image,ImageDraw,ImageFont
 R=Path(__file__).resolve().parent
 M=R/'media'
@@ -25,6 +26,7 @@ bg=M/assets[0]['file'] if assets else None
 astro=assets and assets[0]['kind']=='ARCHIV NASA'
 forecast=x.get('forecast') if cat=='pocasi' else None
 lesson=cat=='sachy' and x.get('moves')==['e2e4','e7e5','g1f3','b8c6']
+uloha=(x.get('sachy') or {}).get('snimky') if cat=='sachy' else None
 accent={'sachy':'#ffb25d','pocasi':'#65efda','sport':'#ff926b','kultura':'#f6a4c5'}.get(cat,'#77caff')
 navy='#071B31';white='#f6fafc';muted='#c3d3de'
 def font(size,b):return ImageFont.truetype(str(R/('DejaVuSans-Bold.ttf' if b else 'DejaVuSans.ttf')),size)
@@ -34,7 +36,7 @@ def label(z,s,n,color=white,b=False,maxw=1180,anchor='lt'):
  while f.getlength(s)>maxw:s=s[:-2]+'…'
  d.text(z,s,font=f,fill=color,anchor=anchor)
 def para(z,s,width,size,lines=3,bold=True):
- words=s.split();rows=[];f=font(size,bold)
+ words=[w for w in re.sub(r'[ \t\r\n]+',' ',s).split(' ') if w];rows=[];f=font(size,bold)  # NBSP drží „1 °C“ pohromadě
  for w in words:
   if not rows or f.getlength(rows[-1]+' '+w)>width:rows.append(w)
   else:rows[-1]+=' '+w
@@ -58,6 +60,28 @@ def board(count,cx,cy,side):
     d.text((xx+side/2,yy+side*.48),p,font=font(int(side*.93),False),anchor='mm',fill='white' if light else navy,stroke_width=1,stroke_fill=navy)
   label((cx+(i+.5)*side,cy+side*8+14),files[i],14,muted,anchor='mm')
   label((cx-14,cy+(i+.5)*side),8-i,14,muted,anchor='mm')
+def board_fen(fen,cx,cy,side,zvyraz,bily_dole=True):
+ # šachovnice z FEN (úloha dne); zvýrazněná pole posledního tahu, otočení podle strany na tahu
+ g={'K':'♔','Q':'♕','R':'♖','B':'♗','N':'♘','P':'♙','k':'♚','q':'♛','r':'♜','b':'♝','n':'♞','p':'♟'}
+ files='abcdefgh';pieces={}
+ for j,row in enumerate(fen.split()[0].split('/')):
+  i=0
+  for ch in row:
+   if ch.isdigit():i+=int(ch)
+   else:pieces[files[i]+str(8-j)]=g[ch];i+=1
+ for c in range(8):
+  for r in range(8):
+   fi,rk=(c,7-r) if bily_dole else (7-c,r)
+   key=files[fi]+str(rk+1);xx,yy=cx+c*side,cy+r*side
+   color='#f4bb66' if key in zvyraz else ('#e2e6df','#59818a')[(c+r)%2]
+   box(xx,yy,xx+side-1,yy+side-1,color)
+   p=pieces.get(key)
+   if p:
+    light=p in '♙♖♘♗♕♔'
+    if light:p=chr(ord(p)+6)
+    d.text(((xx+side/2)*S,(yy+side*.48)*S),p,font=font(int(side*.93),False),anchor='mm',fill='white' if light else navy,stroke_width=max(1,round(S)),stroke_fill=navy)
+  label((cx+(c+.5)*side,cy+side*8+14),files[c if bily_dole else 7-c],14,muted,anchor='mm')
+  label((cx-14,cy+(c+.5)*side),(8-c) if bily_dole else (c+1),14,muted,anchor='mm')
 facts=x.get('facts')
 times=[0]
 if astro and duration>5:
@@ -65,9 +89,13 @@ if astro and duration>5:
  if facts and len(cuts)>3:times.append(cuts[3])
 elif facts and len(cuts)>=3:times+=[cuts[1],cuts[2]]
 elif lesson and len(cuts)>=5: times+=[cuts[1],cuts[1]+1.7,cuts[2]+.35,cuts[4]+.35]
+elif uloha:
+ for k,sn in enumerate(uloha):
+  tt=cuts[sn['veta']] if sn['veta']<len(cuts) else duration*(.15+.7*k/len(uloha))
+  times.append(max(tt,times[-1]+.8))
 elif forecast and len(cuts)>=4:times+=cuts[1:4]
 elif duration>5:times+=[cuts[1] if len(cuts)>1 and cuts[1]<duration*.65 else duration*.34]
-if len(assets)>1 and not astro and not lesson and not forecast and not facts and duration>6:
+if len(assets)>1 and not astro and not lesson and not uloha and not forecast and not facts and duration>6:
  times=[0]+[duration*(.22+.60*k/len(assets)) for k in range(len(assets))]
 if times[-1]<duration-3.1:times.append(duration-1.95)
 print('Režie',cat,times,bg,flush=True)
@@ -77,7 +105,7 @@ for i,t in enumerate(times):
  studio=i==0 or (i==len(times)-1 and t>=duration-2.0)
  ai=min(max(i-1,0),len(assets)-1)
  asset=assets[ai] if assets else None
- shot=asset and not studio and not lesson and not forecast and (not facts or i==1 or (astro and i==2))
+ shot=asset and not studio and not lesson and not uloha and not forecast and (not facts or i==1 or (astro and i==2))
  plan.append(dict(od=round(t,2),do=round(times[i+1] if i+1<len(times) else duration,2),typ='Studio' if studio else 'Obraz' if shot else 'Grafika',podklad=asset))
  if studio:
   box(617,0,1279,719,(6,26,47,194 if bg else 255));box(615,0,618,719,accent)
@@ -86,8 +114,9 @@ for i,t in enumerate(times):
     left=646+j*48
     d.polygon([(left,64),(left+26,64),(left-87,205),(left-113,205)],fill='#173852')
   if lesson:board(0 if i==0 else 4,800,102,39)
-  label((674,455 if lesson else 244),names[cat].upper(),20,accent,True)
-  para((672,494 if lesson else 294),x['title'],553,37 if lesson else 45,3)
+  if uloha:board_fen(uloha[0 if i==0 else -1]['fen'],800,102,39,[] if i==0 else uloha[-1]['zvyraz'],x['sachy'].get('bily_dole',True))
+  label((674,455 if lesson or uloha else 244),names[cat].upper(),20,accent,True)
+  para((672,494 if lesson or uloha else 294),x['title'],553,37 if lesson or uloha else 45,3)
  else:
   box(0,0,1279,719,(6,26,47,255 if not bg else 0 if shot else 175))
   if shot:
@@ -107,18 +136,25 @@ for i,t in enumerate(times):
    for j,(k,v) in enumerate(facts[:3]):
     y=154+j*145;col=accent if (i==1 and j==0 or i==2 and j>0) else muted
     box(657,y,663,y+91,col);label((685,y+2),k,19,col,True,510);label((683,y+41),v,43,white,True,530)
+  elif uloha:
+   s=uloha[min(i,len(uloha))-1];bd=x['sachy'].get('bily_dole',True)
+   board_fen(s['fen'],657,76,68,s['zvyraz'],bd)
+   label((68,166),'ŠACHY  /  ÚLOHA DNE',22,accent,True)
+   label((64,233),s['tah'] or 'Najděte tah',62 if s['tah'] else 52,white,True,560)
+   para((68,366),s['popis'],485,36)
+   if x['sachy'].get('rating'):label((68,590),'Obtížnost '+str(x['sachy']['rating'])+'  /  Lichess',20,muted)
   elif lesson:
    board(i,657,76,68)
    label((68,166),'ŠACHOVÁ ŠKOLA',22,accent,True)
    label((64,233),['','1. e4','1. … e5','2. Jf3','2. … Jc6'][i],75,white,True)
    para((68,366),['','Bílý otevírá střed','Černý odpovídá symetricky','Útok na pěšce e5','Jezdec kryje pěšce e5'][i],485,36)
   elif forecast:
-   label((58,156),'PRAHA' if x.get('demo') else names[cat].upper(),57,white,True)
+   label((58,156),(x.get('misto') or ('Praha' if x.get('demo') else names[cat])).upper(),57,white,True)
    for j,(hour,temp,desc) in enumerate(forecast[:3]):
     xx=58+j*393;active=j==min(2,i-1)
     box(xx,286,xx+374,575,(6,26,47,239));box(xx,286,xx+374,293,accent if active else '#55728b')
     label((xx+23,323),hour,26,accent if active else muted,True)
-    label((xx+18,382),str(temp)+' °C',74,white,True,333)
+    label((xx+18,382),str(temp).replace('-','−')+' °C',74,white,True,333)
     label((xx+24,510),desc,27,muted,False,320)
   else:
    if not bg:para((65,164),x['text'],1130,40,6,False)
