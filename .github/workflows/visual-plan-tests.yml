@@ -18,4 +18,4 @@ jobs:
           python-version: '3.11'
       - name: Run unit tests
         working-directory: vyroba/portal074-monitor
-        run: python -m unittest -v test_visual_plan30 test_visual_adapter30
+        run: python -m unittest -v test_visual_plan30 test_visual_adapter30 test_visual_pipeline30
