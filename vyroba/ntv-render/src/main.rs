@@ -35,6 +35,8 @@ struct Uloha {
     od: Option<f32>,
     #[serde(rename = "do")]
     do_: Option<f32>,
+    /// 2.9: skládání celého pořadu na GPU (viz strih.rs)
+    strih: Option<strih::Strih>,
 }
 fn d_fps() -> u32 { 50 }
 fn d_vyska() -> u32 { 1080 }
@@ -198,6 +200,7 @@ fn kodek_nvenc() -> bool {
     }
 }
 
+mod strih;
 mod vizemy;
 mod duraz;
 fn main() {
@@ -205,7 +208,7 @@ fn main() {
     let cesta = args.get(1).unwrap_or_else(|| chyba("použití: ntv-render uloha.json [--snimky 0.5,3]"));
     let base = Path::new(cesta).parent().map(Path::to_path_buf).unwrap_or_default();
     let rel = |s: &str| -> PathBuf { let p = PathBuf::from(s); if p.is_absolute() { p } else { base.join(p) } };
-    let u: Uloha = serde_json::from_str(&std::fs::read_to_string(cesta).unwrap_or_else(|e| chyba(e))).unwrap_or_else(|e| chyba(format!("úloha: {e}")));
+    let mut u: Uloha = serde_json::from_str(&std::fs::read_to_string(cesta).unwrap_or_else(|e| chyba(e))).unwrap_or_else(|e| chyba(format!("úloha: {e}")));
     let snimky: Option<Vec<f32>> = args.iter().position(|a| a == "--snimky").and_then(|i| args.get(i + 1)).map(|s| s.split(',').filter_map(|x| x.trim().parse().ok()).collect());
 
     let md = rel(&u.moderatorka);
@@ -334,7 +337,7 @@ fn main() {
     let gesture=un(prog,"gesture");
     let shutter=[un(prog,"exposure[0]"),un(prog,"exposure[1]")];
     let speech=un(prog,"speech");
-    let kresli = |t: f32, out: &mut Vec<u8>| unsafe {
+    let kresli = |t: f32, out: &mut Vec<u8>, cist: bool| unsafe {
         gl::Uniform1f(l_yaw, suma(&pl.yaw, t));
         gl::Uniform1f(l_roll, suma(&pl.roll, t));
         gl::Uniform1f(l_nod, suma(&pl.nod, t));
@@ -353,13 +356,27 @@ fn main() {
         gl::Uniform2f(gesture,smile,smile*0.9+suma(&pl.nod,t+0.14)*0.11);
         gl::Uniform4f(speech,a,o,u,e);
         gl::DrawArrays(gl::TRIANGLES, 0, 3);
-        gl::ReadPixels(0, 0, ow as _, oh as _, gl::RGB, gl::UNSIGNED_BYTE, out.as_mut_ptr().cast());
+        if cist { gl::ReadPixels(0, 0, ow as _, oh as _, gl::RGB, gl::UNSIGNED_BYTE, out.as_mut_ptr().cast()); }
         let e = gl::GetError(); if e != 0 { chyba(format!("OpenGL chyba {e}")); }
+    };
+
+    let comp = u.strih.take().map(|st| strih::Comp::new(st, &rel, tex_out, ow, oh));
+    // příprava střihu přepnula program a framebuffer: vrátit stav moderátorky
+    unsafe { gl::UseProgram(prog); gl::BindFramebuffer(gl::FRAMEBUFFER, fbo); gl::Viewport(0, 0, ow as _, oh as _); gl::ActiveTexture(gl::TEXTURE0); gl::BindTexture(gl::TEXTURE_2D, tex); }
+    let (fw, fh) = comp.as_ref().map_or((ow, oh), |c| c.rozmer());
+    let mut cframe = vec![0u8; (fw * fh * 3) as usize];
+    // jeden snímek: moderátorka (jen když je v obraze) a případně složení pořadu
+    let snimek = |t: f32, frame: &mut Vec<u8>, cframe: &mut Vec<u8>| -> bool {
+        match &comp {
+            Some(c) => { if c.studio(t) { kresli(t, frame, false); } c.draw(t, cframe, prog, fbo, (ow, oh)); true }
+            None => { kresli(t, frame, true); false }
+        }
     };
 
     if let Some(ts) = snimky {
         for t in ts {
-            kresli(t, &mut frame);
+            let slozeno = snimek(t, &mut frame, &mut cframe);
+            let (frame, ow, oh) = if slozeno { (&cframe, fw, fh) } else { (&frame, ow, oh) };
             let name = rel(&format!("snimek_{t:.2}.png"));
             let f = std::fs::File::create(&name).unwrap_or_else(|e| chyba(e));
             let mut enc = png::Encoder::new(std::io::BufWriter::new(f), ow, oh);
@@ -372,7 +389,7 @@ fn main() {
 
     let nv = match u.kodek.as_str() { "nvenc" => true, "x264" => false, _ => kodek_nvenc() };
     let out = rel(&u.vystup);
-    let size = format!("{ow}x{oh}"); let fps = u.fps.to_string();
+    let size = format!("{fw}x{fh}"); let fps = u.fps.to_string();
     let mut a: Vec<String> = ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", &size, "-r", &fps, "-i", "-"].iter().map(|x| x.to_string()).collect();
     let zpom = u.zpomaleni.max(0.05);
     let (t_od, t_do) = (u.od.unwrap_or(0.0).max(0.0), u.do_.unwrap_or(delka).min(delka));
@@ -387,10 +404,10 @@ fn main() {
     let mut stdin = ff.stdin.take().unwrap();
     let n = ((t_do - t_od) * zpom * u.fps as f32).ceil() as u32;
     let t0 = Instant::now();
-    eprintln!("Kodek: {} · {}×{} · {} fps · {} snímků ({:.1} s)", if nv { "NVENC" } else { "x264" }, ow, oh, u.fps, n, delka);
+    eprintln!("Kodek: {} · {}×{} · {} fps · {} snímků ({:.1} s)", if nv { "NVENC" } else { "x264" }, fw, fh, u.fps, n, delka);
     for i in 0..n {
-        kresli(t_od + i as f32 / u.fps as f32 / zpom, &mut frame);
-        if stdin.write_all(&frame).is_err() { chyba("FFmpeg ukončil zápis (zkontrolujte kodek)"); }
+        let slozeno = snimek(t_od + i as f32 / u.fps as f32 / zpom, &mut frame, &mut cframe);
+        if stdin.write_all(if slozeno { &cframe } else { &frame }).is_err() { chyba("FFmpeg ukončil zápis (zkontrolujte kodek)"); }
         if i % 10 == 0 || i + 1 == n {
             if let Some(p) = &u.prubeh {
                 let _ = std::fs::write(rel(p), format!("{{\"krok\":\"render\",\"i\":{},\"n\":{},\"delka\":{:.2}}}", i, n, delka));

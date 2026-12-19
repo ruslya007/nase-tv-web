@@ -5,10 +5,13 @@ os.chdir(Path(__file__).resolve().parent)
 # Monitor výroby: http://127.0.0.1:8770/ (jen tento počítač). Stav popisuje STAV.md, stejný formát může vydávat i Rust výrobna.
 PORT=int(os.environ.get('NTV_MONITOR_PORT','8770'))
 L=threading.Lock();TED=threading.Event()
-S={'ver':1,'worker':'FreeCZTV 2.8','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
+S={'ver':1,'worker':'FreeCZTV 2.9','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
 CHYBY={}
 def log(t):
  print(t,flush=True)
+ try:
+  with open('vysledek29.txt','a',encoding='utf8') as f:f.write(time.strftime('%Y-%m-%d %H:%M:%S ')+str(t)+'\n')
+ except OSError:pass
  with L:S['log'].append([round(time.time(),1),str(t)]);del S['log'][:-300]
 def denik():
  d={}
@@ -29,7 +32,7 @@ def duvod(x):
 def run(args):
  r=sp.run(args,capture_output=True,text=True,encoding='utf8',errors='replace')
  for line in r.stderr.splitlines():
-  if line.startswith(('GPU:', 'Kodek:', 'Gesta', 'Hotovo:')):log(line)
+  if line.startswith(('GPU:', 'Kodek:', 'Gesta', 'Hotovo:', 'Střih', 'NVENC', 'Úloha')):log(line)
  if r.returncode:log(r.stderr[-1500:])
  if r.returncode:raise RuntimeError((r.stderr or r.stdout or 'chyba').strip().splitlines()[-1][:300])
 def zpracuj(e,x):
@@ -44,25 +47,35 @@ def zpracuj(e,x):
   except OSError:pass
  with L:e['stav']='zpracovava'
  log('Začínám: '+e['title'][:90])
- krok('hlas');run([sys.executable,'hlas27.py'])
- krok('render')
+ casy={}
+ krok('hlas');t1=time.time();run([sys.executable,'hlas27.py']);casy['hlas']=time.time()-t1
+ krok('render');t1=time.time()
  exe=os.getenv('NTV_RENDER') or ('../ntv-render/target/release/ntv-render'+('.exe' if os.name=='nt' else ''))
  job=dict(moderatorka='../moderatorky/'+x['host'],zvuk='hlas25.wav',hlasky='hlasky25.json',vystup='studio.mp4',prubeh='prubeh.json',oznaceni_ai=False,fps=int(os.getenv('NTV_FPS','50')),vyska=int(os.getenv('NTV_HEIGHT','1080')))
  Path('uloha25.json').write_text(json.dumps(job),encoding='utf8')
- Path('test.mp4').unlink(missing_ok=True)
- run([exe,'uloha25.json'])
- log('Střih pořadu 16:9')
- run([sys.executable,'rezie28.py'])
+ for f in ('test.mp4','uloha29.json'):Path(f).unlink(missing_ok=True)
+ # 2.9: grafika a střih na GPU v jednom průchodu; při chybě nebo video podkladu dosavadní CPU cesta 2.8
+ r=sp.run([sys.executable,'rezie29.py'],capture_output=True,text=True,encoding='utf8',errors='replace')
+ if r.returncode not in (0,3):log(r.stderr[-1500:]);raise RuntimeError('Režie: '+((r.stderr or r.stdout or 'chyba').strip().splitlines() or ['chyba'])[-1][:300])
+ gpu=r.returncode==0 and Path('uloha29.json').exists()
+ if gpu:
+  try:log('Střih pořadu 16:9 na GPU');run([exe,'uloha29.json'])
+  except RuntimeError as ex:log('GPU střih selhal, přepínám na CPU: '+str(ex));gpu=False;Path('test.mp4').unlink(missing_ok=True)
+ if not gpu:
+  log('Střih pořadu 16:9 na CPU (2.8)')
+  run([exe,'uloha25.json'])
+  run([sys.executable,'rezie28.py'])
  Path('studio.mp4').unlink(missing_ok=True)
+ casy['render']=time.time()-t1
  krok('kontrola')
  q=json.loads(sp.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,duration','-of','json','test.mp4']))['streams']
  if len(q)!=2 or set(i['codec_name'] for i in q)!={'aac','h264'} or abs(float(q[0]['duration'])-float(q[1]['duration']))>.2:raise ValueError('Chyba stop')
  Path('plan28.json').replace(dest.with_suffix('.json'))
  Path('test.mp4').replace(dest)
- z={'key':e['key'],'id':e['id'],'title':e['title'],'trvani':round(time.time()-t0,1),'delka':round(float(q[0]['duration']),2),'velikost':dest.stat().st_size,'cas':round(time.time())}
+ z={'key':e['key'],'id':e['id'],'title':e['title'],'trvani':round(time.time()-t0,1),'casy':{k:round(v,1) for k,v in casy.items()},'strih':'gpu' if gpu else 'cpu','delka':round(float(q[0]['duration']),2),'velikost':dest.stat().st_size,'cas':round(time.time())}
  with open('vystup/denik.jsonl','a',encoding='utf8') as f:f.write(json.dumps(z,ensure_ascii=False)+'\n')
  with L:e.update(z);e['stav']='hotovo';S['aktualni']=None
- log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s")
+ log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s (hlas {z['casy']['hlas']} s, render a střih {z['casy']['render']} s, střih {z['strih'].upper()})")
 def cycle(items,vse):
  D=denik();fr=[]
  for x in items:
