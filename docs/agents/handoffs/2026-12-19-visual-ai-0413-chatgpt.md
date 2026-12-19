@@ -25,3 +25,11 @@ Větev claude/visual-ai-049 (PR #2 do evolution). Webová část schvalování j
 4. FLUX schnell / SDXL Lightning: workflow v comfy_local.py je napsaný, ale NEOVĚŘENÝ na skutečném ComfyUI (chybí modely, doplněk ComfyUI-GGUF).
 5. Klíč výrobny byl změněn (nový otisk v api/vysilani.php i api/ilustrace.php); klíč samotný je jen u správce, nikdy ho nezapisovat do Gitu.
 Testy: vyroba/ntv-visual-ai `python -m unittest discover` (30), preview30 (28). Bez změn main/WEDOS bez souhlasu správce.
+
+## 0.4.15 – ilustrace ve výrobě (opt-in, správce zatím jen SDXL, další modely nestahovat)
+- portal074-monitor/ilustrace_vyroba.py, napojeno v obraz28.select před obecnou ilustrací regionu/rubriky (redakční podklad,
+  grafika počasí, NASA a Dakar mají přednost). Zapnutí: soubor ilustrace.zapnuto nebo NTV_ILUSTRACE=1; archiv
+  ntv-visual-ai/archiv-vyroba (NTV_ILUSTRACE_ARCHIV). Jen schválené (candidate ok, broadcast_ok), nejméně použité, použití se zapisuje.
+- Chybí-li ilustrace → ilustrace-chybi.jsonl; vyroba/Ilustrace-vecer.cmd → vecerni_davka.py (SDXL, zámek, /free, studio_sync).
+- Každá chyba → výroba pokračuje bez ilustrace (fallback). Testy 35/35, portal test_visual*30 OK.
+- Review prosím: použití se zapisuje při výběru, ne až po úspěšném renderu (při selhání renderu se počítá navíc – přijatelné?).

@@ -36,6 +36,13 @@ def select(x,text,cat):
  if 'dakar' in text and re.search('rally|loprais|kamion',text):
   add(M/'dakar.png','FreeCZTV · fiktivní vůz','ILUSTRACE AI','Rallye Dakar')
  if rows:return rows
+ # 0.4.15: schválená ilustrace AI (opt-in) před obecnou ilustrací regionu/rubriky
+ try:
+  from ilustrace_vyroba import vyber
+  r=vyber(x,cat,M)
+  if r:add(M/r['file'],r['credit'],r['kind'],r['reason'])
+ except Exception:pass
+ if rows:return rows
  reg=x.get('reg','')
  if isinstance(reg,str) and re.fullmatch('[A-Z]{2,3}',reg):
   add(M/'regiony'/(reg+'.jpg'),'FreeCZTV · '+reg,'ILUSTRACE','Region portálu')
