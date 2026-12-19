@@ -3,7 +3,7 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
         println!("cargo:rustc-link-lib=advapi32");
         // exportovat signály pro výkonnou grafiku (NVIDIA Optimus / AMD)
-        println!("cargo:rustc-link-arg-bins=/EXPORT:NvOptimusEnablement");
-        println!("cargo:rustc-link-arg-bins=/EXPORT:AmdPowerXpressRequestHighPerformance");
+        println!("cargo:rustc-link-arg-bin=ntv-render=/EXPORT:NvOptimusEnablement");
+        println!("cargo:rustc-link-arg-bin=ntv-render=/EXPORT:AmdPowerXpressRequestHighPerformance");
     }
 }
