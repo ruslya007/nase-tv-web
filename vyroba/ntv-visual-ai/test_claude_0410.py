@@ -153,3 +153,17 @@ class FlowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StudioRuleTests(unittest.TestCase):
+    def test_rule(self):
+        from studio_sync import splnuje_pravidlo
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); img(root / "a.png")
+            base = dict(file="a.png", review_required=True, kind="ILUSTRACE AI", category="sport", broadcast_ok=True)
+            self.assertTrue(splnuje_pravidlo(base, root)[0])
+            self.assertFalse(splnuje_pravidlo(dict(base, broadcast_ok=False), root)[0])
+            self.assertFalse(splnuje_pravidlo(dict(base, kind="ILUSTRACE"), root)[0])
+            self.assertFalse(splnuje_pravidlo(dict(base, category="pocasi"), root)[0])
+            self.assertFalse(splnuje_pravidlo(dict(base, rejected=True), root)[0])
+            img(root / "b.png", size=(800, 800)); self.assertFalse(splnuje_pravidlo(dict(base, file="b.png"), root)[0])

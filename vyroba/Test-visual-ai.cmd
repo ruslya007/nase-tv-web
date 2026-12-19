@@ -34,6 +34,7 @@ echo [4/5] Generovani SDXL: sport, ekonomika, region, zdravi, kultura (2 obrazky
 if exist "%O%\sdxl" rmdir /s /q "%O%\sdxl"
 "%PY%" bench_sdxl.py "%CKPT%" "%O%\sdxl" --na-rubriku 2 >> "%LOG%" 2>&1 || goto chyba
 type "%O%\sdxl\bench.txt"
+if exist "..\hlasy-moderatorek\nastaveni.ini" (echo Synchronizace se Studiem... & "%PY%" studio_sync.py "%O%\sdxl\archiv" >> "%LOG%" 2>&1)
 echo [5/5] Predani GPU rendereru (stejny zamek vyroba.lock, model uvolnen)...
 echo VRAM pred renderem: >> "%LOG%"
 nvidia-smi --query-gpu=memory.used --format=csv,noheader >> "%LOG%" 2>&1

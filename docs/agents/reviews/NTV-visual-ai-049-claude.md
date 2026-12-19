@@ -52,3 +52,17 @@ Spuštěno: vyroba\Test-visual-ai.cmd (větev claude/visual-ai-049), ComfyUI por
 Lokální výrobna funguje end-to-end na RTX 4060: generování SDXL → archiv → schvalování → plán → Rust GPU render (NVENC,
 oba Full HD výstupy) se sekvenčním předáním GPU. Bez placeného API. Integrace do běžné výroby až po vizuální kontrole
 ilustrací a dořešení P2 (opakování obrázků napříč zprávami).
+
+## 0.4.12 – schvalování ve Studiu (požadavek správce 2026-12-19)
+- api/ilustrace.php + lib/ilustrace.php: výroba (klíč výrobny) nahrává náhled JPEG ≤400 kB + metadata a stahuje rozhodnutí;
+  Studio (session ntv_ok + token proti CSRF) – seznam, náhledy jen po přihlášení, rozhodnutí, audit (JSON Lines, jen přidávání).
+  Data v data/ilustrace s GUARD hlavičkou (přímý přístup 404). Nic se nezobrazuje divákům.
+- Studio: záložka „🖼 Ilustrace“ (Pořady a výroba) – filtr Čeká/Schválené/Zamítnuté/Vše, Schválit / Zamítnout (důvod) /
+  Stáhnout z vysílání (důvod) / Znovu schválit, zapnutí a vypnutí automatického schvalování se jménem.
+- Automatické schvalování (rozhodnutí správce, včetně ilustrací s obličeji): licence modelu pro vysílání, ILUSTRACE AI,
+  technická kontrola, rubrika není blokovaná. Podpis v auditu „automaticky (pravidlo zapnul <jméno>, <datum>)“.
+  Server přijme od výroby jen změnu čeká → automaticky schváleno; lidské rozhodnutí nepřepíše. FLUX dev schválit nejde (server i archiv).
+- vyroba/ntv-visual-ai/studio_sync.py: pravidlo → auto-schválení → nahrání náhledů → převzetí rozhodnutí do archivu.
+- Ověřeno lokálně (PHP 8 + Chrome): přihlášení, CSRF, 401 bez přihlášení, 404 na data, auto-schválení 3 SDXL, FLUX dev zůstal
+  čekat a nešel schválit, zamítnutí bez důvodu odmítnuto, stažení a obnovení se propsalo do archivu výroby, audit kompletní.
+  Testy visual-ai 29/29. NENASAZENO na WEDOS.

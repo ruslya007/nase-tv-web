@@ -107,7 +107,7 @@ class Archive:
     def _store(self, digest, meta):
         self.db.execute("UPDATE assets SET metadata=? WHERE id=?", (json.dumps(meta, ensure_ascii=False), digest))
 
-    def approve(self, digest, reviewer, license, rights_confirmed, credit=None, note=""):
+    def approve(self, digest, reviewer, license, rights_confirmed, credit=None, note="", allow_rejected=False):
         """Editorial approval. Requires a named reviewer, a license text and an explicit rights confirmation."""
         if rights_confirmed is not True:
             raise ValueError("Rights must be confirmed explicitly by the reviewer")
@@ -117,8 +117,9 @@ class Archive:
             raise ValueError("License text required")
         meta = self.get(digest)
         meta.pop("id"), meta.pop("file")
-        if meta.get("rejected"):
+        if meta.get("rejected") and not allow_rejected:
             raise ValueError("Asset was rejected; import a new version instead")
+        meta.pop("rejected", None)
         generated = bool(meta.get("checkpoint") or meta.get("seed") is not None)
         if generated and "AI" not in str(meta.get("kind", "")):
             raise ValueError("Generated asset must keep the ILUSTRACE AI label")
