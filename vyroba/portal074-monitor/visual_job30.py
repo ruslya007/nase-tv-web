@@ -38,9 +38,13 @@ def main():
     p=argparse.ArgumentParser()
     for name in ("base_job","preview","media_root","output_dir"):
         p.add_argument(name,type=Path)
+    p.add_argument('--auto-layout',action='store_true')
     a=p.parse_args()
     base=json.loads(a.base_job.read_text(encoding="utf-8"))
     preview=json.loads(a.preview.read_text(encoding="utf-8"))["preview"]
+    if a.auto_layout:
+        from visual_direction30 import direct
+        preview=direct(preview)
     job=build_job(base,preview,a.media_root,a.base_job.parent,a.output_dir)
     a.output_dir.mkdir(parents=True,exist_ok=False)
     from visual_graphics30 import overlays
