@@ -48,6 +48,8 @@ pub struct Studio {
     pub horni_okraj: f32,
     #[serde(default)]
     pub zabery: Vec<Zaber>,
+    #[serde(default)]
+    pub pohyb_tela: f32,
 }
 #[derive(Deserialize)]
 pub struct Zaber {
@@ -98,7 +100,7 @@ uniform sampler2D modTex, assetTex, layerTex;
 uniform vec2 outSz, canvas, modSz, assetSz;
 uniform vec3 base;
 uniform vec4 studioRect, assetRect;
-uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail, horniOkraj;
+uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail, horniOkraj, cas, pohybTela;
 out vec4 col;
 void main() {
   vec2 q = gl_FragCoord.xy * canvas / outSz;          // řádek 0 nahoře (stejně jako tvar.frag)
@@ -131,6 +133,8 @@ void main() {
       vec2 ps = modSz * k;
       vec2 o = vec2((studioRect.z - ps.x) * 0.5, studioRect.w - ps.y * v);  // vodorovně na střed, dole
       vec2 uv = (l - o) / ps;
+      float body = smoothstep(0.65, 1.0, uv.y) * step(1.2, modSz.y/modSz.x);
+      uv.x += body * clamp(pohybTela,0.0,1.0) * 0.008 * sin(cas*1.7);
       vec3 fg = texture(modTex, clamp(uv, 0.0, 1.0)).rgb;
       float d = 1.0;
       if (o.x > 0.0) d = min(d, min(uv.x, 1.0 - uv.x));
@@ -174,7 +178,7 @@ pub struct Comp {
     assets: Vec<(u32, u32, u32)>,
     layers: Vec<u32>,
     layers2: Vec<u32>,
-    l_detail: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
+    l_cas: i32, l_detail: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
 }
 
 impl Comp {
@@ -228,9 +232,10 @@ impl Comp {
             gl::Uniform1f(un("meritko"), s.studio.meritko);
             gl::Uniform1f(un("detail"), if s.studio.detail { 1.0 } else { 0.0 });
             gl::Uniform1f(un("horniOkraj"), s.studio.horni_okraj);
+            gl::Uniform1f(un("pohybTela"), s.studio.pohyb_tela);
             gl::ActiveTexture(gl::TEXTURE0);
             let c = Comp { prog, fbo, assets, layers, layers2,
-                l_detail: un("detail"), l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
+                l_cas: un("cas"), l_detail: un("detail"), l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
                 l_arect: un("assetRect"), l_asz: un("assetSz"), s };
             eprintln!("Střih na GPU: {}×{} · podklady {} · vrstvy {}{}", c.s.sirka, c.s.vyska, c.assets.len(), c.layers.len(),
                 if c.s.cisty.is_some() { format!(" · čistý obraz ({} vrstev)", c.layers2.len()) } else { String::new() });
@@ -248,6 +253,7 @@ impl Comp {
             gl::UseProgram(self.prog);
             gl::BindFramebuffer(gl::FRAMEBUFFER, self.fbo);
             gl::Viewport(0, 0, self.s.sirka as _, self.s.vyska as _);
+            gl::Uniform1f(self.l_cas, t);
             gl::Uniform1f(self.l_detail, self.s.studio.detail_at(t));
             gl::Uniform1f(self.l_studio, if self.studio(t) { 1.0 } else { 0.0 });
             // nejpozději nastoupivší podklad je navrchu
