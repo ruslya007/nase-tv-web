@@ -46,6 +46,27 @@ pub struct Studio {
     /// Optional top safe margin in logical canvas pixels; legacy default zero.
     #[serde(default)]
     pub horni_okraj: f32,
+    #[serde(default)]
+    pub zabery: Vec<Zaber>,
+}
+#[derive(Deserialize)]
+pub struct Zaber {
+    pub od: f32,
+    pub detail: bool,
+}
+impl Studio {
+    fn detail_at(&self, t: f32) -> f32 {
+        let mut previous = if self.detail { 1.0 } else { 0.0 };
+        let mut value = previous;
+        for z in &self.zabery {
+            if t < z.od { break; }
+            let target = if z.detail { 1.0 } else { 0.0 };
+            let u = ((t-z.od)/0.6).clamp(0.0,1.0);
+            value = previous + (target-previous)*u*u*(3.0-2.0*u);
+            previous = target;
+        }
+        value
+    }
 }
 fn d_meritko() -> f32 { 1.0 }
 #[derive(Deserialize)]
@@ -101,11 +122,11 @@ void main() {
     vec2 l = q - studioRect.xy;
     if (l.x >= 0.0 && l.y >= 0.0 && l.x < studioRect.z && l.y < studioRect.w) {
       float m = clamp(meritko, 0.3, 1.0);
-      float v = detail > 0.5 ? min(1.0, modSz.x / modSz.y) : 1.0;   // viditelná část výšky portrétu (shora)
+      float v = mix(1.0, min(1.0, modSz.x / modSz.y), clamp(detail,0.0,1.0));   // viditelná část výšky portrétu (shora)
       float safeH = studioRect.w - clamp(horniOkraj, 0.0, studioRect.w * 0.35);
       float k = safeH / (modSz.y * v) * m;
-      if (horniOkraj > 0.0 && detail < 0.5 && modSz.y > modSz.x * 1.2) {
-        k = min(k, studioRect.z / modSz.x);
+      if (horniOkraj > 0.0 && modSz.y > modSz.x * 1.2) {
+        k = mix(min(k, studioRect.z / modSz.x), k, clamp(detail,0.0,1.0));
       }
       vec2 ps = modSz * k;
       vec2 o = vec2((studioRect.z - ps.x) * 0.5, studioRect.w - ps.y * v);  // vodorovně na střed, dole
@@ -153,7 +174,7 @@ pub struct Comp {
     assets: Vec<(u32, u32, u32)>,
     layers: Vec<u32>,
     layers2: Vec<u32>,
-    l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
+    l_detail: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
 }
 
 impl Comp {
@@ -209,7 +230,7 @@ impl Comp {
             gl::Uniform1f(un("horniOkraj"), s.studio.horni_okraj);
             gl::ActiveTexture(gl::TEXTURE0);
             let c = Comp { prog, fbo, assets, layers, layers2,
-                l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
+                l_detail: un("detail"), l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
                 l_arect: un("assetRect"), l_asz: un("assetSz"), s };
             eprintln!("Střih na GPU: {}×{} · podklady {} · vrstvy {}{}", c.s.sirka, c.s.vyska, c.assets.len(), c.layers.len(),
                 if c.s.cisty.is_some() { format!(" · čistý obraz ({} vrstev)", c.layers2.len()) } else { String::new() });
@@ -227,6 +248,7 @@ impl Comp {
             gl::UseProgram(self.prog);
             gl::BindFramebuffer(gl::FRAMEBUFFER, self.fbo);
             gl::Viewport(0, 0, self.s.sirka as _, self.s.vyska as _);
+            gl::Uniform1f(self.l_detail, self.s.studio.detail_at(t));
             gl::Uniform1f(self.l_studio, if self.studio(t) { 1.0 } else { 0.0 });
             // nejpozději nastoupivší podklad je navrchu
             let a = self.s.podklady.iter().enumerate().filter(|(_, p)| t >= p.od).max_by(|x, y| x.1.od.partial_cmp(&y.1.od).unwrap().then(x.0.cmp(&y.0)));
