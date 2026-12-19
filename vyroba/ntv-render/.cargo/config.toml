@@ -1,0 +1,3 @@
+# CMake 4.x odmítá starý předpis SDL2 (cmake_minimum_required < 3.5); tato proměnná ho povolí
+[env]
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"

@@ -2,6 +2,7 @@
 chcp 65001 >nul
 set "PATH=%USERPROFILE%\.cargo\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%SystemRoot%\System32;%PATH%"
 for /d %%G in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*") do for /d %%H in ("%%G\ffmpeg*") do call set "PATH=%%H\bin;%%PATH%%"
+set "CMAKE_POLICY_VERSION_MINIMUM=3.5"
 set "LOG=%~dp0vysledek.txt"
 echo Naše TV – zkouška ntv-render 2.1 > "%LOG%"
 echo %DATE% %TIME% >> "%LOG%"
