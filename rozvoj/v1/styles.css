@@ -1,0 +1,56 @@
+:root{--bg:#1a1411;--tx:#f2e8dc;--ac:#ffcf8a;--sec:#6d5a4c;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font:400 17px/1.6 "Rethink Sans",system-ui,sans-serif;overflow-x:hidden}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ac);color:#1a1411;padding:8px 14px;z-index:99}
+.skip:focus{left:8px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+
+.top{position:fixed;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:center;padding:18px 5vw;z-index:20;background:linear-gradient(#1a1411,transparent)}
+.logo{font:400 26px "DM Serif Display",serif;color:var(--ac)}
+.top nav{display:flex;gap:22px}
+.top nav a{text-decoration:none;color:var(--tx);opacity:.85}
+.top nav a:hover{opacity:1;color:var(--ac)}
+
+.stage{position:fixed;inset:0;pointer-events:none;z-index:1}
+.beam{position:absolute;left:50%;bottom:11vh;width:70vw;height:80vh;transform:translateX(-50%);
+  clip-path:polygon(47% 100%,53% 100%,100% 6%,0 6%);
+  background:linear-gradient(to top,rgba(255,207,138,.35),rgba(255,207,138,.04));mix-blend-mode:screen}
+#motes{position:absolute;inset:0;width:100%;height:100%}
+.shelf{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:260px;height:11vh;background:#2a1f18;border-top:6px solid #4a372a;display:flex;justify-content:center}
+.device{position:absolute;bottom:100%;width:160px;height:92px;background:linear-gradient(#e9dcc9,#b9a58c);border-radius:22px 22px 8px 8px;transform-origin:50% 100%;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.lens{position:absolute;left:50%;top:14px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:radial-gradient(#fff3d6,#ffcf8a 55%,#6d5a4c)}
+
+main{position:relative;z-index:5}
+.frame{position:fixed;left:50%;top:13vh;width:min(70vw,980px);height:52vh;transform:translateX(-50%) perspective(1200px) rotateX(4deg);
+  -webkit-mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse at center,#000 62%,transparent 100%);
+  display:grid;place-items:center;text-align:center}
+.chapter{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:2vh 6%;opacity:0;visibility:hidden;transition:opacity .7s,filter .9s var(--ease),visibility 0s .7s;filter:blur(10px)}
+.chapter.is-active{opacity:1;visibility:visible;filter:blur(0);transition:opacity .7s,filter .9s cubic-bezier(.3,.9,.3,1)}
+.eyebrow{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--ac)}
+h1,h2{font:400 clamp(46px,7vw,96px)/1.02 "DM Serif Display",serif;letter-spacing:-.01em}
+h2{font-size:clamp(42px,6vw,80px)}
+.w{display:inline-block;white-space:nowrap}
+.lead{max-width:60ch;opacity:.92}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;list-style:none;padding:0;justify-content:center;color:var(--ac);font-size:15px}
+.btn{display:inline-block;background:var(--ac);color:#1a1411;font-weight:600;padding:13px 26px;border-radius:999px;text-decoration:none;border:0;cursor:pointer;font-size:17px;font-family:inherit}
+.btn:hover{filter:brightness(1.08)}
+.board{width:128px;height:128px;border:2px solid var(--sec);background:conic-gradient(#f2e8dc 25%,#6d5a4c 0 50%,#f2e8dc 0 75%,#6d5a4c 0) 0 0/32px 32px;opacity:.85}
+
+.scroller{height:600vh}
+.foot{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;padding:8px 5vw;font-size:13px;color:var(--tx);background:linear-gradient(transparent,#1a1411 70%)}
+.foot a{color:var(--ac)}
+.beam.off{opacity:0;transition:opacity .12s}
+
+@media (max-width:768px){
+  .top nav{gap:12px;font-size:14px}
+  .frame{width:90vw;height:58vh;top:12vh}
+  .beam{width:90vw}
+  .shelf{bottom:12vh;height:0;border:0}
+  .device{width:120px;height:70px}
+}
+@media (prefers-reduced-motion:reduce){
+  .chapter,.chapter.is-active{transition:none;filter:none}
+  html{scroll-behavior:auto}
+}

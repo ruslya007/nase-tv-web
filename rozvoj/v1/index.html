@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naše TV – kanály, pořady, šachy a kultura</title>
+<meta name="description" content="Naše TV: živé zprávy, pořady, Noční šachy a kanál Kultura. Pusťte si kanál a sledujte.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Rethink+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>document.documentElement.classList.add('js-anim');</script>
+<script src="script.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Přeskočit na obsah</a>
+
+<header class="top">
+  <span class="logo">Naše&nbsp;TV</span>
+  <nav aria-label="Hlavní navigace">
+    <a href="#zpravy">Zprávy</a>
+    <a href="#porady">Pořady</a>
+    <a href="#sachy">Šachy</a>
+    <a href="#kultura">Kultura</a>
+  </nav>
+</header>
+
+<!-- dekorativní projekce: kužel světla a prachové částice -->
+<div class="stage" aria-hidden="true">
+  <div class="beam"></div>
+  <canvas id="motes"></canvas>
+  <div class="shelf"><div class="device" id="device"><span class="lens"></span></div></div>
+</div>
+
+<main id="main">
+  <div class="frame" id="frame">
+    <section class="chapter is-active" id="uvod" data-aim="0" aria-labelledby="h-uvod">
+      <p class="eyebrow">freecztv.online</p>
+      <h1 id="h-uvod"><span class="w">Televize,</span> <span class="w">která</span> <span class="w">svítí</span> <span class="w">pro</span> <span class="w">vás.</span></h1>
+      <p class="lead">Zprávy, pořady, šachy a hudba. Vyberte kanál a promítneme ho na zeď.</p>
+      <a class="btn" href="#zpravy">Zapnout vysílání</a>
+    </section>
+
+    <section class="chapter" id="zpravy" data-aim="-3" aria-labelledby="h-zpravy">
+      <p class="eyebrow">Kanál 1 · Živě</p>
+      <h2 id="h-zpravy">Zprávy</h2>
+      <p class="lead">Živé zpravodajství s podrobným studiovým pozadím. Co se děje doma i ve světě, srozumitelně a bez zbytečného křiku.</p>
+      <ul class="facts"><li>Živé vysílání</li><li>Přehled dne</li><li>Zdravotnictví a osvěta</li></ul>
+    </section>
+
+    <section class="chapter" id="porady" data-aim="3" aria-labelledby="h-porady">
+      <p class="eyebrow">Kanál 2</p>
+      <h2 id="h-porady">Pořady</h2>
+      <p class="lead">Rozhovory, magazíny a seriály vlastní výroby. Každý pořad má vlastní studio a vlastní náladu.</p>
+      <ul class="facts"><li>Vlastní výroba</li><li>Hlas a moderátor z Naší TV</li><li>Pořady na přání</li></ul>
+    </section>
+
+    <section class="chapter" id="sachy" data-aim="-3" aria-labelledby="h-sachy">
+      <p class="eyebrow">Kanál 3 · Večer a v noci</p>
+      <h2 id="h-sachy">Noční šachy</h2>
+      <p class="lead">Šachová škola, Věčné partie a Noční šachy. Název zahájení se píše přímo na obrazovku a partie z mistrovství světa hrajeme tah za tahem.</p>
+      <div class="board" aria-hidden="true"></div>
+    </section>
+
+    <section class="chapter" id="kultura" data-aim="3" aria-labelledby="h-kultura">
+      <p class="eyebrow">Kanál 4 · Novinka</p>
+      <h2 id="h-kultura">Kultura</h2>
+      <p class="lead">Písně a hudební videa bez podkresové hudby. První píseň <em>Zapalme ohně</em> je vánoční.</p>
+      <button class="btn" type="button" id="play" aria-pressed="false">Spustit ukázku světla</button>
+    </section>
+
+    <section class="chapter" id="konec" data-aim="0" aria-labelledby="h-konec">
+      <p class="eyebrow">Dobrou noc</p>
+      <h2 id="h-konec">Vysíláme dál.</h2>
+      <p class="lead">Naše TV běží na freecztv.online. Zítra zase.</p>
+      <a class="btn" href="https://freecztv.online">Otevřít freecztv.online</a>
+    </section>
+  </div>
+  <div class="scroller" aria-hidden="true"></div>
+</main>
+
+<footer class="foot">
+  <span>© Naše TV</span>
+  <a href="https://animatedwebs.com/templates/lanterna-moth-projector-beam?ref=credit">Motion by AnimatedWebs</a>
+</footer>
+</body>
+</html>
