@@ -37,3 +37,23 @@ class PortraitTests(unittest.TestCase):
         with self.assertRaises(ValueError):instaluj(self.root,"../other",1)
 
 if __name__=="__main__":unittest.main()
+
+
+class KalibraceTests(unittest.TestCase):
+    def test_obdelnik_na_ctverec(self):
+        import json, tempfile
+        from pathlib import Path
+        from PIL import Image
+        import rozsir_portrety as rp
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t) / "vera"; d.mkdir()
+            Image.new("RGB", (1672, 941), (200, 210, 230)).save(d / "portret.png")
+            (d / "tvar.json").write_text(json.dumps({"hlava": {"stred": [855, 272], "polomer": [236, 300]},
+                "oci": [{"vnejsi": [762, 298], "vnitrni": [823, 303], "duhovka": [791, 295, 12]}], "usta": [865, 430]}))
+            dx = rp.kalibruj(Path(t), "vera")
+            self.assertEqual(dx, 855 - 470)
+            self.assertEqual(Image.open(d / "portret.png").size, (941, 941))
+            tv = json.loads((d / "tvar.json").read_text())
+            self.assertEqual(tv["usta"], [865 - dx, 430]); self.assertEqual(tv["oci"][0]["duhovka"], [791 - dx, 295, 12])
+            self.assertTrue((d / "portret_puvodni.png").exists())
+            self.assertEqual(rp.kalibruj(Path(t), "vera"), 0)
