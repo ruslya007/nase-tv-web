@@ -14303,7 +14303,8 @@ try {
     if (!t.target.closest("[data-ext]")) {
       var e = t.target.closest("[data-n]");
       if (e) {
-        var n = U[+e.getAttribute("data-n")];
+        var k = e.getAttribute("data-n"), n = U.find(function (x) { return String(x.id) === k; });
+        if (!n) return;
         ((o("newsBody").innerHTML =
           '<div class="mut small"><span class="cat">' +
           (G[n.c] || "Ostatní") +
