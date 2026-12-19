@@ -22,3 +22,12 @@ Lokální SDXL pro FreeCZTV (RTX 4060 Laptop, 8 GB VRAM) – bez placeného API
 5. Schválení: otevřete test-visual-ai\sdxl\ke-schvaleni.html. Schvaluje se jen ručně:
    python schvaleni.py ..\test-visual-ai\sdxl\archiv schval ID --kdo "Jméno" --licence "AI ilustrace FreeCZTV, SDXL (Open RAIL++-M)" --potvrzuji-prava
    Neschvalujte obraz, který vypadá jako skutečná událost, osoba, logo, text nebo vymyšlený graf.
+
+== 0.4.14: FLUX.1 schnell a SDXL Lightning ==
+1) vyroba\Instalace-FLUX-Lightning.cmd [slozka ComfyUI]  – doplnek ComfyUI-GGUF + modely (~19 GB), restart ComfyUI.
+   Umisteni: models\unet\flux1-schnell-Q4_K_S.gguf, models\clip\t5xxl_fp8_e4m3fn.safetensors + clip_l.safetensors,
+   models\vae\ae.safetensors, models\checkpoints\sdxl_lightning_4step.safetensors.
+2) vyroba\Srovnani-modelu.cmd – stejne prompty a seedy pro sdxl, sdxl-lightning, flux-schnell; vysledek
+   test-visual-ai\srovnani\srovnani.html (obrazky vedle sebe) a srovnani.txt (casy, VRAM). Nic se neschvaluje.
+Licence: FLUX.1 schnell Apache-2.0 (vysilani ano), SDXL Lightning CreativeML Open RAIL++-M (vysilani ano),
+FLUX.1 dev nekomercni – jen test, do vysilani ne.

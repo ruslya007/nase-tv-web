@@ -58,7 +58,7 @@ def dostupne():
         except Exception:pass
     return out
 
-def generate(prompt,checkpoint,timeout=600,m=None):
+def generate(prompt,checkpoint,timeout=600,m=None,seed=None):
     if m is None:
         available=request("/object_info/CheckpointLoaderSimple")["CheckpointLoaderSimple"]["input"]["required"]["ckpt_name"][0]
         if checkpoint not in available:raise ValueError("Checkpoint not installed in local ComfyUI")
@@ -67,7 +67,7 @@ def generate(prompt,checkpoint,timeout=600,m=None):
         if missing:raise ValueError("Model files not installed in local ComfyUI: "+", ".join(missing))
         checkpoint=m["soubor"]
         m=dict(m,vysilani=m["vysilani"] and all(l.get("vysilani",False) for l in m.get("lora",[])))
-    seed=secrets.randbits(32)
+    seed=secrets.randbits(32) if seed is None else int(seed)&0xFFFFFFFF
     result=request("/prompt",{"prompt":workflow(prompt,checkpoint,seed,m)})
     if result.get("node_errors"):raise RuntimeError(str(result["node_errors"]))
     pid=result["prompt_id"]

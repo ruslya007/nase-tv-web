@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image
 
 P={"positive":"truck","negative":"text"}
-ALL={"sd_xl_base_1.0.safetensors","sdxl_lightning_4step.safetensors","flux1-schnell-Q5_K_S.gguf","flux1-dev-Q4_K_S.gguf",
+ALL={"sd_xl_base_1.0.safetensors","sdxl_lightning_4step.safetensors","flux1-schnell-Q4_K_S.gguf","flux1-dev-Q4_K_S.gguf",
      "clip_l.safetensors","t5xxl_fp8_e4m3fn.safetensors","ae.safetensors"}
 
 class ModelTests(unittest.TestCase):
