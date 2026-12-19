@@ -55,8 +55,24 @@ pub struct Studio {
 pub struct Zaber {
     pub od: f32,
     pub detail: bool,
+    #[serde(default)]
+    pub rect: Option<[f32;4]>,
 }
 impl Studio {
+    fn rect_at(&self, t: f32) -> [f32;4] {
+        let mut previous = self.rect;
+        let mut value = previous;
+        for z in &self.zabery {
+            if t < z.od { break; }
+            if let Some(target) = z.rect {
+                let u = ((t-z.od)/0.6).clamp(0.0,1.0);
+                let e = u*u*(3.0-2.0*u);
+                for i in 0..4 { value[i] = previous[i]+(target[i]-previous[i])*e; }
+                previous = target;
+            }
+        }
+        value
+    }
     fn detail_at(&self, t: f32) -> f32 {
         let mut previous = if self.detail { 1.0 } else { 0.0 };
         let mut value = previous;
@@ -178,7 +194,7 @@ pub struct Comp {
     assets: Vec<(u32, u32, u32)>,
     layers: Vec<u32>,
     layers2: Vec<u32>,
-    l_cas: i32, l_detail: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
+    l_rect: i32, l_cas: i32, l_detail: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
 }
 
 impl Comp {
@@ -235,7 +251,7 @@ impl Comp {
             gl::Uniform1f(un("pohybTela"), s.studio.pohyb_tela);
             gl::ActiveTexture(gl::TEXTURE0);
             let c = Comp { prog, fbo, assets, layers, layers2,
-                l_cas: un("cas"), l_detail: un("detail"), l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
+                l_rect: un("studioRect"), l_cas: un("cas"), l_detail: un("detail"), l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
                 l_arect: un("assetRect"), l_asz: un("assetSz"), s };
             eprintln!("Střih na GPU: {}×{} · podklady {} · vrstvy {}{}", c.s.sirka, c.s.vyska, c.assets.len(), c.layers.len(),
                 if c.s.cisty.is_some() { format!(" · čistý obraz ({} vrstev)", c.layers2.len()) } else { String::new() });
@@ -253,6 +269,8 @@ impl Comp {
             gl::UseProgram(self.prog);
             gl::BindFramebuffer(gl::FRAMEBUFFER, self.fbo);
             gl::Viewport(0, 0, self.s.sirka as _, self.s.vyska as _);
+            let r = self.s.studio.rect_at(t);
+            gl::Uniform4f(self.l_rect,r[0],r[1],r[2],r[3]);
             gl::Uniform1f(self.l_cas, t);
             gl::Uniform1f(self.l_detail, self.s.studio.detail_at(t));
             gl::Uniform1f(self.l_studio, if self.studio(t) { 1.0 } else { 0.0 });
