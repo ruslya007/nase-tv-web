@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "default_style": "editorial illustrative image, wide composition, no text, no logos",
+  "profiles": {
+    "domaci": {
+      "subject": "Czech civic life, public spaces and infrastructure",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "region": {
+      "subject": "regional towns, local services and landscapes",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "zahranici": {
+      "subject": "international society and infrastructure",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "eu": {
+      "subject": "European cooperation and civic institutions",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "politika": {
+      "subject": "neutral civic institutions and democratic participation",
+      "style": "photographic illustration",
+      "factual_graphics": "use verified data for charts and maps"
+    },
+    "ekonomika": {
+      "subject": "industry, commerce and workplaces",
+      "style": "photographic illustration",
+      "factual_graphics": "use verified data for charts and maps"
+    },
+    "finance": {
+      "subject": "banking and household finances",
+      "style": "photographic illustration",
+      "factual_graphics": "use verified data for charts and maps"
+    },
+    "sport": {
+      "subject": "sport-specific venues and equipment",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "hokej": {
+      "subject": "ice hockey rink and equipment",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "zdravi": {
+      "subject": "healthcare environments and prevention",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "veda": {
+      "subject": "research laboratories and scientific instruments",
+      "style": "photographic illustration",
+      "factual_graphics": "use verified data for charts and maps"
+    },
+    "technologie": {
+      "subject": "computing and engineering",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "kultura": {
+      "subject": "performing arts and cultural venues",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "historie": {
+      "subject": "historically appropriate environments",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "priroda": {
+      "subject": "wildlife and landscapes",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "pocasi": {
+      "subject": "illustrative atmospheric phenomena",
+      "style": "photographic illustration",
+      "factual_graphics": "use verified data for charts and maps"
+    },
+    "doprava": {
+      "subject": "transport infrastructure and vehicles",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "bydleni": {
+      "subject": "residential architecture",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "hry": {
+      "subject": "fictional game environments",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "dokument": {
+      "subject": "documentary-style generic environments",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "serial": {
+      "subject": "fictional cinematic environments",
+      "style": "photographic illustration",
+      "factual_graphics": "not applicable"
+    },
+    "anime": {
+      "subject": "anime-style fictional scenes",
+      "style": "anime background illustration",
+      "factual_graphics": "not applicable"
+    }
+  },
+  "topics": [
+    {
+      "id": "dakar",
+      "profile": "sport",
+      "keywords": [
+        "dakar",
+        "rallye",
+        "rally"
+      ],
+      "subject": "generic rally raid truck and off-road vehicles in desert terrain, fictional race scene"
+    },
+    {
+      "id": "hokej",
+      "profile": "sport",
+      "keywords": [
+        "hokej",
+        "nhl",
+        "extraliga"
+      ],
+      "subject": "ice hockey rink, skates and puck"
+    }
+  ],
+  "editorial_rules": [
+    "Never represent generated imagery as evidence of a real event.",
+    "Do not synthesize identifiable real people or specific real incidents for news.",
+    "Label every generated news asset ILUSTRACE AI.",
+    "No invented charts, maps, results or weather forecasts."
+  ]
+}
