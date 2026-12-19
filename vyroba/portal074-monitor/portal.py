@@ -1,12 +1,28 @@
-import os,json,re,sys,subprocess as sp,time,urllib.request as u,hashlib,threading,webbrowser
+import os,json,re,sys,subprocess as sp,time,urllib.request as u,hashlib,threading,webbrowser,shutil,wave
 from pathlib import Path
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 os.chdir(Path(__file__).resolve().parent)
 # Monitor výroby: http://127.0.0.1:8770/ (jen tento počítač). Stav popisuje STAV.md, stejný formát může vydávat i Rust výrobna.
 PORT=int(os.environ.get('NTV_MONITOR_PORT','8770'))
 L=threading.Lock();TED=threading.Event()
-S={'ver':1,'worker':'FreeCZTV 2.9','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
-CHYBY={}
+S={'ver':1,'worker':'FreeCZTV 2.10','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
+MIN_MISTO_GB=float(os.getenv('NTV_MIN_MISTO_GB','2'))
+DOCASNE=('test.mp4','studio.mp4','uloha25.json','uloha29.json','prubeh.json','plan28.json','hlas25.wav','hlasky25.json','strih.json')
+def nacti_chyby():
+ try:return {k:v for k,v in json.load(open('vystup/chyby.json',encoding='utf8')).items() if isinstance(v,list) and len(v)==2}
+ except (OSError,ValueError):return {}
+def uloz_chyby():
+ try:
+  Path('vystup').mkdir(exist_ok=True);t=Path('vystup/chyby.json.tmp')
+  t.write_text(json.dumps(CHYBY,ensure_ascii=False,indent=1),encoding='utf8');t.replace('vystup/chyby.json')
+ except OSError:pass
+def uklid():
+ # zbytky po přerušené výrobě (pád, vypnutí PC); hotová videa ve vystup se nemažou
+ for f in DOCASNE+tuple(str(p) for p in Path('.').glob('vrstva*.png')):Path(f).unlink(missing_ok=True)
+ for f in Path('vystup').glob('*.tmp'):f.unlink(missing_ok=True)
+def misto_gb():
+ return shutil.disk_usage('.').free/1e9
+CHYBY=nacti_chyby()
 def log(t):
  print(t,flush=True)
  try:
@@ -29,8 +45,22 @@ def duvod(x):
  if len(x['text'])>550:return 'text nad 550 znaků'
  if len(x['title'])>155:return 'titulek nad 155 znaků'
  return None
-def run(args):
- r=sp.run(args,capture_output=True,text=True,encoding='utf8',errors='replace')
+def spust(args,limit=None):
+ # při překročení limitu ukončí celý strom procesů (i FFmpeg spuštěný renderem nebo režií)
+ kw=dict(creationflags=sp.CREATE_NEW_PROCESS_GROUP) if os.name=='nt' else dict(start_new_session=True)
+ pr=sp.Popen(args,stdout=sp.PIPE,stderr=sp.PIPE,text=True,encoding='utf8',errors='replace',**kw)
+ try:out,err=pr.communicate(timeout=limit)
+ except sp.TimeoutExpired:
+  if os.name=='nt':sp.run(['taskkill','/T','/F','/PID',str(pr.pid)],capture_output=True)
+  else:
+   import signal
+   try:os.killpg(pr.pid,signal.SIGKILL)
+   except OSError:pass
+  pr.communicate()
+  raise RuntimeError(f'{Path(args[-1]).name}: překročen časový limit {round(limit)} s (proces ukončen)')
+ return sp.CompletedProcess(args,pr.returncode,out,err)
+def run(args,limit=None):
+ r=spust(args,limit)
  for line in r.stderr.splitlines():
   if line.startswith(('GPU:', 'Kodek:', 'Gesta', 'Hotovo:', 'Střih', 'NVENC', 'Úloha')):log(line)
  if r.returncode:log(r.stderr[-1500:])
@@ -47,33 +77,38 @@ def zpracuj(e,x):
   except OSError:pass
  with L:e['stav']='zpracovava'
  log('Začínám: '+e['title'][:90])
+ if misto_gb()<MIN_MISTO_GB:raise RuntimeError(f'Málo místa na disku ({misto_gb():.1f} GB, potřeba {MIN_MISTO_GB} GB)')
  casy={}
- krok('hlas');t1=time.time();run([sys.executable,'hlas27.py']);casy['hlas']=time.time()-t1
+ krok('hlas');t1=time.time();run([sys.executable,'hlas27.py'],limit=int(os.getenv('NTV_LIMIT_HLAS','600')));casy['hlas']=time.time()-t1
+ with wave.open('hlas25.wav') as w:delka=w.getnframes()/w.getframerate()
+ # limit renderu: 3 min + 20× délka pořadu (RTX zvládá kolem 0,1×, CPU llvmpipe kolem 3×)
+ lim=int(os.getenv('NTV_LIMIT_RENDER','0')) or 180+20*delka
  krok('render');t1=time.time()
  exe=os.getenv('NTV_RENDER') or ('../ntv-render/target/release/ntv-render'+('.exe' if os.name=='nt' else ''))
  job=dict(moderatorka='../moderatorky/'+x['host'],zvuk='hlas25.wav',hlasky='hlasky25.json',vystup='studio.mp4',prubeh='prubeh.json',oznaceni_ai=False,fps=int(os.getenv('NTV_FPS','50')),vyska=int(os.getenv('NTV_HEIGHT','1080')))
  Path('uloha25.json').write_text(json.dumps(job),encoding='utf8')
  for f in ('test.mp4','uloha29.json'):Path(f).unlink(missing_ok=True)
  # 2.9: grafika a střih na GPU v jednom průchodu; při chybě nebo video podkladu dosavadní CPU cesta 2.8
- r=sp.run([sys.executable,'rezie29.py'],capture_output=True,text=True,encoding='utf8',errors='replace')
+ r=spust([sys.executable,'rezie29.py'],300)
  if r.returncode not in (0,3):log(r.stderr[-1500:]);raise RuntimeError('Režie: '+((r.stderr or r.stdout or 'chyba').strip().splitlines() or ['chyba'])[-1][:300])
  gpu=r.returncode==0 and Path('uloha29.json').exists()
  if gpu:
-  try:log('Střih pořadu 16:9 na GPU');run([exe,'uloha29.json'])
+  try:log('Střih pořadu 16:9 na GPU');run([exe,'uloha29.json'],limit=lim)
   except RuntimeError as ex:log('GPU střih selhal, přepínám na CPU: '+str(ex));gpu=False;Path('test.mp4').unlink(missing_ok=True)
  if not gpu:
   log('Střih pořadu 16:9 na CPU (2.8)')
-  run([exe,'uloha25.json'])
-  run([sys.executable,'rezie28.py'])
+  run([exe,'uloha25.json'],limit=lim)
+  run([sys.executable,'rezie28.py'],limit=lim)
  Path('studio.mp4').unlink(missing_ok=True)
  casy['render']=time.time()-t1
  krok('kontrola')
- q=json.loads(sp.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,duration','-of','json','test.mp4']))['streams']
- if len(q)!=2 or set(i['codec_name'] for i in q)!={'aac','h264'} or abs(float(q[0]['duration'])-float(q[1]['duration']))>.2:raise ValueError('Chyba stop')
+ q=json.loads(sp.check_output(['ffprobe','-v','error','-show_entries','stream=codec_name,duration','-of','json','test.mp4'],timeout=60))['streams']
+ if len(q)!=2 or any('duration' not in i for i in q) or set(i['codec_name'] for i in q)!={'aac','h264'} or abs(float(q[0]['duration'])-float(q[1]['duration']))>.2:raise ValueError('Chyba stop')
  Path('plan28.json').replace(dest.with_suffix('.json'))
  Path('test.mp4').replace(dest)
  z={'key':e['key'],'id':e['id'],'title':e['title'],'trvani':round(time.time()-t0,1),'casy':{k:round(v,1) for k,v in casy.items()},'strih':'gpu' if gpu else 'cpu','delka':round(float(q[0]['duration']),2),'velikost':dest.stat().st_size,'cas':round(time.time())}
  with open('vystup/denik.jsonl','a',encoding='utf8') as f:f.write(json.dumps(z,ensure_ascii=False)+'\n')
+ if CHYBY.pop(e['key'],None):uloz_chyby()
  with L:e.update(z);e['stav']='hotovo';S['aktualni']=None
  log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s (hlas {z['casy']['hlas']} s, render a střih {z['casy']['render']} s, střih {z['strih'].upper()})")
 def cycle(items,vse):
@@ -84,14 +119,16 @@ def cycle(items,vse):
   r=duvod(x);dest=Path('vystup')/(key+'.mp4')
   if r:e['stav']='preskoceno';e['duvod']=r
   elif dest.exists():e['stav']='hotovo';e.update(D.get(key,{}));e['velikost']=dest.stat().st_size
-  elif CHYBY.get(key,[0])[0]>=3:e['stav']='chyba';e['duvod']=CHYBY[key][1]
+  elif '--demo' not in sys.argv and CHYBY.get(key,[0])[0]>=3:e['stav']='chyba';e['duvod']=CHYBY[key][1]
   fr.append((e,x))
  with L:S['fronta']=[e for e,_ in fr]
  for e,x in fr:
   if e['stav']!='ceka':continue
+  if misto_gb()<MIN_MISTO_GB:
+   log(f'Výroba pozastavena: na disku zbývá {misto_gb():.1f} GB (minimum {MIN_MISTO_GB} GB, NTV_MIN_MISTO_GB)');break
   try:zpracuj(e,x)
   except Exception as ex:
-   n=CHYBY.get(e['key'],[0])[0]+1;CHYBY[e['key']]=[n,str(ex)]
+   n=CHYBY.get(e['key'],[0])[0]+1;CHYBY[e['key']]=[n,str(ex)];uloz_chyby();uklid()
    with L:e['stav']='chyba';e['duvod']=str(ex);S['aktualni']=None
    log(f'Chyba ({n}/3) {e["id"]}: {ex}')
   if not vse:break
@@ -152,6 +189,9 @@ if __name__=='__main__':
   log(f'Monitor výroby: http://127.0.0.1:{PORT}/')
   if '--bez-prohlizece' not in sys.argv:webbrowser.open(f'http://127.0.0.1:{PORT}/')
  except OSError as ex:raise SystemExit(f'Monitor se nespustil (port {PORT}): {ex}')
+ if '--archiv' not in sys.argv:
+  uklid()
+  if CHYBY:log(f'Z minula {len(CHYBY)} chybných zpráv (vystup/chyby.json; po 3 pokusech se přeskakují, smazáním souboru se zkusí znovu)')
  if '--archiv' in sys.argv:
   S['stav']='ceka'
   for entry in denik().values():
@@ -170,9 +210,12 @@ if __name__=='__main__':
    with L:S['stav']='pracuje'
    cycle(items,vse)
    if once and any(e['stav']=='chyba' for e in S['fronta']):raise RuntimeError('Výroba selhala')
+   pauza=900
   except Exception as e:
    log(e);S['stav']='chyba'
    if once:raise
+   # výpadek sítě nebo serveru: zkusit dřív, nejvýš po 15 minutách
+   pauza=180 if isinstance(e,(OSError,ValueError)) else 900
   if once:break
-  with L:S['stav']='ceka' if S['stav']!='chyba' else 'chyba';S['dalsi_cyklus']=time.time()+900
-  TED.wait(900);TED.clear()
+  with L:S['stav']='ceka' if S['stav']!='chyba' else 'chyba';S['dalsi_cyklus']=time.time()+pauza
+  TED.wait(pauza);TED.clear()

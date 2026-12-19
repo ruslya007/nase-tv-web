@@ -30,7 +30,9 @@ echo 1  Slunovrat a Dakar - ukazky 16x9
 echo 2  Mistni vyroba ze seznamu FreeCZTV s monitorem
 echo 3  Pocasi, sachy a sport
 echo 4  Archiv a kontrola zdroju
-choice /c 1234 /n /m "Volba 1, 2, 3 nebo 4 "
+echo 5  Hlasy A/B - porovnani vysky hlasu moderatorek
+choice /c 12345 /n /m "Volba 1 az 5 "
+if errorlevel 5 goto hlasy
 if errorlevel 4 goto archiv
 if errorlevel 3 goto skola
 if errorlevel 2 goto portal
@@ -42,6 +44,10 @@ exit /b 0
 ".venv25\Scripts\python.exe" portal.py --demo --skola --bez-prohlizece || goto chyba
 call :souhrn
 start "" "%CD%\vystup"
+exit /b 0
+:hlasy
+".venv25\Scripts\python.exe" hlasy_ab.py >> "%LOG%" 2>&1 || goto chyba
+start "" "%CD%\ab\index.html"
 exit /b 0
 :archiv
 ".venv25\Scripts\python.exe" portal.py --archiv || goto chyba
