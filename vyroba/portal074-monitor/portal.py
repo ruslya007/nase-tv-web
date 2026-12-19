@@ -166,6 +166,14 @@ def cycle(items,vse):
    with L:e['stav']='chyba';e['duvod']=str(ex);S['aktualni']=None
    log(f'Chyba ({n}/3) {e["id"]}: {ex}')
   if not vse:break
+ if '--web-video' in sys.argv and '--demo' not in sys.argv and '--data' not in sys.argv:
+  # 2.12: čistý obraz k položkám vysílání (jen s parametrem --web-video; zveřejnění zapíná majitel na serveru)
+  from prenos import web_video
+  for e,x in fr:
+   w=Path('vystup')/(e['key']+'-web.mp4')
+   if e['stav']!='hotovo' or not w.exists():continue
+   try:log('Web video '+e['id']+': '+web_video(x['id'],w))
+   except Exception as exc:log('Web video '+e['id']+': '+str(exc)[:160])
  if '--nahled075' in sys.argv and os.getenv('NTV_VIDEO_KEY') and '--demo' not in sys.argv:
   from prenos import upload
   for e,x in fr:

@@ -31,3 +31,11 @@ Každý pořad střižený na GPU má dvě videa: vystup\<klíč>.mp4 (export: h
 Bezpečné zóny čistého obrazu (Full HD): nahoře 0–150 px (logo, rubrika, diváci), dole 950–1080 px (ticker a pruh se zdrojem); pruh MIMOŘÁDNĚ může dočasně zakrýt 854–950 px. Spodní titulek je proto o 60 px výš, astronomický snímek menší. AI obrázky mají v čistém obraze malý štítek „ILUSTRACE AI“ vpravo nahoře. Video metadata (comment) uvádí AI moderátorku a hlas Kasandra v3 (Ondřej Šimek, CC BY 4.0).
 Čistý obraz vzniká jen při střihu na GPU; záložní CPU střih dělá pouze export. Vypnutí: NTV_CISTY=0. Napojení do přehrávače na webu je další krok (zatím se nic nenahrává).
 Bílomodrá grafika (2.12): žádné tmavé plochy. Lišta a patička jsou střední modrá (#2F5FB3) s bílým písmem, panely, karty a titulky bílé nebo světle modré s tmavě modrým textem, základ obrazu #EEF4FB. Pozadí počasí jen světlé (i déšť a bouřka). Moderátorky stojí na světlém bílomodrém studiovém pozadí; původní noční portréty jsou uložené jako moderatorky\*\portret_noc.png. Nástroj moderatorky\svetle_pozadi.py (rembg, isnet-general-use + alpha matting) umí pozadí vyměnit u dalších portrétů. Monitor výroby a stránka Hlasy A/B jsou také světlé.
+
+Čistý obraz na webu (2.12, připraveno, zatím vypnuté)
+Přehrávač na webu umí místo animovaného studia přehrát hotové video zprávy (<klíč>-web.mp4). Vrstvy přehrávače (rubrika, štítky, diváci, ticker, MIMOŘÁDNĚ, patička se zdrojem a označením AI a hlasu) zůstávají nad videem, titulky CC fungují, tlačítka pauza, zvuk a stop ovládají video. Když se video nenačte, přehrávač pokračuje jako dřív.
+Zapnutí má tři kroky a dělá je jen majitel:
+1) nasadit web z GitHubu (bez videí se nic nemění);
+2) výroba ze seznamu s nahráním videí: v portal074-monitor spustit  .venv25\Scripts\python.exe portal.py --web-video  (klíč a adresa z hlasy-moderatorek\nastaveni.ini; nahrává se jen k položkám vysílání, ne ukázky ani data);
+3) zveřejnění: na serveru vytvořit prázdný soubor data/vysilani/video_verejne. Smazáním se videa okamžitě skryjí.
+Videa se na serveru drží 7 dní (jako hlas), nejvýš 40 MiB na video.

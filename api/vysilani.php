@@ -11,14 +11,19 @@
    ?a=ukoly             výrobna (hlavička X-NTV-Key) – co chybí: &hlasy=marek,ondrej&jazyky=en,de
    ?a=hlas       POST   výrobna – {id, mp3 (base64), dur, words:[[slovo,čas],…], voice}
    ?a=preklad    POST   výrobna – {id, lang, title, text, engine}
+   ?a=video&id=         veřejné – MP4 „čistý obraz“ pořadu (jen když existuje data/vysilani/video_verejne)
+   ?a=video_nahraj&id=&dur=  POST výrobna – tělo = MP4 (H.264 + AAC), nejvýš 40 MiB
+   Videa se zveřejní až souborem data/vysilani/video_verejne (vytváří jen majitel); do té doby je seznam neukazuje.
 */
 header('X-Robots-Tag: noindex');
 require __DIR__.'/../lib/vstore.php';
 const VYR_KEY_HASH='3756e8b573b3baba29a16ae38aa36008fb787d5e33473736b8686eda7ec2ea36';
 const GUARD="<?php http_response_code(404);exit;?>\n";
-const KEEP_DAYS=30, AUDIO_DAYS=7, PUBLIC_HOURS=48, MAX_ITEMS=2500, MAX_MP3=4194304;
+const KEEP_DAYS=30, AUDIO_DAYS=7, PUBLIC_HOURS=48, MAX_ITEMS=2500, MAX_MP3=4194304, MAX_MP4=41943040, VIDEO_DAYS=7;
 $D=__DIR__.'/../data/vysilani';
 if(!is_dir("$D/hlas"))@mkdir("$D/hlas",0755,true);
+if(!is_dir("$D/video"))@mkdir("$D/video",0755,true);
+function video_verejne(){global $D;return is_file("$D/video_verejne");}
 
 function out($a,$cache='no-store'){header('Content-Type: application/json; charset=utf-8');header('Cache-Control: '.$cache);echo json_encode($a,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);exit;}
 function fail($msg){out(['ok'=>false,'error'=>$msg]);}
@@ -32,10 +37,11 @@ function slug($s,$max=24){return substr(preg_replace('/[^a-z0-9_-]/i','',(string
 function with_index($fn){global $D;$lock=fopen("$D/index.lock",'c');flock($lock,LOCK_EX);
   $idx=json_decode((string)rd("$D/index.json.php"),true);if(!is_array($idx))$idx=['items'=>[],'vyrobna'=>null];
   $r=$fn($idx);if($r!==false){$cut=time()-KEEP_DAYS*86400;$acut=time()-AUDIO_DAYS*86400;
-    foreach($idx['items'] as $id=>$it){if($it['ts']<$cut){unset($idx['items'][$id]);@unlink("$D/hlas/$id.mp3.php");}
-      elseif($it['ts']<$acut&&!empty($it['audio'])){$idx['items'][$id]['audio']=null;@unlink("$D/hlas/$id.mp3.php");}}
+    foreach($idx['items'] as $id=>$it){if($it['ts']<$cut){unset($idx['items'][$id]);@unlink("$D/hlas/$id.mp3.php");@unlink("$D/video/$id.mp4.php");}
+      else{if($it['ts']<$acut&&!empty($it['audio'])){$idx['items'][$id]['audio']=null;@unlink("$D/hlas/$id.mp3.php");}
+        if($it['ts']<time()-VIDEO_DAYS*86400&&!empty($it['video'])){$idx['items'][$id]['video']=null;@unlink("$D/video/$id.mp4.php");}}}
     if(count($idx['items'])>MAX_ITEMS){uasort($idx['items'],function($a,$b){return $b['ts']<=>$a['ts'];});
-      foreach(array_slice(array_keys($idx['items']),MAX_ITEMS) as $id){unset($idx['items'][$id]);@unlink("$D/hlas/$id.mp3.php");}}
+      foreach(array_slice(array_keys($idx['items']),MAX_ITEMS) as $id){unset($idx['items'][$id]);@unlink("$D/hlas/$id.mp3.php");@unlink("$D/video/$id.mp4.php");}}
     wr("$D/index.json.php",json_encode($idx,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES));}
   flock($lock,LOCK_UN);fclose($lock);return $r;}
 function read_index(){global $D;$idx=json_decode((string)rd("$D/index.json.php"),true);return is_array($idx)?$idx:['items'=>[],'vyrobna'=>null];}
@@ -53,10 +59,23 @@ if($a==='seznam'){
     if(!empty($it['brk']))$o['brk']=1;if(!empty($it['mt']))$o['mt']=$it['mt'];
     if(!empty($it['audio']))$o['audio']=['url'=>'api/vysilani.php?a=zvuk&id='.$it['id'].'&v='.$it['audio']['v'],'dur'=>$it['audio']['dur'],'words'=>$it['audio']['words'],'voice'=>(string)($it['audio']['voice']??'')];
     /* jen překlady, které prošly kontrolou jmen ve výrobně (engine argos2); vynechané a staré neukazujeme */
+    if(!empty($it['video'])&&video_verejne())$o['video']=['url'=>'api/vysilani.php?a=video&id='.$it['id'].'&v='.$it['video']['v'],'dur'=>$it['video']['dur']];
     $tr=[];foreach((array)$it['tr'] as $l=>$t){if(empty($t['skip'])&&($t['engine']??'')!=='argos')$tr[$l]=$t;}if($tr)$o['tr']=$tr;
     $L[]=$o;}
   usort($L,function($x,$y){return $y['ts']<=>$x['ts'];});
   out(['ok'=>true,'now'=>time(),'items'=>array_slice($L,0,80)],'public, max-age=60');
+}
+if($a==='video'){
+  $id=slug($_GET['id']??'');$f="$D/video/$id.mp4.php";
+  if($id===''||!video_verejne()||!is_file($f)){http_response_code(404);exit;}
+  $off=strlen(GUARD);$len=filesize($f)-$off;$start=0;$end=$len-1;
+  header('Content-Type: video/mp4');header('Accept-Ranges: bytes');header('Cache-Control: public, max-age=604800, immutable');
+  if(preg_match('/bytes=(\d*)-(\d*)/',(string)($_SERVER['HTTP_RANGE']??''),$m)){
+    if($m[1]!==''){$start=(int)$m[1];if($m[2]!=='')$end=min($end,(int)$m[2]);}elseif($m[2]!==''){$start=max(0,$len-(int)$m[2]);}
+    if($start>$end){http_response_code(416);header("Content-Range: bytes */$len");exit;}
+    http_response_code(206);header("Content-Range: bytes $start-$end/$len");}
+  header('Content-Length: '.($end-$start+1));
+  $h=fopen($f,'rb');fseek($h,$off+$start);$left=$end-$start+1;while($left>0&&!feof($h)){$c=fread($h,min(65536,$left));echo $c;$left-=strlen($c);}fclose($h);exit;
 }
 if($a==='zvuk'){
   $id=slug($_GET['id']??'');$f="$D/hlas/$id.mp3.php";
@@ -177,6 +196,22 @@ if($a==='hlas'){
   $ok=with_index(function(&$idx)use($id,$mp3,$words,$dur,$in){global $D;if(!isset($idx['items'][$id]))return false;
     wr("$D/hlas/$id.mp3.php",$mp3);$idx['items'][$id]['audio']=['v'=>substr(md5($mp3),0,8),'dur'=>$dur,'words'=>$words,'voice'=>clean($in['voice']??'',60)];return true;});
   $ok?out(['ok'=>true]):fail('Položka už neexistuje.');
+}
+if($a==='video_nahraj'){
+  if(!$vyr)fail('Jen výrobna.');
+  $id=slug($_GET['id']??'');$dur=round((float)($_GET['dur']??0),2);
+  if($id===''||$dur<=0||$dur>900)fail('Chybí id nebo délka.');
+  $n=(int)($_SERVER['CONTENT_LENGTH']??0);if($n<1000||$n>MAX_MP4)fail('Video chybí nebo je moc velké.');
+  /* průběžný zápis do dočasného souboru (bez načtení celého videa do paměti) */
+  $tmp="$D/video/$id.up".getmypid();$in=fopen('php://input','rb');$o=fopen($tmp,'wb');fwrite($o,GUARD);
+  $got=stream_copy_to_stream($in,$o,MAX_MP4+1);fclose($o);fclose($in);
+  $h=fopen($tmp,'rb');fseek($h,strlen(GUARD)+4);$sig=fread($h,4);fclose($h);
+  if($got<1000||$got>MAX_MP4||$sig!=='ftyp'){@unlink($tmp);fail('Není to MP4.');}
+  $v=substr(md5_file($tmp),0,8);
+  $ok=with_index(function(&$idx)use($id,$tmp,$dur,$v){global $D;if(!isset($idx['items'][$id]))return false;
+    rename($tmp,"$D/video/$id.mp4.php");$idx['items'][$id]['video']=['v'=>$v,'dur'=>$dur];return true;});
+  if(!$ok)@unlink($tmp);
+  $ok?out(['ok'=>true,'id'=>$id,'verejne'=>video_verejne()]):fail('Položka už neexistuje.');
 }
 if($a==='preklad'){
   $in=body();$id=slug($in['id']??'');$l=preg_replace('/[^a-z]/','',(string)($in['lang']??''));
