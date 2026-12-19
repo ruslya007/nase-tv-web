@@ -167,3 +167,30 @@ class StudioRuleTests(unittest.TestCase):
             self.assertFalse(splnuje_pravidlo(dict(base, category="pocasi"), root)[0])
             self.assertFalse(splnuje_pravidlo(dict(base, rejected=True), root)[0])
             img(root / "b.png", size=(800, 800)); self.assertFalse(splnuje_pravidlo(dict(base, file="b.png"), root)[0])
+
+
+class RepetitionTests(unittest.TestCase):
+    def test_least_used_and_variant(self):
+        from preview_bridge import zapis_pouziti
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); a = Archive(root / "arch")
+            try:
+                ids = []
+                for k, c in enumerate([(10, 20, 30), (40, 50, 60)]):
+                    i = a.ingest(img(root / f"r{k}.png", color=c), dict(category="kultura", kind="ILUSTRACE AI", credit="c", checkpoint="sdxl", seed=k))
+                    a.approve(i, "R", "lic", True); ids.append(i)
+                art = {"title": "Koncert", "text": "Orchestr hrál.", "demo": True}
+                prvni = build(art, "kultura", a, 5, None, "zprava1")
+                zapis_pouziti(a, prvni, "zprava1")
+                druha = build(art, "kultura", a, 5, None, "zprava2")
+                self.assertNotEqual(prvni["preview"]["shots"][0]["podklad"]["id"], druha["preview"]["shots"][0]["podklad"]["id"])
+                zapis_pouziti(a, druha, "zprava2")
+                for n in ("zprava3", "zprava4"):
+                    zapis_pouziti(a, build(art, "kultura", a, 5, None, n), n)
+                pata = build(art, "kultura", a, 5, None, "zprava5")
+                self.assertEqual(pata["preview"]["shots"][0]["typ"], "Obraz")
+                self.assertTrue(any(p.get("varianta") for p in pata["pending_generation"]))
+                znovu = build(art, "kultura", a, 5, None, "zprava1")   # stejná zpráva znovu: počítá se jednou
+                self.assertEqual(a.uses(ids[0], 30) + a.uses(ids[1], 30), 4)
+            finally:
+                a.close()

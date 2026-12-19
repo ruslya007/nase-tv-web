@@ -18,7 +18,7 @@ def run_pending(pending,archive,output_root,checkpoint,lock,limit=3):
       try:
         for p in pending:
             if p.get("blocked"):continue
-            key=(p["positive"],p["negative"])
+            key=(p["positive"],p["negative"],p.get("shot") if p.get("varianta") else None)
             if key in seen:continue
             if len(seen)>=limit:break
             seen.add(key)

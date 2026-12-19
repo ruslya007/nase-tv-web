@@ -35,6 +35,8 @@ class Archive:
         self.db.execute("CREATE TABLE IF NOT EXISTS assets (id TEXT PRIMARY KEY, file TEXT NOT NULL, metadata TEXT NOT NULL)")
         # append-only: kód nikdy neprovádí UPDATE ani DELETE nad audit
         self.db.execute("CREATE TABLE IF NOT EXISTS audit (n INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, id TEXT NOT NULL, action TEXT NOT NULL, reviewer TEXT, detail TEXT NOT NULL)")
+        # 0.4.13: použití obrázků ve zprávách (proti opakování stejného obrázku napříč zprávami)
+        self.db.execute("CREATE TABLE IF NOT EXISTS uses (id TEXT NOT NULL, item TEXT NOT NULL, ts REAL NOT NULL, PRIMARY KEY (id, item))")
         self.db.execute("CREATE TRIGGER IF NOT EXISTS audit_no_update BEFORE UPDATE ON audit BEGIN SELECT RAISE(ABORT,'audit is append-only'); END")
         self.db.execute("CREATE TRIGGER IF NOT EXISTS audit_no_delete BEFORE DELETE ON audit BEGIN SELECT RAISE(ABORT,'audit is append-only'); END")
         self.db.commit()
@@ -153,6 +155,18 @@ class Archive:
         q = "SELECT ts,id,action,reviewer,detail FROM audit" + (" WHERE id=?" if digest else "") + " ORDER BY n"
         return [dict(ts=r[0], id=r[1], action=r[2], reviewer=r[3], detail=json.loads(r[4]))
                 for r in self.db.execute(q, (digest,) if digest else ())]
+
+    def record_use(self, digest, item):
+        """Zapíše použití obrázku ve zprávě (stejná zpráva se počítá jednou)."""
+        import time
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO uses VALUES (?,?,?)", (digest, str(item), time.time()))
+
+    def uses(self, digest, days=30, exclude_item=None):
+        import time
+        q = "SELECT COUNT(*) FROM uses WHERE id=? AND ts>=?" + (" AND item<>?" if exclude_item else "")
+        args = (digest, time.time() - days * 86400) + ((str(exclude_item),) if exclude_item else ())
+        return self.db.execute(q, args).fetchone()[0]
 
     def search(self, category=None, topic=None, pending=None):
         rows = []
