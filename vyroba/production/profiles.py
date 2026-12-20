@@ -23,7 +23,14 @@ def plan(profile, segments):
         if not isinstance(key,str) or not key or key in seen: raise ValueError("segment id")
         if intent not in policy["intents"]: raise ValueError("intent")
         if not isinstance(s.get("text",""),str): raise ValueError("text")
+        sources = s.get("sources", [])
+        if not isinstance(sources, list) or any(not isinstance(x, str) or not x.strip() for x in sources):
+            raise ValueError("sources")
         if policy["factual"] and intent in ("report","explanation","emphasis") and not s.get("sources"): raise ValueError("missing sources")
         seen.add(key)
-        result.append({"id":key,"intent":intent,"text":s.get("text",""),"camera":CAMERAS[intent],"max_shot":policy["max_shot"],"visual_policy":"verified_archive_or_labeled_illustration" if policy["factual"] else "fiction_assets","sources":s.get("sources",[])})
+        sources = s.get("sources", [])
+        if not isinstance(sources, list) or any(not isinstance(x, str) or not x.strip() for x in sources):
+            raise ValueError("sources")
+        result.append({"id":key,"intent":intent,"text":s.get("text",""),"camera":CAMERAS[intent],"max_shot":policy["max_shot"],"visual_policy":"verified_archive_or_labeled_illustration" if policy["factual"] else "fiction_assets","sources":sources.copy()})
     return result
+
