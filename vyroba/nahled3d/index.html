@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>FreeCZTV – náhled 3D studia</title>
+<style>
+  html,body{margin:0;height:100%;background:#eef4fb;color:#13305E;font:14px system-ui,sans-serif}
+  #scena{width:100%;height:calc(100% - 92px);display:block}
+  #panel{height:92px;box-sizing:border-box;padding:10px 16px;background:#fff;border-top:2px solid #C3D5EE;display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center}
+  button{background:#2457B8;color:#fff;border:0;border-radius:6px;padding:7px 14px;font:600 14px system-ui;cursor:pointer}
+  button.vedle{background:#fff;color:#2457B8;border:2px solid #2457B8}
+  input[type=range]{width:100%;accent-color:#2457B8}
+  #stav{font-weight:600} #duvod{grid-column:1/4;color:#4A6390;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #stitek{position:absolute;left:12px;top:12px;background:#2457B8;color:#fff;padding:4px 10px;border-radius:6px;font-weight:600}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="scena"></canvas>
+<div id="stitek">Kamera</div>
+<div id="panel">
+  <div><button id="hraj">▶ Přehrát</button> <button id="volna" class="vedle">Volná kamera</button></div>
+  <input id="cas" type="range" min="0" max="10" step="0.01" value="0">
+  <div id="stav">0.0 s</div>
+  <div id="duvod"></div>
+</div>
+<script type="module" src="nahled.js"></script>
+</body>
+</html>

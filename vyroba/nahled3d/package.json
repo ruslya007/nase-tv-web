@@ -1,0 +1,8 @@
+{
+  "name": "ntv-nahled3d",
+  "private": true,
+  "version": "2.30.1",
+  "description": "FreeCZTV – lokální náhled 3D studia (three.js) nad společným formátem scény production230",
+  "license": "UNLICENSED",
+  "dependencies": { "three": "0.172.0" }
+}

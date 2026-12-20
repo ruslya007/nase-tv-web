@@ -115,7 +115,7 @@ const FRAG: &str = r#"#version 330 core
 uniform sampler2D modTex, assetTex, layerTex;
 uniform vec2 outSz, canvas, modSz, assetSz;
 uniform vec3 base;
-uniform vec4 studioRect, assetRect;
+uniform vec4 studioRect, studioBase, assetRect;
 uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail, horniOkraj, cas, pohybTela;
 out vec4 col;
 void main() {
@@ -138,7 +138,13 @@ void main() {
   }
   if (studioOn > 0.5) {
     vec2 l = q - studioRect.xy;
-    if (l.x >= 0.0 && l.y >= 0.0 && l.x < studioRect.z && l.y < studioRect.w) {
+    // 2.21b: okno studia pokrývá sjednocení výchozího a pohyblivého obdélníku, odkrytá plocha = světlé pozadí studia
+    vec2 u0 = min(studioBase.xy, studioRect.xy), u1 = max(studioBase.xy + studioBase.zw, studioRect.xy + studioRect.zw);
+    bool uvnitr = l.x >= 0.0 && l.y >= 0.0 && l.x < studioRect.z && l.y < studioRect.w;
+    if (!uvnitr && all(greaterThanEqual(q, u0)) && all(lessThan(q, u1))) {
+      c = mix(texture(modTex, vec2(0.03, 0.03)).rgb, texture(modTex, vec2(0.97, 0.03)).rgb, clamp((q.x - u0.x) / (u1.x - u0.x), 0.0, 1.0));
+    }
+    if (uvnitr) {
       float m = clamp(meritko, 0.3, 1.0);
       float v = mix(1.0, min(1.0, modSz.x / modSz.y), clamp(detail,0.0,1.0));   // viditelná část výšky portrétu (shora)
       float safeH = studioRect.w - clamp(horniOkraj, 0.0, studioRect.w * 0.35);
@@ -245,6 +251,7 @@ impl Comp {
             gl::Uniform3f(un("base"), s.zaklad[0], s.zaklad[1], s.zaklad[2]);
             let r = s.studio.rect;
             gl::Uniform4f(un("studioRect"), r[0], r[1], r[2], r[3]);
+            gl::Uniform4f(un("studioBase"), r[0], r[1], r[2], r[3]);
             gl::Uniform1f(un("meritko"), s.studio.meritko);
             gl::Uniform1f(un("detail"), if s.studio.detail { 1.0 } else { 0.0 });
             gl::Uniform1f(un("horniOkraj"), s.studio.horni_okraj);

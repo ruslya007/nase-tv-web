@@ -107,7 +107,38 @@ def instaluj(root, m, n):
     finally:
         tmp.unlink(missing_ok=True)
 
+def kalibruj(root, m):
+    """2.21b: obdélníkový portrét (Věra, Simona 1672×941) → čtverec kolem hlavy; tvar.json posunout o dx.
+    Originály zůstanou jako portret_puvodni.png a tvar_puvodni.json. Vrací dx (0 = beze změny)."""
+    d = root / m
+    with Image.open(d / "portret.png") as im:
+        p = im.convert("RGB")
+    w, h = p.size
+    if w == h:
+        return 0
+    if w < h:
+        raise ValueError(f"{m}: portrét na výšku neumím kalibrovat")
+    t = json.loads((d / "tvar.json").read_text(encoding="utf-8"))
+    dx = int(min(max(t["hlava"]["stred"][0] - h // 2, 0), w - h))
+    def posun(b):
+        b[0] -= dx
+    posun(t["hlava"]["stred"])
+    for o in t.get("oci", []):
+        for k in ("vnejsi", "vnitrni", "duhovka"):
+            if k in o: posun(o[k])
+    if t.get("usta"): posun(t["usta"])
+    if not (d / "portret_puvodni.png").exists():
+        p.save(d / "portret_puvodni.png"); (d / "tvar_puvodni.json").write_text((d / "tvar.json").read_text(encoding="utf-8"), encoding="utf-8")
+    p.crop((dx, 0, dx + h, h)).save(d / "portret.png")
+    (d / "tvar.json").write_text(json.dumps(t, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"{m}: kalibrace na čtverec {h}×{h} (posun {dx} px)")
+    return dx
+
+
 def main():
+    if "--kalibruj" in sys.argv:
+        for m in MOD: kalibruj(R, m)
+        return
     if "--vyber" in sys.argv:
         i = sys.argv.index("--vyber"); m, n = sys.argv[i + 1], int(sys.argv[i + 2])
         instaluj(R, m, n); print("Nainstalováno:", m, "varianta", n); return
@@ -117,6 +148,7 @@ def main():
             "<p>Instalace: <code>python rozsir_portrety.py --vyber JMENO ČÍSLO</code></p>"]
     for m in MOD:
         if not (R / m / "portret.png").exists(): continue
+        kalibruj(R, m)
         if Image.open(R / m / "portret.png").size[1] > Image.open(R / m / "portret.png").size[0] * 1.2:
             print(m, "už má portrét do pasu, přeskakuji"); continue
         html.append(f"<h2>{m}</h2>")

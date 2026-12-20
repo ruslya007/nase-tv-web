@@ -8,6 +8,13 @@ def vector(v,n):
     return isinstance(v,list) and len(v)==n and all(number(x) for x in v)
 
 def validate(project):
+    # 2.30b (Claude): každý chybný vstup = ValueError s českou zprávou, nikdy KeyError/TypeError
+    if not isinstance(project,dict): raise ValueError("projekt musí být objekt")
+    if not isinstance(project.get("shots"),list) or not project["shots"]: raise ValueError("shots: neprázdný seznam")
+    if not isinstance(project.get("actors",{}),dict) or not isinstance(project.get("cameras",{}),dict) or not project.get("cameras"): raise ValueError("actors/cameras")
+    for shot in project["shots"]:
+        if not isinstance(shot,dict) or not {"start","end","camera"}<=shot.keys(): raise ValueError("shot: start, end, camera")
+        if not isinstance(shot.get("actors",[]),list) or not all(isinstance(a,dict) and "id" in a and "position" in a for a in shot.get("actors",[])): raise ValueError("shot actors")
     if project.get("version")!=1 or project.get("format") not in ("news","documentary","film","series","anime"):
         raise ValueError("project format")
     duration=project.get("duration")
