@@ -10,6 +10,11 @@ set "CMAKE_POLICY_VERSION_MINIMUM=3.5"
 set "PYTHONUTF8=1"
 set "LOG=%~dp0portal074-monitor\vysledek29.txt"
 echo FreeCZTV 2.9 - %DATE% %TIME% > "%LOG%"
+echo Slozka vyroby: %~dp0>> "%LOG%"
+if exist "%~dp0VERZE.txt" type "%~dp0VERZE.txt" >> "%LOG%"
+set "PEVNA="
+if exist "%LOCALAPPDATA%\FreeCZTV\slozka.txt" set /p PEVNA=<"%LOCALAPPDATA%\FreeCZTV\slozka.txt"
+if defined PEVNA if /i not "%PEVNA%\"=="%~dp0" (echo. & echo POZOR: spoustite vyrobu z %~dp0, ale nainstalovana je v %PEVNA%. & echo Pouzijte zastupce "FreeCZTV vyroba" na plose. & echo.)
 nvidia-smi --query-gpu=name,driver_version --format=csv,noheader >> "%LOG%" 2>&1
 ffmpeg -hide_banner -version 2>nul | findstr /b "ffmpeg version" >> "%LOG%"
 ffmpeg -version >nul || goto chyba
