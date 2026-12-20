@@ -1,0 +1,115 @@
+{
+ "popis": "Registr lokálních modelů pro ComfyUI. vysilani=true jen u licencí, které dovolují použití ve veřejném vysílání. Ilustrace z modelu s vysilani=false lze generovat jen pro test; schválit pro vysílání nejdou. Varianty SDXL z Civitai/HF přidávejte jako nový záznam se skutečnou licencí z karty modelu; bez ověřené licence nechte vysilani=false. LoRA: seznam {soubor, sila, licence}.",
+ "modely": {
+  "sdxl": {
+   "nazev": "SDXL base 1.0",
+   "typ": "sdxl",
+   "soubor": "sd_xl_base_1.0.safetensors",
+   "licence": "CreativeML Open RAIL++-M",
+   "vysilani": true,
+   "sirka": 1344,
+   "vyska": 768,
+   "kroky": 25,
+   "cfg": 6.0,
+   "sampler": "dpmpp_2m",
+   "scheduler": "karras",
+   "vram_gb": 7,
+   "rychlost": "stredni",
+   "kvalita": "dobra"
+  },
+  "flux-schnell": {
+   "nazev": "FLUX.1 schnell (GGUF)",
+   "typ": "flux-gguf",
+   "soubor": "flux1-schnell-Q4_K_S.gguf",
+   "clip_l": "clip_l.safetensors",
+   "t5": "t5xxl_fp8_e4m3fn.safetensors",
+   "vae": "ae.safetensors",
+   "licence": "Apache-2.0",
+   "vysilani": true,
+   "sirka": 1344,
+   "vyska": 768,
+   "kroky": 4,
+   "cfg": 1.0,
+   "sampler": "euler",
+   "scheduler": "simple",
+   "vram_gb": 8,
+   "rychlost": "rychla",
+   "kvalita": "velmi dobra"
+  },
+  "flux-dev": {
+   "nazev": "FLUX.1 dev (GGUF)",
+   "typ": "flux-gguf",
+   "soubor": "flux1-dev-Q4_K_S.gguf",
+   "clip_l": "clip_l.safetensors",
+   "t5": "t5xxl_fp8_e4m3fn.safetensors",
+   "vae": "ae.safetensors",
+   "licence": "FLUX.1 [dev] Non-Commercial License",
+   "vysilani": false,
+   "sirka": 1344,
+   "vyska": 768,
+   "kroky": 24,
+   "cfg": 1.0,
+   "guidance": 3.5,
+   "sampler": "euler",
+   "scheduler": "simple",
+   "vram_gb": 8,
+   "rychlost": "pomala",
+   "kvalita": "nejlepsi"
+  },
+  "sdxl-lightning": {
+   "nazev": "SDXL Lightning 4 kroky (ByteDance)",
+   "typ": "sdxl",
+   "soubor": "sdxl_lightning_4step.safetensors",
+   "licence": "CreativeML Open RAIL++-M",
+   "vysilani": true,
+   "sirka": 1344,
+   "vyska": 768,
+   "kroky": 4,
+   "cfg": 1.0,
+   "sampler": "euler",
+   "scheduler": "sgm_uniform",
+   "vram_gb": 7,
+   "rychlost": "velmi rychla",
+   "kvalita": "dobra"
+  },
+  "sdxl-vlastni-vzor": {
+   "nazev": "VZOR: varianta SDXL z Civitai (doplnit)",
+   "typ": "sdxl",
+   "soubor": "DOPLNIT.safetensors",
+   "licence": "DOPLNIT z karty modelu",
+   "vysilani": false,
+   "lora": [],
+   "sirka": 1344,
+   "vyska": 768,
+   "kroky": 30,
+   "cfg": 5.5,
+   "sampler": "dpmpp_2m",
+   "scheduler": "karras",
+   "vram_gb": 7,
+   "rychlost": "stredni",
+   "kvalita": "dle modelu",
+   "aktivni": false
+  }
+ },
+ "ucely": {
+  "vysilani": [
+   "flux-schnell",
+   "sdxl"
+  ],
+  "kvalita": [
+   "flux-schnell",
+   "sdxl"
+  ],
+  "rychle": [
+   "sdxl-lightning",
+   "flux-schnell",
+   "sdxl"
+  ],
+  "test": [
+   "flux-dev",
+   "flux-schnell",
+   "sdxl",
+   "sdxl-lightning"
+  ]
+ }
+}

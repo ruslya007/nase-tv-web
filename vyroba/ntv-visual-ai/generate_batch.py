@@ -3,9 +3,11 @@ import argparse
 import json
 from pathlib import Path
 from archive import Archive
-from comfy_local import generate
+from comfy_local import generate, free, stop
 from gpu_lease import lease
 from quality import inspect_image
+# Renderer (portal074-monitor, Zamek) zamyká stejný soubor; generování a render se tak nikdy nepřekrývají.
+DEFAULT_LOCK=Path(__file__).resolve().parent.parent/"portal074-monitor"/"vyroba.lock"
 
 def run_pending(pending,archive,output_root,checkpoint,lock,limit=3):
     if not 1<=limit<=20:raise ValueError("limit must be 1..20")
@@ -13,8 +15,10 @@ def run_pending(pending,archive,output_root,checkpoint,lock,limit=3):
     results=[]
     seen=set()
     with lease(lock):
+      try:
         for p in pending:
-            key=(p["positive"],p["negative"])
+            if p.get("blocked"):continue
+            key=(p["positive"],p["negative"],p.get("shot") if p.get("varianta") else None)
             if key in seen:continue
             if len(seen)>=limit:break
             seen.add(key)
@@ -27,14 +31,20 @@ def run_pending(pending,archive,output_root,checkpoint,lock,limit=3):
                 if not quality["ok"]:raise ValueError(str(quality))
                 meta=dict(category=p["category"],topic=p.get("topic"),kind="ILUSTRACE AI",
                           description=p["source_sentence"],tags=[],credit="FreeCZTV / AI",
-                          license="",checkpoint=checkpoint,seed=result["seed"],
+                          license="",checkpoint=checkpoint,seed=result["seed"],model=result.get("model","sdxl"),model_license=result.get("model_license"),broadcast_ok=result.get("broadcast_ok",True),
                           positive=p["positive"],negative=p["negative"])
                 results.append(archive.ingest(path,meta))
+      except BaseException:
+        stop();raise
+      finally:
+        # uvolnit model z VRAM dřív, než zámek dostane renderer
+        free()
     return results
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    for name in ("preview","archive","comfy_output","lock"):p.add_argument(name,type=Path)
+    for name in ("preview","archive","comfy_output"):p.add_argument(name,type=Path)
+    p.add_argument("--lock",type=Path,default=DEFAULT_LOCK)
     p.add_argument("checkpoint");p.add_argument("--limit",type=int,default=3)
     p.add_argument("--submit",action="store_true")
     a=p.parse_args()
