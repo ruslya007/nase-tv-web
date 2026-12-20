@@ -30,7 +30,7 @@ STUDIO_RECT = [0, 0, 618, 720]
 ZONA = dict(x0=0, y0=30, x1=618, y1=660)        # bezpečná zóna pro pohyblivé okno studia
 PRECHOD = 0.6
 MIN_ZABER = 2.5
-KAMERY = ("front", "left", "right", "wide", "wall", "crane")
+KAMERY = ("polocelek", "front", "left", "right", "wide", "wall", "crane")
 
 # Profily pořadů. uvod/zaver: "celek" | "detail"; max_zaber: s; duraz: smí důraz přepnout na detail;
 # kamery: výchozí, střídání (pořadí), "zed" pro grafiku na stěně, jerab jen pro dlouhé pořady (≥ 30 s)
@@ -171,7 +171,7 @@ def planuj(clanek, delka, zacatky_vet, intervaly_studia, portret_do_pasu, host=N
         kam = []; poradi = P["kamery"]; dlouhy = delka >= 30 and P["jerab"]
         if dlouhy:
             kam.append({"od": 0.0, "kamera": "crane", "prechod": "jizda"}); duvody.append("kamera: jeřáb na úvod dlouhého pořadu")
-        # střihy kamer: na začátcích vět, nejdřív po rytmu profilu (60 % max. záběru); detail = čelní kamera
+        # střihy kamer: na začátcích vět, nejdřív po rytmu profilu (60 % max. záběru); detail = polocelek
         rytmus = max(MIN_ZABER, 0.6 * P["max_zaber"]); body = sorted({0.0, *[z["od"] for z in zab], *[t for t in (zacatky_vet or []) if 0 < t < delka]})
         j = 0; posl = -1e9
         for t in body:
@@ -179,7 +179,7 @@ def planuj(clanek, delka, zacatky_vet, intervaly_studia, portret_do_pasu, host=N
             d = next((z["detail"] for z in reversed(zab) if z["od"] <= t), False)
             zmena_detailu = any(abs(z["od"] - t) < 1e-6 for z in zab)
             if not zmena_detailu and t - posl < rytmus: continue
-            k = "front" if d else poradi[j % len(poradi)]
+            k = "polocelek" if d else poradi[j % len(poradi)]
             if not d: j += 1
             kam.append({"od": round(t, 3), "kamera": k, "prechod": "strih"}); posl = t
         if pk in ("pocasi", "sachy", "ekonomika"):

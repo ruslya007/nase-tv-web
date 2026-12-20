@@ -22,17 +22,18 @@ def validate(project):
     actors=project.get("actors",{})
     cameras=project.get("cameras",{})
     for name,c in cameras.items():
+        if not isinstance(name,str) or not isinstance(c,dict): raise ValueError("camera object")
         if not vector(c.get("position"),3) or not vector(c.get("target"),3) or c["position"]==c["target"]: raise ValueError("camera "+name)
         if not number(c.get("fov")) or not 10<=c["fov"]<=100: raise ValueError("fov")
     last=0
     for shot in project["shots"]:
         a,b=shot["start"],shot["end"]
-        if not number(a) or not number(b) or abs(a-last)>1e-6 or not a<b<=duration: raise ValueError("shot timing")
-        if shot["camera"] not in cameras: raise ValueError("camera reference")
+        if not number(a) or not number(b) or a!=last or not a<b<=duration: raise ValueError("shot timing")
+        if not isinstance(shot["camera"],str) or shot["camera"] not in cameras: raise ValueError("camera reference")
         for actor in shot.get("actors",[]):
-            if actor["id"] not in actors or not vector(actor["position"],3) or not number(actor.get("yaw",0)): raise ValueError("actor reference or transform")
+            if not isinstance(actor["id"],str) or actor["id"] not in actors or not vector(actor["position"],3) or not number(actor.get("yaw",0)): raise ValueError("actor reference or transform")
         last=b
-    if abs(last-duration)>1e-6: raise ValueError("incomplete timeline")
+    if last!=duration: raise ValueError("incomplete timeline")
     return project
 
 def sample(project,t):

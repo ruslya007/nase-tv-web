@@ -4,6 +4,8 @@ fn main() {
         println!("cargo:rustc-link-lib=advapi32");
         // exportovat signály pro výkonnou grafiku (NVIDIA Optimus / AMD)
         println!("cargo:rustc-link-arg-bin=ntv-render=/EXPORT:NvOptimusEnablement");
+        println!("cargo:rustc-link-arg-bin=scena238=/EXPORT:NvOptimusEnablement");
         println!("cargo:rustc-link-arg-bin=ntv-render=/EXPORT:AmdPowerXpressRequestHighPerformance");
+        println!("cargo:rustc-link-arg-bin=scena238=/EXPORT:AmdPowerXpressRequestHighPerformance");
     }
 }

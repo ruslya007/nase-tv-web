@@ -137,7 +137,24 @@ def kalibruj(root, m):
 
 def main():
     if "--kalibruj" in sys.argv:
-        for m in MOD: kalibruj(R, m)
+        for m in (sys.argv[2:] or MOD):
+            if m not in MOD:
+                raise ValueError(m)
+            mask = R / m / "maska.png"
+            if mask.exists():
+                with Image.open(mask) as im, Image.open(mask.with_name("portret.png")) as portrait:
+                    if im.size != portrait.size:
+                        raise ValueError("Nesouhlasí maska")
+                    alpha = im.copy()
+                w, h = alpha.size
+                if w > h:
+                    backup = mask.with_name("maska_puvodni.png")
+                    if not backup.exists():
+                        alpha.save(backup)
+                    dx = kalibruj(R, m)
+                    alpha.crop((dx, 0, dx+h, h)).save(mask)
+                    continue
+            kalibruj(R, m)
         return
     if "--vyber" in sys.argv:
         i = sys.argv.index("--vyber"); m, n = sys.argv[i + 1], int(sys.argv[i + 2])

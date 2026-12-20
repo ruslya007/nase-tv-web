@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const parametry = new URLSearchParams(location.search);
 const zdroj = parametry.get('scena') || '../portal074-monitor/scena230.json';
 const zaloha = '../portal074-monitor/demo230.json';
-const JIZDA = 2.0;                       // délka jízdy kamery (prechod "jizda"), s
+import { progress } from './camera239.mjs';
 
 const canvas = document.getElementById('scena');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -22,7 +22,7 @@ const slunce = new THREE.DirectionalLight(0xffffff, 1.4); slunce.position.set(3,
 
 const $ = id => document.getElementById(id);
 const v3 = a => new THREE.Vector3(...a);
-let projekt, herci = {}, stena, hraje = false, cas = 0, posledni = performance.now();
+let projekt, herci = Object.create(null), stena, hraje = false, cas = 0, posledni = performance.now();
 
 async function nacti() {
   for (const url of [zdroj, zaloha]) {
@@ -71,7 +71,8 @@ function herec(id, info) {
   f.fillStyle = '#2457B8'; f.font = 'bold 26px system-ui'; f.textAlign = 'center'; f.fillText(id, 128, 30);
   mat.map = new THREE.CanvasTexture(cv);
   if (info?.portrait) new THREE.TextureLoader().load('../' + info.portrait, t => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true;
-    const a = t.image.height / t.image.width; plocha.scale.set(1, a * 0.9 / 1.35 * 1.5, 1);
+    const h = 0.75 * t.image.height / t.image.width; plocha.scale.set(0.75 / 0.9, h / 1.35, 1);
+    plocha.position.y = 1.15 - Math.max(0, h - 0.75) + h / 2;
     // maska postavy (maska.png vedle portrétu) → průhledné pozadí, pokud sedí rozměrem
     new THREE.TextureLoader().load('../' + info.portrait.replace('portret.png', 'maska.png'), m => {
       if (m.image.width === t.image.width && m.image.height === t.image.height) { mat.alphaMap = m; mat.alphaTest = 0.4; mat.needsUpdate = true; } }, undefined, () => {});
@@ -86,17 +87,37 @@ function zaberV(t) {
 function nastavKameru(t) {
   const i = zaberV(t), z = projekt.shots[i], c = projekt.cameras[z.camera];
   const pred = i > 0 ? projekt.cameras[projekt.shots[i - 1].camera] : c;
-  let u = z.transition === 'jizda' ? Math.min(1, (t - z.start) / JIZDA) : 1; u = u * u * (3 - 2 * u);
+  const u = progress(z, t);
   camera.position.lerpVectors(v3(pred.position), v3(c.position), u);
   camera.lookAt(new THREE.Vector3().lerpVectors(v3(pred.target), v3(c.target), u));
   camera.fov = pred.fov + (c.fov - pred.fov) * u; camera.updateProjectionMatrix();
   return { z, u };
 }
 
+let wallKey, wallGeneration=0, wallDefault;
+function updateWall(asset) {
+  if (asset===wallKey) return;
+  wallKey=asset;
+  const generation=++wallGeneration;
+  wallDefault ||= stena.material.map;
+  const old=stena.material.map;
+  stena.material.map=wallDefault;
+  if(old!==wallDefault) old.dispose();
+  if(typeof asset!=='string' || !/^[a-zA-Z0-9_./-]+\.(png|jpe?g)$/i.test(asset) || asset.split('/').includes('..') || asset.startsWith('/')) return;
+  new THREE.TextureLoader().load('../'+asset, texture=>{
+    if(generation!==wallGeneration){texture.dispose();return;}
+    texture.colorSpace=THREE.SRGBColorSpace;
+    stena.material.map=texture;
+    stena.material.needsUpdate=true;
+  },undefined,()=>{});
+}
 function snimek(t) {
   const { z, u } = ovladani.enabled ? { z: projekt.shots[zaberV(t)], u: 1 } : nastavKameru(t);
+  updateWall(z.wall?.asset);
+  for(const h of Object.values(herci)) h.skupina.visible=false;
   for (const a of z.actors || []) {
     const h = herci[a.id]; if (!h) continue;
+    h.skupina.visible=true;
     h.skupina.position.set(...a.position); h.skupina.rotation.y = THREE.MathUtils.degToRad(a.yaw || 0);
     h.plocha.lookAt(camera.position.x, h.plocha.getWorldPosition(new THREE.Vector3()).y, camera.position.z);
   }
