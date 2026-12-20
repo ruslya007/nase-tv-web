@@ -25,3 +25,16 @@ def direct(article,duration):
     if kind in ("sachy","šachy","pocasi","počasí","ekonomika","sport"):
         return validate([{"od":0,"detail":False}])
     return []
+
+def visible_intervals(existing, shots, duration):
+    """Keep legacy intervals; make explicit camera cues visible for at least 2 seconds."""
+    intervals=[list(x) for x in existing]
+    for z in validate(shots):
+        t=z["od"]
+        if t>=duration: raise ValueError("Záběr mimo délku pořadu")
+        intervals.append([t,min(duration,t+2.0)])
+    merged=[]
+    for a,b in sorted(intervals):
+        if merged and a<=merged[-1][1]: merged[-1][1]=max(b,merged[-1][1])
+        else: merged.append([a,b])
+    return merged
