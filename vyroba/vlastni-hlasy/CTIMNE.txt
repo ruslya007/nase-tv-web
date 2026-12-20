@@ -5,6 +5,8 @@ FreeCZTV – vlastní hlasy (rodina: Ruslan, Taťána, dcera)
    Nahrávky: nahravky\<mluvci>\*.wav + metadata.csv (formát Piper).
 2) Cíl: kolem 1 500 vět na hlas (2–3 hodiny řeči). Nahrávat lze po částech.
    korpus.py doplňuje nové věty ze zpráv – spusťte ho občas znovu (čísla vět se nemění).
-3) Rady: stále stejný mikrofon, místnost a vzdálenost; klidné tempo moderátora; bez šumu (pračka, ulice).
+3) Kontrola kvality: python kontrola.py (potřebuje: python -m pip install numpy) → kontrola\index.html, u každého mluvčího
+   report.html a prenahrat.txt (věty k přenahrání). Nahrávky nemění. Zkontrolujte po prvních ~50 větách a pak průběžně.
+   Rady: stále stejný mikrofon, místnost a vzdálenost; klidné tempo moderátora; bez šumu (pračka, ulice).
 4) Souhlas: každý mluvčí podepíše souhlas s použitím hlasu pro AI vysílání (SOUHLAS.txt); za nezletilou dceru podepisují rodiče.
 5) Trénink (Piper, RTX 4060) a zapojení do výroby přijdou v dalším kroku této větve.
