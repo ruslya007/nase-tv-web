@@ -78,7 +78,7 @@ def board(count,cx,cy,side):
     light=p in '♙♖♘♗♕♔'
     if light:p=chr(ord(p)+6)
     d.text(((xx+side/2)*S,(yy+side*.48)*S),p,font=font(int(side*.93),False),anchor='mm',fill='#ffffff' if light else navy,stroke_width=max(1,round(S)),stroke_fill=navy)
-  label((cx+(i+.5)*side,cy+side*8+14),files[i],14,muted,anchor='mm')
+  label((cx+(i+.5)*side,cy+side*8+8),files[i],14,muted,anchor='mm')
   label((cx-14,cy+(i+.5)*side),8-i,14,muted,anchor='mm')
 def board_fen(fen,cx,cy,side,zvyraz,bily_dole=True):
  # šachovnice z FEN (úloha dne); zvýrazněná pole posledního tahu, otočení podle strany na tahu
@@ -100,7 +100,7 @@ def board_fen(fen,cx,cy,side,zvyraz,bily_dole=True):
     light=p in '♙♖♘♗♕♔'
     if light:p=chr(ord(p)+6)
     d.text(((xx+side/2)*S,(yy+side*.48)*S),p,font=font(int(side*.93),False),anchor='mm',fill='#ffffff' if light else navy,stroke_width=max(1,round(S)),stroke_fill=navy)
-  label((cx+(c+.5)*side,cy+side*8+14),files[c if bily_dole else 7-c],14,muted,anchor='mm')
+  label((cx+(c+.5)*side,cy+side*8+8),files[c if bily_dole else 7-c],14,muted,anchor='mm')
   label((cx-14,cy+(c+.5)*side),(8-c) if bily_dole else (c+1),14,muted,anchor='mm')
 facts=x.get('facts')
 times=[0]
@@ -171,13 +171,13 @@ if STALA:
    im=Image.new('RGBA',(OUT_W,OUT_H));d=ImageDraw.Draw(im)
    asset=assets[0] if assets else None
    (None if CISTY else plan.append(dict(od=round(t,2),do=round(times[i+1] if i+1<len(times) else duration,2),typ='Stálé studio',podklad=asset)))
-   PX,PY,PW,PH=652,104,590,512          # panel v bezpečné zóně čistého obrazu (nahoře 100, dole 633)
+   PX,PY,PW,PH=(652,100,590,533) if SACHY else (652,104,590,512)          # panel v bezpečné zóně čistého obrazu (nahoře 100, dole 633)
    box(PX,PY,PX+PW,PY+PH,(255,255,255,176));box(PX,PY,PX+5,PY+PH,accent)
    if not SACHY:label((PX+30,PY+26),(names[cat]+('  /  '+x['misto'] if x.get('misto') else '')).upper(),19,accent,True,PW-60)
    if SACHY:
     # 2.57: šachy ve stálé skladbě – vpravo název pozice/zahájení, šachovnice a aktuální tah s popisem
-    label((PX+PW//2,PY+14),NAZEV,32,'#2F7BE0',True,PW-40,'mt')   # 2.58: název jen nahoře, větší a světlejší
-    SD=50;BX,BY=PX+(PW-8*SD)//2+8,PY+92
+    label((PX+PW//2,PY+8),NAZEV,32,'#2F7BE0',True,PW-40,'mt')   # 2.58: název jen nahoře, větší a světlejší
+    SD=55;BX,BY=PX+(PW-8*SD)//2+8,PY+80
     if lesson:
      board(min(i,4),BX,BY,SD)
      tah=['Výchozí postavení','1. e4','1. … e5','2. Jf3','2. … Jc6'][min(i,4)];pop=['','Bílý otevírá střed','Černý odpovídá symetricky','Útok na pěšce e5','Jezdec kryje pěšce e5'][min(i,4)]
@@ -185,7 +185,7 @@ if STALA:
      sn=uloha[0] if i==0 else uloha[min(i,len(uloha))-1]
      board_fen(sn['fen'],BX,BY,SD,[] if i==0 else sn['zvyraz'],x['sachy'].get('bily_dole',True))
      tah=sn['tah'] or 'Najděte tah';pop=sn['popis']
-    label((PX+PW//2,PY+58),tah+('  –  '+pop if pop else '')+('   ·   obtížnost '+str(x['sachy']['rating']) if (x.get('sachy') or {}).get('rating') else ''),20,SVMODRA,True,PW-40,'mt')
+    label((PX+PW//2,PY+48),tah+('  –  '+pop if pop else '')+('   ·   obtížnost '+str(x['sachy']['rating']) if (x.get('sachy') or {}).get('rating') else ''),20,SVMODRA,True,PW-40,'mt')
    y=0 if SACHY else para((PX+30,PY+62),x['title'],PW-60,32,3,True,TMODRA)
    if not SACHY:box(PX+30,y+10,PX+PW-30,y+12,'#c9d8ef');y+=30
    g=SKUP[min(i,len(SKUP)-1)] if SKUP else 0
