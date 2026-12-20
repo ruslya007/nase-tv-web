@@ -106,7 +106,10 @@ def main():
             for pokus in range(4):
                 seed = base + pokus * 7919
                 print(f"{t['id']} varianta {v} (seed {seed})...", flush=True)
-                im = generuj(prompty[(v - 1) % len(prompty)], seed, t.get("styl", SD["styl"]))
+                zab = SD.get("zabery") or [""]
+                # 2.64: pestrost – prompt (místo) × záběr (úhel, kompozice) se střídají, každá varianta má jiný seed
+                prompt = prompty[(v - 1) % len(prompty)] + ", " + zab[((v - 1) // len(prompty)) % len(zab)]
+                im = generuj(prompt, seed, t.get("styl", SD["styl"]))
                 if svetlost_ok(im):
                     break
                 print("  příliš tmavé, zkouším jiný seed", flush=True)

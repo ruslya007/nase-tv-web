@@ -9,9 +9,17 @@
   "cfg": 6.5,
   "sampler": "dpmpp_2m",
   "scheduler": "karras",
-  "variant": 3,
+  "variant": 30,
   "styl": ", bright daylight, white and light blue colour palette, soft high-key lighting, photorealistic, wide 16:9 background plate, empty space on the right half, no people",
-  "negativni": "flag, national flag, castle, prague castle, cathedral skyline, text, letters, logo, watermark, signature, person, people, face, crowd, portrait, hands, dark, night, black background, gloomy, nsfw"
+  "negativni": "flag, national flag, castle, prague castle, cathedral skyline, text, letters, logo, watermark, signature, person, people, face, crowd, portrait, hands, dark, night, black background, gloomy, nsfw",
+  "zabery": [
+   "wide establishing shot",
+   "medium shot, slightly elevated angle",
+   "close-up detail with shallow depth of field",
+   "low angle view",
+   "panoramic composition with soft perspective",
+   "view from the left side, diagonal composition"
+  ]
  },
  "zakazane_soubory": [
   "domaci.jpg",
@@ -39,7 +47,7 @@
     "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, Viennese baroque palace interior with a chess table by tall windows",
     "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, tropical convention centre with palm trees, Baguio, Philippines"
    ],
-   "variant": 6,
+   "variant": 36,
    "styl": ", wide 16:9 background illustration, empty space on the right half, no people, no text"
   },
   {
