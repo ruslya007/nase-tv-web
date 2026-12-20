@@ -140,6 +140,7 @@ def zpracuj(e,x):
  if CHYBY.pop(e['key'],None):uloz_chyby()
  with L:e.update(z);e['stav']='hotovo';S['aktualni']=None
  log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s (hlas {z['casy']['hlas']} s, render a střih {z['casy']['render']} s, střih {z['strih'].upper()}{', + čistý obraz pro web' if web else ''})")
+VERZE_OBRAZU='2.53 meritko '+os.getenv('NTV_MERITKO','0.65')
 def fronta_studia():
  """2.51: zprávy, které majitel ve Studiu poslal k výrobě videa (s vybranou moderátorkou). Bez klíče nebo sítě = prázdná fronta."""
  import urllib.request as ur
@@ -163,7 +164,8 @@ def cycle(items,vse):
  D=denik();fr=[]
  for x in items:
   # 2.51: zpráva z fronty Studia má v klíči i moderátorku (jiná moderátorka = nové video, staré se nepoužije)
-  key=x['id']+'-'+hashlib.sha256((x['title']+'\n'+x['text']+('\n'+x['host'] if x.get('_fronta') else '')).encode()).hexdigest()[:12]
+  # 2.53: VERZE_OBRAZU v klíči – po změně vzhledu (menší moderátorka) se videa vyrobí a nahrají znovu
+  key=x['id']+'-'+hashlib.sha256((VERZE_OBRAZU+'\n'+x['title']+'\n'+x['text']+('\n'+x['host'] if x.get('_fronta') else '')).encode()).hexdigest()[:12]
   e={'key':key,'id':x['id'],'title':x['title'],'host':x['host'],'c':x.get('c',''),'ts':x.get('ts'),'znaky':len(x['title'])+len(x['text']),'stav':'ceka','duvod':None,'fronta':bool(x.get('_fronta'))}
   r=duvod(x);dest=Path('vystup')/(key+'.mp4')
   if r:e['stav']='preskoceno';e['duvod']=r
