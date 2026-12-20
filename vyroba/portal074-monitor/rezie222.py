@@ -197,7 +197,10 @@ def planuj(clanek, delka, zacatky_vet, intervaly_studia, portret_do_pasu, host=N
     if "pohyb_tela" in clanek and _cislo(clanek["pohyb_tela"]):
         pohyb = max(0.0, min(1.0, float(clanek["pohyb_tela"]))); duvody.append("pohyb těla: ruční pokyn")
     okraj = 65.0 if portret_do_pasu else 0.0
-    return {"verze": "2.22", "profil": pk, "zabery_studia": zab, "kamery": kam, "pohyb_tela": pohyb,
+    # 2.43: příchod moderátorky ke stolu na začátku dlouhých pořadů (provede se jen u celé postavy, viz scena230)
+    prichod = bool(delka >= 30 and P["jerab"] and "zabery_studia" not in clanek)
+    if prichod: duvody.append("0.0 s: příchod ke stolu (jen celá postava)")
+    return {"verze": "2.22", "profil": pk, "prichod": prichod, "zabery_studia": zab, "kamery": kam, "pohyb_tela": pohyb,
             "horni_okraj": okraj, "portret_do_pasu": bool(portret_do_pasu), "duvody": duvody, "varovani": varovani}
 
 

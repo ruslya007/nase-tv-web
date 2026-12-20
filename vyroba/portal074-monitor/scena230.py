@@ -20,8 +20,21 @@ def nacti_studio(cesta=STUDIO):
     return kamery, d.get("objects", [])
 
 
-def scena_z_planu(plan, delka, host="tereza", studio=STUDIO, stena=None):
-    """plan = výstup rezie222.planuj; vrací ověřený projekt production230 (+ studio objekty a detail záběry)."""
+PRICHOD = dict(start=[-2.4, 0.0, -1.25], delka=2.5)   # 2.43: příchod zleva ke stolu (jen celá postava)
+
+
+def stena_v_case(vrstvy, t):
+    """2.43: grafika výroby (vrstvy rezie29 [{soubor, od, do}]) platná v čase t pro mediální stěnu."""
+    for v in vrstvy or []:
+        if not (isinstance(v, dict) and isinstance(v.get("soubor"), str) and all(isinstance(v.get(k), (int, float)) for k in ("od", "do"))):
+            raise ValueError("vrstvy: [{soubor, od, do}]")
+    platne = [v for v in vrstvy or [] if v["od"] <= t < v["do"]]
+    return platne[-1]["soubor"] if platne else None
+
+
+def scena_z_planu(plan, delka, host="tereza", studio=STUDIO, stena=None, vrstvy=None, cela_postava=False):
+    """plan = výstup rezie222.planuj; vrací ověřený projekt production230 (+ studio objekty a detail záběry).
+    vrstvy: grafika výroby pro mediální stěnu; cela_postava: portrét celé postavy → smí se plánovat příchod (dráha)."""
     if not (isinstance(delka, (int, float)) and delka > 0): raise ValueError("délka")
     kamery, objekty = nacti_studio(studio)
     osa = [k for k in plan.get("kamery", []) if k["od"] < delka] or [{"od": 0.0, "kamera": "front", "prechod": "strih"}]
@@ -33,10 +46,16 @@ def scena_z_planu(plan, delka, host="tereza", studio=STUDIO, stena=None):
         if konec <= k["od"]: continue
         s = {"start": float(k["od"]), "end": float(konec), "camera": k["kamera"], "transition": k.get("prechod", "strih"),
              "actors": [{"id": host, "position": list(POZICE), "yaw": 0}]}
-        if k["kamera"] == "wall" or stena: s["wall"] = {"asset": stena}
+        grafika = stena_v_case(vrstvy, float(k["od"])) if vrstvy else stena
+        if k["kamera"] == "wall" or grafika: s["wall"] = {"asset": grafika}
         shots.append(s)
     shots[0]["start"] = 0.0; shots[-1]["end"] = float(delka)
     for a, b in zip(shots, shots[1:]): b["start"] = a["end"]
+    # 2.43: příchod ke stolu – jen u celé postavy (poprsí by „plulo“ vzduchem) a jen když ho režie naplánovala
+    if plan.get("prichod") and cela_postava:
+        s0 = shots[0]; d = min(PRICHOD["delka"], s0["end"] - s0["start"])
+        for a in s0["actors"]:
+            a["track"] = [{"time": 0.0, "position": list(PRICHOD["start"])}, {"time": round(d, 3), "position": list(POZICE)}]
     projekt = {"version": 1, "format": FORMAT.get(plan.get("profil"), "news"), "duration": float(delka),
                "actors": {host: {"asset": None, "portrait": f"moderatorky/{host}/portret.png"}}, "cameras": kamery, "shots": shots,
                "studio": {"objects": objekty}, "detail": plan.get("zabery_studia", []), "rezie": {"profil": plan.get("profil"), "duvody": plan.get("duvody", [])}}

@@ -32,6 +32,10 @@ def validate(project):
         if not isinstance(shot["camera"],str) or shot["camera"] not in cameras: raise ValueError("camera reference")
         for actor in shot.get("actors",[]):
             if not isinstance(actor["id"],str) or actor["id"] not in actors or not vector(actor["position"],3) or not number(actor.get("yaw",0)): raise ValueError("actor reference or transform")
+            if "track" in actor:   # 2.43: dráha herce v čase záběru (stejná pravidla jako scena238.rs over_drahu)
+                tr=actor["track"]
+                if not isinstance(tr,list) or len(tr)<2 or not all(isinstance(k,dict) and number(k.get("time")) and vector(k.get("position"),3) for k in tr): raise ValueError("track")
+                if any(k["time"]<0 or k["time"]>b-a+1e-9 for k in tr) or any(q["time"]<=p["time"] for p,q in zip(tr,tr[1:])): raise ValueError("track timing")
         last=b
     if last!=duration: raise ValueError("incomplete timeline")
     return project

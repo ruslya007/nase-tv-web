@@ -69,3 +69,36 @@ class Gpu242(unittest.TestCase):
             r = subprocess.run([os.environ["SCENA238"], root / "scene.json", root, root / "out.mp4", "10"], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr[-800:])
             self.assertIn("mae=", r.stderr)
+
+
+class Pohyb243(unittest.TestCase):
+    """2.43: herec se posouvá po dráze; CPU reference = GPU (compare); poloha v prvním a posledním snímku."""
+    def test_draha_compare(self):
+        import os, subprocess
+        if not os.environ.get("SCENA238") or os.environ.get("NTV_SCENE") != "compare":
+            self.skipTest("spouští Test241.cmd (NTV_SCENE=compare, SCENA238)")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            d = root / "moderatorky" / "tereza"; d.mkdir(parents=True)
+            Image.new("RGB", (64, 64), (230, 20, 20)).save(d / "portret.png")
+            Image.new("L", (64, 64), 255).save(d / "maska.png")
+            studio = json.loads((Path(__file__).resolve().parent / "ntv-render/studios/news30.json").read_text(encoding="utf-8"))
+            cams = {c["id"]: {k: c[k] for k in ("position", "target", "fov")} for c in studio["cameras"]}
+            scene = {"version": 1, "format": "news", "duration": 1.0, "cameras": cams, "studio": {"objects": studio["objects"]},
+                     "actors": {"tereza": {"portrait": "moderatorky/tereza/portret.png"}},
+                     "shots": [{"start": 0, "end": 1.0, "camera": "wide",
+                                "actors": [{"id": "tereza", "position": [-2.4, 0, -1.25], "yaw": 0,
+                                            "track": [{"time": 0, "position": [-2.4, 0, -1.25]}, {"time": 1.0, "position": [0, 0, -1.25]}]}]}]}
+            (root / "scene.json").write_text(json.dumps(scene), encoding="utf-8")
+            out = root / "out.mp4"
+            r = subprocess.run([os.environ["SCENA238"], root / "scene.json", root, out, "10"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr[-800:])
+            xs = []
+            for n in (0, 9):
+                raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(out), "-vf", f"select=eq(n\\,{n})", "-frames:v", "1",
+                                               "-f", "rawvideo", "-pix_fmt", "rgb24", "-"])
+                img = Image.frombytes("RGB", (1920, 1080), raw)
+                red = [x for x in range(0, 1920, 4) for y in range(300, 800, 8) if (lambda p: p[0] > 170 and p[1] < 90)(img.getpixel((x, y)))]
+                self.assertTrue(red, f"herec není vidět ve snímku {n}")
+                xs.append(sum(red) / len(red))
+            self.assertLess(xs[0], 900); self.assertGreater(xs[1], xs[0] + 250)   # zleva ke středu

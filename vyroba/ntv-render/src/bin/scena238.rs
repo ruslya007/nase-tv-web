@@ -30,7 +30,32 @@ struct Camera { position: V, target: V, fov: f64 }
 #[derive(Deserialize)]
 struct Actor { portrait: String }
 #[derive(Deserialize)]
-struct Placement { id: String, position: V }
+struct Placement { id: String, position: V, #[serde(default)] track: Option<Vec<Key>> }
+/// 2.43: klíč dráhy herce v čase záběru (s od začátku záběru), poloha v metrech (Y nahoru)
+#[derive(Deserialize, Clone, Copy)]
+struct Key { time: f64, position: V }
+
+/// Ověří dráhu: aspoň 2 klíče, konečná čísla, ostře rostoucí čas v rozsahu záběru.
+fn over_drahu(track: &[Key], delka: f64) -> Result<()> {
+    if track.len() < 2 { return Err("Dráha herce: aspoň 2 klíče".into()); }
+    for k in track {
+        if !k.time.is_finite() || k.position.iter().any(|v| !v.is_finite()) { return Err("Dráha herce: neplatné číslo".into()); }
+        if k.time < 0. || k.time > delka + 1e-9 { return Err("Dráha herce: čas mimo záběr".into()); }
+    }
+    if track.windows(2).any(|w| w[1].time <= w[0].time) { return Err("Dráha herce: čas musí ostře růst".into()); }
+    Ok(())
+}
+
+/// Poloha na dráze v čase t (smoothstep mezi klíči, mimo rozsah krajní klíč) – shodně s motion230.py.
+fn na_draze(track: &[Key], t: f64) -> V {
+    if t <= track[0].time { return track[0].position; }
+    let posledni = track[track.len()-1];
+    if t >= posledni.time { return posledni.position; }
+    let i = track.windows(2).position(|w| w[0].time <= t && t < w[1].time).unwrap_or(0);
+    let (a,b) = (track[i], track[i+1]);
+    let u = (t-a.time)/(b.time-a.time); let e = u*u*(3.-2.*u);
+    std::array::from_fn(|j| a.position[j]+(b.position[j]-a.position[j])*e)
+}
 #[derive(Deserialize)]
 struct Wall { asset: Option<String> }
 #[derive(Deserialize)]
@@ -140,6 +165,8 @@ impl Block {
 }
 
 struct Panel {
+    /// 2.43: výška středu plochy nad polohou herce (pro posun po dráze)
+    lift: f64,
     /// 2.42: generace obsahu textury – GPU nahrává jen při změně
     ver: u64,
     billboard: bool,
@@ -211,7 +238,7 @@ fn load_panels(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<Panel>> {
     if let Some(name) = shot.wall.as_ref().and_then(|w| w.asset.as_ref()) {
         let wall = scene.studio.objects.iter().find(|b| b.id=="wall").ok_or("Missing wall")?;
         panels.push(Panel {
-            ver:0, billboard:false, center:add(wall.center,[0.,0.,wall.size[2]/2.+0.02]),
+            lift:0., ver:0, billboard:false, center:add(wall.center,[0.,0.,wall.size[2]/2.+0.02]),
             normal:[0.,0.,1.], right:[1.,0.,0.], width:5., height:2.8,
             image:asset(root,Path::new(name))?,
         });
@@ -232,7 +259,7 @@ fn load_panels(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<Panel>> {
         let bottom = 1.15-(height-0.75).max(0.);
         let center = add(a.position,[0.,bottom+height/2.,0.]);
         let normal = [0.,0.,1.];
-        panels.push(Panel { ver:0, billboard:true, center, normal, right:cross(UP,normal), width, height, image });
+        panels.push(Panel { lift:bottom+height/2., ver:0, billboard:true, center, normal, right:cross(UP,normal), width, height, image });
     }
     Ok(panels)
 }
@@ -353,6 +380,8 @@ fn main() -> Result<()> {
         for (shot,n) in scene.shots.iter().zip(counts) {
             let to = *scene.cameras.get(&shot.camera).ok_or("Unknown camera")?;
             let from = previous.unwrap_or(to);
+            for a in &shot.actors { if let Some(tr) = &a.track { over_drahu(tr, shot.end-shot.start)?; } }
+            let pohyb = shot.actors.iter().any(|a| a.track.is_some());
             let mut panels = load_panels(&scene,shot,&root)?;
             if let Some(g) = gpu.as_mut() { g.zneplatni(); }   // nové obrázky mohou dostat stejnou adresu v paměti
             // load_panels appends actors in shot order after the optional wall.
@@ -376,7 +405,15 @@ fn main() -> Result<()> {
                     }
                     panels[index].ver += 1;
                 }
-                let novy = active.is_some() || cached != Some(cam);
+                // 2.43: posun herců po dráze (čas záběru); pohyblivý záběr se vždy renderuje znovu
+                for (j,a) in shot.actors.iter().enumerate() {
+                    if let Some(tr) = &a.track {
+                        let p = na_draze(tr, frame as f64 / fps as f64 - shot.start);
+                        let panel = &mut panels[offset+j];
+                        panel.center = [p[0], p[1]+panel.lift, p[2]];
+                    }
+                }
+                let novy = active.is_some() || pohyb || cached != Some(cam);
                 if novy {
                     image = render(&scene,cam,&mut panels,gpu.as_mut(),&konfig.gpu)?;
                     cached = Some(cam);   // 2.41b: cache i v režimu cpu/gpu (dřív jen compare → render každého snímku)
@@ -416,6 +453,19 @@ fn main() -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn draha_hercu() {
+        let tr = [Key{time:0.,position:[0.,0.,0.]}, Key{time:2.,position:[2.,0.,-1.]}];
+        assert!(over_drahu(&tr, 2.).is_ok());
+        assert_eq!(na_draze(&tr,-1.), [0.,0.,0.]);
+        assert_eq!(na_draze(&tr,1.), [1.,0.,-0.5]);
+        assert_eq!(na_draze(&tr,5.), [2.,0.,-1.]);
+        assert!(over_drahu(&tr[..1], 2.).is_err());
+        assert!(over_drahu(&[tr[1],tr[0]], 2.).is_err());
+        assert!(over_drahu(&tr, 1.).is_err());
+        assert!(over_drahu(&[tr[0],Key{time:1.,position:[f64::NAN,0.,0.]}], 2.).is_err());
+    }
+
     use super::*;
 
     #[test]

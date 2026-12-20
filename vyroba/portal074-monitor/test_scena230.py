@@ -42,3 +42,30 @@ class Odolnost230(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Pohyb243(unittest.TestCase):
+    def plan(self):
+        return rezie222.planuj({"c": "domaci", "title": "A", "text": "B. C. D. E."}, 40, [0.3, 5, 10, 20], [[0, 40]], True)
+
+    def test_prichod_jen_cela_postava(self):
+        p = self.plan(); self.assertTrue(p["prichod"])
+        bez = scena230.scena_z_planu(p, 40)
+        self.assertFalse(any("track" in a for s in bez["shots"] for a in s["actors"]))
+        s = scena230.scena_z_planu(p, 40, cela_postava=True)
+        tr = s["shots"][0]["actors"][0]["track"]
+        self.assertEqual(tr[0]["position"], [-2.4, 0.0, -1.25]); self.assertEqual(tr[-1]["position"], [0.0, 0.0, -1.25])
+
+    def test_track_validace(self):
+        s = scena230.scena_z_planu(self.plan(), 40, cela_postava=True)
+        s["shots"][0]["actors"][0]["track"][1]["time"] = 999
+        with self.assertRaises(ValueError): production230.validate(s)
+        s["shots"][0]["actors"][0]["track"] = [{"time": 0, "position": [0, 0, 0]}]
+        with self.assertRaises(ValueError): production230.validate(s)
+
+    def test_stena_z_vrstev(self):
+        v = [{"soubor": "cisty0.png", "od": 0, "do": 6}, {"soubor": "cisty1.png", "od": 6, "do": 41}]
+        s = scena230.scena_z_planu(self.plan(), 40, vrstvy=v)
+        self.assertEqual(s["shots"][0]["wall"]["asset"], "cisty0.png")
+        self.assertTrue(all(sh["wall"]["asset"] in ("cisty0.png", "cisty1.png") for sh in s["shots"]))
+        with self.assertRaises(ValueError): scena230.stena_v_case([{"soubor": 1}], 0)

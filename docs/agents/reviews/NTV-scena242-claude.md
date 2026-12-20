@@ -33,3 +33,16 @@ Postup (pokyn správce): každá změna 2× prošla – jako senior programátor
 
 ## Na RTX (správce): Test238.cmd → Test241.cmd → Test-221.cmd
 Ve výpisu musí být „OpenGL NVIDIA…“ a „kodek h264_nvenc“. Zapsat FPS (řádek „gpu h264_nvenc: … fps“) a VRAM.
+
+## 2.43 – pohyb postav po dráze a grafika výroby na mediální stěně
+- Formát scény: herec v záběru může mít `track: [{time, position}]` (čas od začátku záběru, metry). Ověření shodně
+  v Pythonu (production230) i Rustu (`over_drahu`: ≥ 2 klíče, konečná čísla, ostře rostoucí čas v rozsahu záběru).
+- scena238 (CPU i GPU): poloha každý snímek `na_draze` (smoothstep, shodně s motion230.py); záběr s pohybem se
+  renderuje každý snímek (mezipaměť podle kamery by jinak pohyb zastavila); billboard se dál natáčí ke kameře.
+- rezie222: `prichod` (dlouhé pořady s jeřábem, bez ručních záběrů). scena230 ho provede **jen pro celou postavu**
+  (`cela_postava=True`) – poprsí za stolem by „plulo“ vzduchem; dnešní portréty jsou poprsí, proto se nepoužije.
+- scena230 `vrstvy=[{soubor, od, do}]` (grafika rezie29) → mediální stěna každého záběru dostane grafiku platnou v jeho
+  začátku (`stena_v_case`).
+- Testy: Rust `draha_hercu` (2/2), Python 30/30 (+3 pohyb/stěna), render 24/24 v cpu/compare/gpu včetně nového testu
+  dráhy v režimu compare (herec zleva ke středu, CPU = GPU).
+- Skutečná chůze (kroky, kostra) vyžaduje celopostavový model – další etapa (glTF + skinning na GPU).
