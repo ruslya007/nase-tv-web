@@ -73,7 +73,7 @@ fn trajectory_midpoint(){
 
 fn wireframe(c:&Camera,objects:&[Object])->String{
     use std::fmt::Write;
-    let mut svg=String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#101c29"/>"##);
+    let mut svg=String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#eef4fb"/>"##);
     for o in objects{
         let points:Vec<_>=(0..8).map(|i|{
             let p=std::array::from_fn(|j|o.center[j]+o.size[j]*if i&(1<<j)==0 {-0.5}else{0.5});
@@ -92,7 +92,7 @@ fn wireframe(c:&Camera,objects:&[Object])->String{
 
 fn solid(c:&Camera,objects:&[Object])->String{
     use std::fmt::Write;
-    let mut svg=String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#101c29"/>"##);
+    let mut svg=String::from(r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720"><rect width="1280" height="720" fill="#eef4fb"/>"##);
     let Some(f)=unit(sub(c.target,c.position)) else{return svg+"</svg>";};
     let mut faces=Vec::new();
     for o in objects{
@@ -103,7 +103,7 @@ fn solid(c:&Camera,objects:&[Object])->String{
             let points:Option<Vec<_>>=ids.iter().map(|&i|project(c,vertices[i],16./9.)).collect();
             if let Some(points)=points{
                 let depth=dot(sub(center,c.position),f);
-                let light=0.35+0.65*dot(n,unit([0.4,1.,0.6]).unwrap()).max(0.);
+                let light=0.82+0.18*dot(n,unit([0.4,1.,0.6]).unwrap()).max(0.);
                 let rgb=o.color.map(|v|(v.clamp(0.,1.)*light*255.) as u8);
                 faces.push((depth,points,rgb));
             }

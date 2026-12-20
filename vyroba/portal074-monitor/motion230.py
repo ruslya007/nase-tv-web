@@ -2,6 +2,8 @@
 import math
 def interpolate(keys,t):
     if not keys: raise ValueError("empty track")
+    if not isinstance(t,(int,float)) or not math.isfinite(t): raise ValueError("time")
+    if any(not isinstance(k,dict) or not isinstance(k.get("time"),(int,float)) or not isinstance(k.get("position"),list) for k in keys): raise ValueError("invalid track")
     if any(not math.isfinite(k["time"]) or len(k["position"])!=3 or not all(math.isfinite(v) for v in k["position"]) or not math.isfinite(k.get("yaw",0)) for k in keys): raise ValueError("invalid track")
     if any(b["time"]<=a["time"] for a,b in zip(keys,keys[1:])): raise ValueError("unordered track")
     if t<=keys[0]["time"]: return dict(keys[0])

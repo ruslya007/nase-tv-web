@@ -9,3 +9,9 @@ class DirectorTests(unittest.TestCase):
     def test_invalid(self):
         for a in [[{"od":0,"detail":True,"rect":[0,0,2000,720]}],[{"od":0,"detail":True},{"od":.1,"detail":False}]]:
             with self.assertRaises(ValueError):validate(a)
+
+
+class RubrikaTests(unittest.TestCase):
+    def test_rubrika_c(self):
+        from director221 import direct
+        self.assertEqual(direct({"c": "sport"}, 20), [{"od": 0, "detail": False}])

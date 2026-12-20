@@ -19,7 +19,7 @@ def validate(shots):
 def direct(article,duration):
     if "zabery_studia" in article: return validate(article["zabery_studia"])
     if duration<8: return []
-    kind=str(article.get("porad","")).lower()
+    kind=str(article.get("porad") or article.get("c") or "").lower()  # 2.21b: skutečné zprávy mají rubriku v "c"
     if kind in ("rozhovor","mimoradne","mimořádné zprávy"):
         return validate([{"od":0,"detail":True},{"od":round(duration*.4,2),"detail":False}])
     if kind in ("sachy","šachy","pocasi","počasí","ekonomika","sport"):
