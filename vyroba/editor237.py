@@ -1,6 +1,7 @@
 """FreeCZTV 2.37 – local script and camera editor."""
 import json
 import sys
+import os
 import subprocess
 import tempfile
 from copy import deepcopy
@@ -108,7 +109,9 @@ def main():
         work = tempfile.TemporaryDirectory()
         scene_file = Path(work.name) / "scene.json"
         save(scene_file, doc["scene"])
-        process = subprocess.Popen([binary, scene_file, base, path, str(doc["fps"])])
+        # 2.42: výslovně režim GPU a konfigurace renderu (scena238 nemá výchozí hodnoty)
+        env = dict(os.environ, NTV_SCENE="gpu", NTV_RENDER=str(base / "production" / "render242.json"))
+        process = subprocess.Popen([binary, scene_file, base, path, str(doc["fps"])], env=env)
         render_button.configure(state="disabled")
         status.set("Probíhá testovací render bez zvuku…")
 

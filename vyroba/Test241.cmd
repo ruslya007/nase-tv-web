@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+set "NTV_RENDER=%CD%\production\render242.json"
 set "PY=portal074-monitor\.venv25\Scripts\python.exe"
 set "SCENA238=%CD%\ntv-render\target\release\scena238.exe"
 cargo build --manifest-path ntv-render\Cargo.toml --release --features portable --bin scena238

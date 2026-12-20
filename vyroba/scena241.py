@@ -64,8 +64,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("scene", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--mode", choices=["cpu", "compare", "gpu"], default="compare")
-    parser.add_argument("--fps", type=int, default=50)
+    parser.add_argument("--mode", choices=["cpu", "compare", "gpu"], required=True)
+    parser.add_argument("--fps", type=int, required=True)
+    parser.add_argument("--konfig", type=Path, required=True, help="production/render242.json")
     parser.add_argument("--speaker")
     parser.add_argument("--source", type=Path)
     args = parser.parse_args()
@@ -73,6 +74,7 @@ if __name__ == "__main__":
         parser.error("--speaker a --source patří k sobě")
     binary = BASE / "ntv-render/target/release" / ("scena238.exe" if os.name == "nt" else "scena238")
     os.environ["NTV_SCENE"] = args.mode
+    os.environ["NTV_RENDER"] = str(args.konfig.resolve(strict=True))
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp).resolve()
         stage(json.loads(args.scene.read_text(encoding="utf-8-sig")), BASE, work)

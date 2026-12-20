@@ -41,6 +41,68 @@ struct Shot {
     wall: Option<Wall>,
 }
 
+/// 2.42: výslovná konfigurace renderu (production/render242.json); všechny klíče povinné.
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Barvy { pub colorspace: String, pub color_primaries: String, pub color_trc: String, pub color_range: String }
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Obraz { pub sirka: usize, pub vyska: usize, pub pix_fmt: String, pub barvy: Barvy }
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct GpuNast { pub opengl: String, pub max_ploch: usize, pub max_kvadru: usize, pub filtr_textur: String, pub okraj_vlasu_texelu: f64 }
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Nvenc { pub kodek: String, pub preset: String, pub tune: String, pub profile: String, pub rc: String,
+    pub cq: u32, pub b: String, pub maxrate: String, pub bufsize: String, pub bf: u32, pub gop_sekund: u32, pub spatial_aq: u32 }
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct X264 { pub kodek: String, pub preset: String, pub profile: String, pub crf: u32, pub bf: u32, pub gop_sekund: u32 }
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Porovnani { pub max_mae: f64 }
+#[derive(Deserialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct Konfig { pub verze: u32, pub popis: String, pub obraz: Obraz, pub gpu: GpuNast, pub nvenc: Nvenc, pub x264: X264,
+    pub kodek: String, pub porovnani: Porovnani }
+
+impl Konfig {
+    pub fn nacti(cesta: &Path) -> Result<Self> {
+        let k: Konfig = serde_json::from_slice(&fs::read(cesta).map_err(|e| format!("Konfigurace {}: {e}", cesta.display()))?)?;
+        if k.verze != 1 { return Err("render242.json: verze musí být 1".into()); }
+        if (k.obraz.sirka, k.obraz.vyska) != (W, H) { return Err("render242.json: obraz musí být 1920×1080 (pevné rozlišení scény)".into()); }
+        if k.gpu.opengl != "3.3 core" { return Err("render242.json: gpu.opengl musí být \"3.3 core\"".into()); }
+        if !(1..=4).contains(&k.gpu.max_ploch) || !(1..=32).contains(&k.gpu.max_kvadru) { return Err("render242.json: limity GPU mimo rozsah (plochy 1–4, kvádry 1–32)".into()); }
+        if !["linear","nearest"].contains(&k.gpu.filtr_textur.as_str()) { return Err("render242.json: filtr_textur linear|nearest".into()); }
+        if !(0.0..=8.0).contains(&k.gpu.okraj_vlasu_texelu) { return Err("render242.json: okraj_vlasu_texelu 0–8".into()); }
+        if !["auto_nvenc","nvenc","x264"].contains(&k.kodek.as_str()) { return Err("render242.json: kodek auto_nvenc|nvenc|x264".into()); }
+        if k.nvenc.kodek != "h264_nvenc" || k.x264.kodek != "libx264" { return Err("render242.json: kodeky h264_nvenc a libx264".into()); }
+        if !(0.0..=255.0).contains(&k.porovnani.max_mae) { return Err("render242.json: max_mae 0–255".into()); }
+        Ok(k)
+    }
+    /// Úplné výstupní parametry FFmpeg pro zvolený kodek (nic se nenechává na výchozím nastavení FFmpeg).
+    pub fn ffmpeg_vystup(&self, nvenc: bool, fps: u32) -> Vec<String> {
+        let o = &self.obraz;
+        let mut a: Vec<String> = if nvenc {
+            let n = &self.nvenc;
+            vec!["-c:v".into(), n.kodek.clone(), "-preset".into(), n.preset.clone(), "-tune".into(), n.tune.clone(),
+                 "-profile:v".into(), n.profile.clone(), "-rc".into(), n.rc.clone(), "-cq".into(), n.cq.to_string(),
+                 "-b:v".into(), n.b.clone(), "-maxrate".into(), n.maxrate.clone(), "-bufsize".into(), n.bufsize.clone(),
+                 "-bf".into(), n.bf.to_string(), "-g".into(), (n.gop_sekund*fps).to_string(), "-spatial-aq".into(), n.spatial_aq.to_string()]
+        } else {
+            let x = &self.x264;
+            vec!["-c:v".into(), x.kodek.clone(), "-preset".into(), x.preset.clone(), "-profile:v".into(), x.profile.clone(),
+                 "-crf".into(), x.crf.to_string(), "-bf".into(), x.bf.to_string(), "-g".into(), (x.gop_sekund*fps).to_string()]
+        };
+        // RGB (plný rozsah) → YUV s maticí BT.709 a omezeným rozsahem výslovně; jinak swscale použije BT.601
+        a.extend(["-vf".into(), format!("scale=out_color_matrix={}:out_range={}", o.barvy.colorspace, o.barvy.color_range),
+                  "-pix_fmt".into(), o.pix_fmt.clone(), "-colorspace".into(), o.barvy.colorspace.clone(),
+                  "-color_primaries".into(), o.barvy.color_primaries.clone(), "-color_trc".into(), o.barvy.color_trc.clone(),
+                  "-color_range".into(), o.barvy.color_range.clone(), "-r".into(), fps.to_string(), "-fps_mode".into(), "cfr".into()]);
+        a
+    }
+}
+
 fn add(a: V, b: V) -> V { std::array::from_fn(|i| a[i]+b[i]) }
 fn sub(a: V, b: V) -> V { std::array::from_fn(|i| a[i]-b[i]) }
 fn mul(a: V, k: f64) -> V { a.map(|x| x*k) }
@@ -78,11 +140,13 @@ impl Block {
 }
 
 struct Panel {
+    /// 2.42: generace obsahu textury – GPU nahrává jen při změně
+    ver: u64,
     billboard: bool,
     center: V, normal: V, right: V, width: f64, height: f64, image: RgbaImage,
 }
 impl Panel {
-    fn hit(&self, origin: V, ray: V) -> Option<(f64, [u8;4])> {
+    fn hit(&self, origin: V, ray: V, k: &GpuNast) -> Option<(f64, [u8;4])> {
         let denom = dot(ray,self.normal);
         if denom >= -1e-9 { return None; }
         let t = dot(sub(self.center,origin),self.normal)/denom;
@@ -91,9 +155,36 @@ impl Panel {
         let u = 0.5+dot(p,self.right)/self.width;
         let v = 0.5-p[1]/self.height;
         if !(0.0..1.0).contains(&u) || !(0.0..1.0).contains(&v) { return None; }
-        Some((t,self.image.get_pixel((u*self.image.width() as f64) as u32,
-                                     (v*self.image.height() as f64) as u32).0))
+        Some((t,vzorek(&self.image,u,v,k)))
     }
+}
+
+/// 2.42: vzorkování textury stejně jako shader scene.frag (CLAMP_TO_EDGE, nearest|linear) + okraj vlasů:
+/// u poloprůhledných texelů se barva bere o `okraj_vlasu_texelu` blíž ke středu plochy (bez světlého lemu pozadí).
+pub fn vzorek(img: &RgbaImage, u: f64, v: f64, k: &GpuNast) -> [u8;4] {
+    let (w,h) = (img.width() as f64, img.height() as f64);
+    let tex = |u: f64, v: f64| -> [f64;4] {
+        if k.filtr_textur == "nearest" {
+            let x = ((u*w).floor().clamp(0.,w-1.)) as u32; let y = ((v*h).floor().clamp(0.,h-1.)) as u32;
+            return img.get_pixel(x,y).0.map(|c| c as f64);
+        }
+        let (fx,fy) = (u*w-0.5, v*h-0.5);
+        let (x0,y0) = (fx.floor(), fy.floor()); let (ax,ay) = (fx-x0, fy-y0);
+        let p = |x: f64, y: f64| img.get_pixel(x.clamp(0.,w-1.) as u32, y.clamp(0.,h-1.) as u32).0.map(|c| c as f64);
+        let (a,b,c,d) = (p(x0,y0),p(x0+1.,y0),p(x0,y0+1.),p(x0+1.,y0+1.));
+        std::array::from_fn(|i| (a[i]*(1.-ax)+b[i]*ax)*(1.-ay)+(c[i]*(1.-ax)+d[i]*ax)*ay)
+    };
+    let mut c = tex(u,v);
+    let alfa = c[3].round();
+    if k.okraj_vlasu_texelu > 0. && alfa > 0. && alfa < 255. {
+        let (dx,dy) = ((0.5-u)*w, (0.5-v)*h); let n = (dx*dx+dy*dy).sqrt();
+        if n > 1e-9 {
+            let s = k.okraj_vlasu_texelu/n;
+            let vnitrni = tex(u+dx*s/w, v+dy*s/h);
+            c = [vnitrni[0],vnitrni[1],vnitrni[2],c[3]];
+        }
+    }
+    c.map(|x| x.round().clamp(0.,255.) as u8)
 }
 
 fn asset(root: &Path, name: &Path) -> Result<RgbaImage> {
@@ -120,7 +211,7 @@ fn load_panels(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<Panel>> {
     if let Some(name) = shot.wall.as_ref().and_then(|w| w.asset.as_ref()) {
         let wall = scene.studio.objects.iter().find(|b| b.id=="wall").ok_or("Missing wall")?;
         panels.push(Panel {
-            billboard:false, center:add(wall.center,[0.,0.,wall.size[2]/2.+0.02]),
+            ver:0, billboard:false, center:add(wall.center,[0.,0.,wall.size[2]/2.+0.02]),
             normal:[0.,0.,1.], right:[1.,0.,0.], width:5., height:2.8,
             image:asset(root,Path::new(name))?,
         });
@@ -141,12 +232,12 @@ fn load_panels(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<Panel>> {
         let bottom = 1.15-(height-0.75).max(0.);
         let center = add(a.position,[0.,bottom+height/2.,0.]);
         let normal = [0.,0.,1.];
-        panels.push(Panel { billboard:true, center, normal, right:cross(UP,normal), width, height, image });
+        panels.push(Panel { ver:0, billboard:true, center, normal, right:cross(UP,normal), width, height, image });
     }
     Ok(panels)
 }
 
-fn render(scene: &Scene, cam: Camera, panels: &mut [Panel], gpu: Option<&gpu241::Gpu>) -> Result<Vec<u8>> {
+fn render(scene: &Scene, cam: Camera, panels: &mut [Panel], gpu: Option<&mut gpu241::Gpu>, k: &GpuNast) -> Result<Vec<u8>> {
     let eye = cam.position;
     let forward = unit(sub(cam.target,eye))?;
     let right = unit(cross(forward,UP))?;
@@ -159,6 +250,7 @@ fn render(scene: &Scene, cam: Camera, panels: &mut [Panel], gpu: Option<&gpu241:
         panel.right = cross(UP,panel.normal);
     }
     if let Some(device)=gpu { return device.draw(scene,cam,panels); }
+    if panels.len() > k.max_ploch || scene.studio.objects.len() > k.max_kvadru { return Err("Překročen limit ploch/kvádrů z render242.json".into()); }
     let mut pixels = Vec::with_capacity(W*H*3);
     let mut layers = Vec::with_capacity(panels.len());
     for y in 0..H {
@@ -172,7 +264,7 @@ fn render(scene: &Scene, cam: Camera, panels: &mut [Panel], gpu: Option<&gpu241:
                 }
             }
             layers.clear();
-            layers.extend(panels.iter().filter_map(|p| p.hit(eye,ray)).filter(|h| h.0<depth));
+            layers.extend(panels.iter().filter_map(|p| p.hit(eye,ray,k)).filter(|h| h.0<depth));
             layers.sort_unstable_by(|a,b| b.0.total_cmp(&a.0));
             for (_,p) in &layers {
                 let alpha = p[3] as f64/255.;
@@ -225,25 +317,33 @@ fn main() -> Result<()> {
         let portrait = asset(&root,Path::new(&actor.portrait))?;
         rgb.resize(portrait.as_raw().len()/4*3, 0u8);
     }
-    let mode=std::env::var("NTV_SCENE").unwrap_or_else(|_|"cpu".into());
-    let gpu=match mode.as_str() {
+    // 2.42: režim i konfigurace se zadávají výslovně (žádné výchozí hodnoty)
+    let mode=std::env::var("NTV_SCENE").map_err(|_|"Chybí NTV_SCENE (cpu|gpu|compare)")?;
+    let konfig=Konfig::nacti(Path::new(&std::env::var("NTV_RENDER").map_err(|_|"Chybí NTV_RENDER (cesta k production/render242.json)")?))?;
+    let mut gpu=match mode.as_str() {
         "cpu"=>None,
-        "gpu"|"compare"=>Some(gpu241::Gpu::new()?),
+        "gpu"|"compare"=>Some(gpu241::Gpu::new(&konfig.gpu)?),
         _=>return Err("NTV_SCENE: cpu/gpu/compare".into()),
     };
-    // 2.41b: NVENC jen když ho FFmpeg na tomto stroji opravdu umí (jinak libx264, jako ntv-render)
-    let nvenc = mode=="gpu" && Command::new("ffmpeg").args(["-v","error","-f","lavfi","-i","color=c=white:s=256x256:d=0.1",
-        "-frames:v","1","-c:v","h264_nvenc","-f","null","-"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s|s.success()).unwrap_or(false);
-    if mode=="gpu" && !nvenc { eprintln!("NVENC nedostupné – kódování libx264"); }
-    let codec=if nvenc {"h264_nvenc"} else {"libx264"};
+    let sonda = || Command::new("ffmpeg").args(["-v","error","-f","lavfi","-i","color=c=white:s=256x256:d=0.1",
+        "-frames:v","1","-c:v","h264_nvenc","-f","null","-"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null())
+        .status().map(|s|s.success()).unwrap_or(false);
+    let nvenc = match konfig.kodek.as_str() {
+        "x264" => false,
+        "nvenc" => if sonda() { true } else { return Err("kodek=nvenc, ale FFmpeg h264_nvenc na tomto stroji nefunguje".into()) },
+        _ => { let ok = sonda(); if !ok { eprintln!("NVENC nedostupné – kódování libx264 (kodek=auto_nvenc)"); } ok }
+    };
+    let codec = if nvenc { konfig.nvenc.kodek.clone() } else { konfig.x264.kodek.clone() };
     let output = Path::new(&args[2]);
     let temp = output.with_extension("partial.mp4");
     if output.exists() || temp.exists() { return Err("Output already exists".into()); }
     let started = std::time::Instant::now();
     let total: u64 = counts.iter().sum();
     let mut child = Command::new("ffmpeg").args(["-v","error","-n","-f","rawvideo",
-        "-pix_fmt","rgb24","-s","1920x1080","-framerate",&fps.to_string(),"-i","pipe:0",
-        "-an","-c:v",codec,"-pix_fmt","yuv420p"]).arg(&temp).stdin(Stdio::piped()).spawn()?;
+        "-pix_fmt","rgb24","-s","1920x1080","-framerate",&fps.to_string(),
+        "-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-color_range","pc","-i","pipe:0","-an"])
+        .args(konfig.ffmpeg_vystup(nvenc,fps)).arg(&temp).stdin(Stdio::piped()).spawn()?;
+    eprintln!("Render: režim {mode}, kodek {codec}, OpenGL {}", gpu.as_ref().map(|g|g.renderer.as_str()).unwrap_or("-"));
     let result = (|| -> Result<()> {
         let mut pipe = child.stdin.take().ok_or("ffmpeg stdin")?;
         let stdin = std::io::stdin();
@@ -254,6 +354,7 @@ fn main() -> Result<()> {
             let to = *scene.cameras.get(&shot.camera).ok_or("Unknown camera")?;
             let from = previous.unwrap_or(to);
             let mut panels = load_panels(&scene,shot,&root)?;
+            if let Some(g) = gpu.as_mut() { g.zneplatni(); }   // nové obrázky mohou dostat stejnou adresu v paměti
             // load_panels appends actors in shot order after the optional wall.
             let offset = panels.len()-shot.actors.len();
             let active = shot.actors.iter().position(|a| Some(a.id.as_str()) == speaker)
@@ -273,14 +374,15 @@ fn main() -> Result<()> {
                     for (dst,src) in image.pixels_mut().zip(rgb.chunks_exact(3)) {
                         dst.0[..3].copy_from_slice(src);
                     }
+                    panels[index].ver += 1;
                 }
                 let novy = active.is_some() || cached != Some(cam);
                 if novy {
-                    image = render(&scene,cam,&mut panels,gpu.as_ref())?;
+                    image = render(&scene,cam,&mut panels,gpu.as_mut(),&konfig.gpu)?;
                     cached = Some(cam);   // 2.41b: cache i v režimu cpu/gpu (dřív jen compare → render každého snímku)
                 }
                 if mode=="compare" && novy {
-                    let reference=render(&scene,cam,&mut panels,None)?;
+                    let reference=render(&scene,cam,&mut panels,None,&konfig.gpu)?;
                     let mut sum=0u64;
                     let mut peak=0u8;
                     for (a,b) in image.iter().zip(reference) {
@@ -290,7 +392,7 @@ fn main() -> Result<()> {
                     }
                     let mae=sum as f64/image.len() as f64;
                     eprintln!("frame={frame} mae={mae:.6} peak={peak}");
-                    if mae>1.0 {return Err(format!("GPU mismatch at frame {frame}").into());}
+                    if mae>konfig.porovnani.max_mae {return Err(format!("GPU mismatch at frame {frame}: MAE {mae:.4} > {}",konfig.porovnani.max_mae).into());}
                 }
                 pipe.write_all(&image)?;
                 frame += 1;
