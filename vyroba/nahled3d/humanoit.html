@@ -28,6 +28,14 @@ p{color:#b4c6da}button:hover{background:#395270}button:disabled,select:disabled{
 <input type="range" min="0" max="100" value="0" aria-label="Intenzita">
 <output>0 %</output> <button id="reset">Obnovit animaci</button>
 </fieldset>
+<fieldset><legend>Hlas a pohyb úst</legend>
+<label>Vybrat nahrávku<input id="voice" type="file" accept="audio/*" hidden></label>
+<audio controls style="vertical-align:middle;max-width:100%"></audio>
+<select id="mouth" aria-label="Otevření úst" disabled><option value="">Nejdřív otevři GLB</option></select>
+<meter min="0" max="1" value="0" aria-label="Otevření úst podle hlasu"></meter>
+<div id="note" role="status"></div>
+<small>Hlas ovládá otevření úst podle hlasitosti. Přehrávání pohybu těla je samostatné.</small>
+</fieldset>
 <p role="status">V Humanoitu vyber Pose → Rigging → Build rig → Portable · 4 weights. Vyber klip a použij Export animation rig. Otevři samostatný soubor GLB.</p>
 <small>Tažením otáčíš pohled, kolečkem přibližuješ. Model zůstává v tomto prohlížeči.</small>
 </main>
@@ -60,7 +68,7 @@ let model,helper,mixer;
 const shape=$('#shape'), intensity=$('input[type=range]');
 let overrides=[];
 function restore(){
-  for(const [values,i,value] of overrides)values[i]=value;
+  for(const [values,i,value] of overrides.reverse())values[i]=value;
   overrides=[];
 }
 function resetShape(){
@@ -71,14 +79,61 @@ function resetShape(){
 shape.onchange=resetShape;
 $('#reset').onclick=resetShape;
 intensity.oninput=()=>$('output').value=intensity.value+' %';
-function previewShape(){
-  if(!+intensity.value)return;
+const audio=$('audio'),mouth=$('#mouth'),note=$('#note'),meter=$('meter');
+let context,analyser,samples,sourceURL,opening=0;
+function mapMouth(names){
+  mouth.replaceChildren(new Option('Ústa vypnuta',''),...Array.from(names,k=>new Option(k,k)));
+  mouth.disabled=!names.size;
+  const normalized=k=>k.toLowerCase().replace(/[^a-z0-9]/g,'');
+  for(const key of ['jawopen','mouthopen','visemeaa','aa']){
+    const found=[...names].find(k=>normalized(k)===key);
+    if(found){mouth.value=found;break}
+  }
+  note.textContent=mouth.value?'Automatická volba úst – '+mouth.value:
+    names.size?'Vyber ručně tvar otevřených úst, pokud ho model obsahuje.':'Model nemá pojmenované tvary pro mimiku.';
+}
+$('#voice').onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  e.target.value='';
+  audio.pause();
+  try{
+    if(!context){
+      context=new AudioContext();
+      analyser=context.createAnalyser();
+      analyser.fftSize=2048;
+      samples=new Float32Array(analyser.fftSize);
+      context.createMediaElementSource(audio).connect(analyser).connect(context.destination);
+    }
+    await context.resume();
+    if(sourceURL)URL.revokeObjectURL(sourceURL);
+    audio.src=sourceURL=URL.createObjectURL(file);
+    note.textContent=file.name;
+  }catch(err){note.textContent='Zvuk se nepodařilo spustit. '+err.message}
+};
+audio.onerror=()=>note.textContent='Nahrávku nelze přehrát. Zkus WAV nebo MP3.';
+audio.onplay=()=>context?.resume();
+function animateVoice(dt){
+  if(!analyser||audio.paused||audio.seeking||audio.readyState<2){
+    opening=0;
+  }else{
+    analyser.getFloatTimeDomainData(samples);
+    let sum=0;
+    for(const v of samples)sum+=v*v;
+    const target=T.MathUtils.clamp((Math.sqrt(sum/samples.length)-.009)*7,0,1);
+    opening=T.MathUtils.damp(opening,target,target>opening?35:18,dt);
+    if(opening<.005)opening=0;
+  }
+  meter.value=opening;
+  if(mouth.value&&opening)applyShape(mouth.value,opening);
+}
+function applyShape(name,amount){
   model.traverse(o=>{
     const dict=o.morphTargetDictionary;
-    if(!dict||!Object.hasOwn(dict,shape.value))return;
-    const i=dict[shape.value],values=o.morphTargetInfluences;
+    if(!dict||!Object.hasOwn(dict,name))return;
+    const i=dict[name],values=o.morphTargetInfluences;
     overrides.push([values,i,values[i]]);
-    values[i]=+intensity.value/100;
+    values[i]=amount;
   });
 }
 $('#bones').onclick=()=>{if(helper)helper.visible=!helper.visible};
@@ -119,6 +174,8 @@ $('#file').onchange=async e=>{
       o.skeleton?.bones.forEach(b=>joints.add(b));
       Object.keys(o.morphTargetDictionary||{}).forEach(k=>morphs.add(k));
     });
+    audio.pause();
+    mapMouth(morphs);
     resetShape();
     shape.replaceChildren(...Array.from(morphs,k=>new Option(k,k)));
     $('fieldset').hidden=!morphs.size;
@@ -153,7 +210,8 @@ renderer.setAnimationLoop(()=>{
   const dt=clock.getDelta();
   restore();
   mixer?.update(Math.min(dt,.1));
-  previewShape();
+  if(+intensity.value)applyShape(shape.value,+intensity.value/100);
+  animateVoice(dt);
   renderer.render(scene,camera);
 });
 </script>
