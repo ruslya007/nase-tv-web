@@ -168,7 +168,38 @@ def ziskej(mista=('Liberec',),uloha=True,vzor=False,log=print):
     if uloha:
         try:out.append(sachy(json.loads((V/'lichess_vzor.json').read_text(encoding='utf8')) if vzor else None))
         except Exception as e:log(f'Šachová úloha: {e}')
+        try:out.append(historie(dt.date(2026,12,19) if vzor else None))   # 2.62: historická partie dne
+        except Exception as e:log(f'Historická partie: {e}')
     return out
+
+
+def historie(den=None,host='tereza'):
+    """2.62: Historická partie dne – závěrečná kombinace slavné partie, název vždy na obrazovce, upozornění před rozhodujícím tahem."""
+    import chess
+    from sachy_historie import partie_dne
+    p=partie_dne(den);tahy=p['tahy'].split()
+    b=chess.Board()
+    for san in tahy[:p['od']]:b.push_san(san)
+    vety=[p['uvod'],f'Na tahu je {"bílý" if b.turn else "černý"}. Sledujte, jak partie skončila.']
+    snimky=[dict(fen=b.board_fen(),tah='Sledujte závěr partie',popis='',zvyraz=[],veta=1)]
+    pozor=None
+    for k,san in enumerate(tahy[p['od']:],p['od']):
+        mv=b.parse_san(san)
+        if k==p['rozhodujici']:vety.append('A teď pozor, přichází rozhodující tah!');pozor=len(vety)-1
+        cislo=f'{b.fullmove_number}. ' if b.turn else f'{b.fullmove_number}. … '
+        vety.append(tah_slovy(b,mv));uci=mv.uci();b.push(mv)
+        snimky.append(dict(fen=b.board_fen(),tah=cislo+cz_san(san),popis='Mat' if san.endswith('#') else ('Rozhodující tah' if k==p['rozhodujici'] else ''),
+                           zvyraz=[uci[:2],uci[2:4]],veta=len(vety)-1))
+    if not b.is_checkmate():raise ValueError('Historická partie nekončí matem: '+p['klic'])
+    vety.append('Krásná ukázka šachového umění. Na shledanou u další partie.')
+    # indexy vět přepočítat na věty tak, jak je dělí hlas (rezie222.vety – úvod má víc vět)
+    import re
+    poc=lambda i:len([v for v in re.split(r'(?<=[.!?])\s+',' '.join(vety[:i]).strip()) if v.strip() and re.search(r'\w',v)])
+    for sn in snimky:sn['veta']=poc(sn['veta'])
+    pozor=poc(pozor) if pozor is not None else None
+    return dict(id=_id('historie',p['klic'],(den or dt.date.today()).isoformat()),host=host,c='sachy',porad='sachy',title='Historická partie: '+p['nazev'],
+                text=p['uvod']+' Závěr: '+', '.join(s['tah'] for s in snimky[1:])+'.',voiceover=' '.join(vety),src='FreeCZTV',data=True,
+                sachy=dict(nazev=p['nazev'],pozor=pozor,snimky=snimky,bily_dole=True))
 
 if __name__=='__main__':
     import sys

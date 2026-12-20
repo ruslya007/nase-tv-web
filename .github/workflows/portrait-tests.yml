@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install Pillow==11.3.0
+      - run: python -m pip install Pillow==11.3.0 chess==1.11.2
       - run: python -m unittest discover -s vyroba/moderatorky -p test_rozsir_portrety.py
 
       - run: python -m unittest discover -s vyroba/portal074-monitor -p test_director221.py
@@ -21,3 +21,5 @@ jobs:
       - run: python -m unittest discover -s vyroba/portal074-monitor -p test_rezie222.py
 
       - run: python -m unittest discover -s vyroba/portal074-monitor -p test_temata254.py
+
+      - run: python -m unittest discover -s vyroba/portal074-monitor -p test_historie262.py
