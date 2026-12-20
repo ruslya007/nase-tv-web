@@ -1,7 +1,7 @@
 //! Experimental 2.30 scene renderer. CPU frames with camera moves, streamed to ffmpeg.
 use image::RgbaImage;
 use serde::Deserialize;
-use std::{collections::HashMap, error::Error, fs, io::Write, path::Path,
+use std::{collections::HashMap, error::Error, fs, io::{Read, Write}, path::Path,
           process::{Command, Stdio}};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
@@ -198,11 +198,19 @@ fn cuts(scene: &Scene, fps: u32) -> Result<Vec<u64>> {
 
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
-    if args.len()!=4 { return Err("scena238 scene.json asset_root output.mp4 fps".into()); }
+    if !(4..=5).contains(&args.len()) { return Err("scena238 scene.json asset_root output.mp4 fps [rgb_actor]".into()); }
     let scene: Scene = serde_json::from_slice(&fs::read(&args[0])?)?;
     let root = Path::new(&args[1]).canonicalize()?;
     let fps: u32 = args[3].to_str().ok_or("fps")?.parse()?;
     let counts = cuts(&scene,fps)?;
+    // Optional raw RGB24 stream, one portrait-sized frame per project frame.
+    let speaker = args.get(4).map(|id| id.to_str().ok_or("Invalid actor ID")).transpose()?;
+    let mut rgb = Vec::new();
+    if let Some(id) = speaker {
+        let actor = scene.actors.get(id).ok_or("Unknown speaking actor")?;
+        let portrait = asset(&root,Path::new(&actor.portrait))?;
+        rgb.resize(portrait.as_raw().len()/4*3, 0u8);
+    }
     let output = Path::new(&args[2]);
     let temp = output.with_extension("partial.mp4");
     if output.exists() || temp.exists() { return Err("Output already exists".into()); }
@@ -211,17 +219,35 @@ fn main() -> Result<()> {
         "-an","-c:v","libx264","-pix_fmt","yuv420p"]).arg(&temp).stdin(Stdio::piped()).spawn()?;
     let result = (|| -> Result<()> {
         let mut pipe = child.stdin.take().ok_or("ffmpeg stdin")?;
+        let stdin = std::io::stdin();
+        let mut input = stdin.lock();
         let mut frame = 0u64;
         let mut previous = None;
         for (shot,n) in scene.shots.iter().zip(counts) {
             let to = *scene.cameras.get(&shot.camera).ok_or("Unknown camera")?;
             let from = previous.unwrap_or(to);
             let mut panels = load_panels(&scene,shot,&root)?;
+            // load_panels appends actors in shot order after the optional wall.
+            let offset = panels.len()-shot.actors.len();
+            let active = shot.actors.iter().position(|a| Some(a.id.as_str()) == speaker)
+                .map(|index| offset+index);
             let mut cached = None;
             let mut image = Vec::new();
             for _ in 0..n {
                 let cam = camera_at(from,to,shot,frame as f64 / fps as f64);
-                if cached != Some(cam) {
+                if speaker.is_some() {
+                    input.read_exact(&mut rgb)?;
+                }
+                if let Some(index) = active {
+                    let image = &mut panels[index].image;
+                    if image.as_raw().len()/4*3 != rgb.len() {
+                        return Err("Actor size changed".into());
+                    }
+                    for (dst,src) in image.pixels_mut().zip(rgb.chunks_exact(3)) {
+                        dst.0[..3].copy_from_slice(src);
+                    }
+                }
+                if active.is_some() || cached != Some(cam) {
                     image = render(&scene,cam,&mut panels)?;
                     cached = Some(cam);
                 }
