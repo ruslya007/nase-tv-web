@@ -27,6 +27,12 @@
  ],
  "temata": [
   {
+   "id": "sachy",
+   "regex": "\\bsach|velmistr|sachov|\\bpartie\\b|zahajeni|debut",
+   "prompt": "elegant wooden chess pieces on a light maple chessboard in a bright quiet room, shallow depth of field, soft window light",
+   "obrazek": null
+  },
+  {
    "id": "zdravi",
    "regex": "nemocnic|lekar|pacient|zdravot|ockov|chripk|epidem|\\blek\\b|\\bleku\\b|ordinac|zachrank|operov|srdc|zranen|uraz",
    "prompt": "stethoscope and medical equipment on a bright clean hospital desk",
@@ -196,7 +202,8 @@
   "film": "film",
   "ekonomika": "ekonomika",
   "bezpecnost": "policie",
-  "sport": "sport"
+  "sport": "sport",
+  "sachy": "sachy"
  },
  "bez_tematu_pri": "hokej|extralig|\\bnhl\\b|super-g|biatlon|dakar"
 }

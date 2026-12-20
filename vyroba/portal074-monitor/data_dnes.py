@@ -147,13 +147,14 @@ def sachy(data=None,host='tereza',max_tahu=6):
         san=t.san(mv);vety.append(tah_slovy(t,mv));t.push(mv)
         snimky.append(dict(fen=t.board_fen(),tah=cislo+cz_san(san),popis='Řešení' if k==0 else ('Mat' if san.endswith('#') else 'Pokračování'),
                            zvyraz=[uci[:2],uci[2:4]],veta=len(vety)-1))
-    if len(pz['solution'])>max_tahu:vety.append('Celé řešení najdete na Lichess.')
-    vety.append('Úloha pochází z volné databáze Lichess.')
+    # 2.57: úlohy jsou volné dílo (CC0) – zdroj se v pořadu neuvádí; na obrazovce je vždy název pozice
+    from sachy_nazvy import nazev_ulohy
+    nazev=nazev_ulohy(tahy,pz.get('themes',[]))
     titul=f'Úloha dne: {na_tahu} {cil}'
     return dict(id=_id('sachy',pz['id']),host=host,c='sachy',title=titul[0].upper()+titul[1:],
                 text=f'Šachová úloha dne. Na tahu je {na_tahu}. Řešení: '+', '.join(s['tah'] for s in snimky[1:])+'.',
-                voiceover=' '.join(vety),src=f'Lichess.org  •  úloha {pz["id"]}  •  CC0',data=True,
-                sachy=dict(snimky=snimky,uloha=pz['id'],rating=pz.get('rating'),bily_dole=bool(b.turn)))
+                voiceover=' '.join(vety),src='FreeCZTV',data=True,
+                sachy=dict(nazev=nazev,snimky=snimky,uloha=pz['id'],rating=pz.get('rating'),bily_dole=bool(b.turn)))
 
 def ziskej(mista=('Liberec',),uloha=True,vzor=False,log=print):
     """Vrátí seznam zpráv. Chyba jednoho zdroje nezastaví ostatní."""

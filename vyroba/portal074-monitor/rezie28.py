@@ -44,6 +44,8 @@ def para(z,s,width,size,lines=3,bold=True):
  if len(rows)>lines and size>24:return para(z,s,width,size-2,lines,bold)
  for j,row in enumerate(rows[:lines]):label((z[0],z[1]+j*(size+9)),row+('…' if j==lines-1 and len(rows)>lines else ''),size,b=bold,maxw=width)
 def box(a,b,c,e,color):d.rectangle((a,b,c,e),fill=color)
+# 2.57: šachovnice v tělové a hnědé barvě (klasické dřevo)
+SVETLE_POLE='#F0D9B5';TMAVE_POLE='#B58863';ZVYRAZ_POLE='#E9C46A'
 def board(count,cx,cy,side):
  files='abcdefgh';rows=['♜♞♝♛♚♝♞♜','♟'*8]+[' '*8]*4+['♙'*8,'♖♘♗♕♔♗♘♖']
  pieces={files[i]+str(8-j):p for j,row in enumerate(rows) for i,p in enumerate(row)}
@@ -51,8 +53,8 @@ def board(count,cx,cy,side):
  for i in range(8):
   for j in range(8):
    xx,yy=cx+i*side,cy+j*side;key=files[i]+str(8-j)
-   color=('#f4f7fb','#86a9d4')[(i+j)%2]
-   if count and key in (move[:2],move[2:]):color='#f4bb66'
+   color=(SVETLE_POLE,TMAVE_POLE)[(i+j)%2]
+   if count and key in (move[:2],move[2:]):color=ZVYRAZ_POLE
    box(xx,yy,xx+side-1,yy+side-1,color)
    p=pieces[key]
    if p!=' ':
@@ -74,7 +76,7 @@ def board_fen(fen,cx,cy,side,zvyraz,bily_dole=True):
   for r in range(8):
    fi,rk=(c,7-r) if bily_dole else (7-c,r)
    key=files[fi]+str(rk+1);xx,yy=cx+c*side,cy+r*side
-   color='#f4bb66' if key in zvyraz else ('#f4f7fb','#86a9d4')[(c+r)%2]
+   color=ZVYRAZ_POLE if key in zvyraz else (SVETLE_POLE,TMAVE_POLE)[(c+r)%2]
    box(xx,yy,xx+side-1,yy+side-1,color)
    p=pieces.get(key)
    if p:
@@ -143,7 +145,7 @@ for i,t in enumerate(times):
    label((68,166),'ŠACHY  /  ÚLOHA DNE',22,accent,True)
    label((64,233),s['tah'] or 'Najděte tah',62 if s['tah'] else 52,ink,True,560)
    para((68,366),s['popis'],485,36)
-   if x['sachy'].get('rating'):label((68,590),'Obtížnost '+str(x['sachy']['rating'])+'  /  Lichess',20,muted)
+   if x['sachy'].get('rating'):label((68,590),'Obtížnost '+str(x['sachy']['rating']),20,muted)
   elif lesson:
    board(i,657,76,68)
    label((68,166),'ŠACHOVÁ ŠKOLA',22,accent,True)

@@ -61,6 +61,8 @@ def para(z,s,width,size,lines=3,bold=True,color=None):
  return z[1]+min(len(rows),lines)*(size+9)
 def box(a,b,c,e,color):d.rectangle((round(a*S),round(b*S),round((c+1)*S)-1,round((e+1)*S)-1),fill=color)
 def poly(pts,color):d.polygon([(px*S,py*S) for px,py in pts],fill=color)
+# 2.57: šachovnice v tělové a hnědé barvě (klasické dřevo)
+SVETLE_POLE='#F0D9B5';TMAVE_POLE='#B58863';ZVYRAZ_POLE='#E9C46A'
 def board(count,cx,cy,side):
  files='abcdefgh';rows=['♜♞♝♛♚♝♞♜','♟'*8]+[' '*8]*4+['♙'*8,'♖♘♗♕♔♗♘♖']
  pieces={files[i]+str(8-j):p for j,row in enumerate(rows) for i,p in enumerate(row)}
@@ -68,8 +70,8 @@ def board(count,cx,cy,side):
  for i in range(8):
   for j in range(8):
    xx,yy=cx+i*side,cy+j*side;key=files[i]+str(8-j)
-   color=('#f4f7fb','#86a9d4')[(i+j)%2]
-   if count and key in (move[:2],move[2:]):color='#f4bb66'
+   color=(SVETLE_POLE,TMAVE_POLE)[(i+j)%2]
+   if count and key in (move[:2],move[2:]):color=ZVYRAZ_POLE
    box(xx,yy,xx+side-1,yy+side-1,color)
    p=pieces[key]
    if p!=' ':
@@ -91,7 +93,7 @@ def board_fen(fen,cx,cy,side,zvyraz,bily_dole=True):
   for r in range(8):
    fi,rk=(c,7-r) if bily_dole else (7-c,r)
    key=files[fi]+str(rk+1);xx,yy=cx+c*side,cy+r*side
-   color='#f4bb66' if key in zvyraz else ('#f4f7fb','#86a9d4')[(c+r)%2]
+   color=ZVYRAZ_POLE if key in zvyraz else (SVETLE_POLE,TMAVE_POLE)[(c+r)%2]
    box(xx,yy,xx+side-1,yy+side-1,color)
    p=pieces.get(key)
    if p:
@@ -120,7 +122,8 @@ if times[-1]<duration-3.1:times.append(duration-1.95)
 # vpravo panel s rubrikou, titulkem a právě čtenou větou (mění se podle strih.json). Šachy zůstávají ve střihu.
 SKLADBA=os.getenv('NTV_SKLADBA','stala')
 if SKLADBA not in ('stala','strih'):raise SystemExit('NTV_SKLADBA musí být stala nebo strih')
-STALA=SKLADBA=='stala' and not lesson and not uloha
+STALA=SKLADBA=='stala'
+SACHY=bool(lesson or uloha)
 def priprav_masku(slozka):
  """Maska musí mít rozměr portrétu. Portrét rozšířený do pasu (rozsir_portrety.py) má masku jen pro horní čtverec:
  spodní řádek masky se protáhne dolů (tělo pokračuje ve stejné šířce). Jinak bez masky (dosavadní okno studia)."""
@@ -146,8 +149,18 @@ if STALA:
  tit=re.sub(r'[.!?:]$','',str(x.get('title','')).strip())
  for z in ZOBR:z[1]=bool(tit) and re.sub(r'[.!?:]$','',z[0])==tit
  n=max(1,min(len(VETY),len(cuts)))
- times=[0.0]+[float(c) for c in cuts[1:n]]
- for k in range(1,len(times)):times[k]=max(times[k],times[k-1]+0.4)
+ if not SACHY:   # šachy si časy tahů počítají výše (podle vět s tahy)
+  times=[0.0]+[float(c) for c in cuts[1:n]]
+  for k in range(1,len(times)):times[k]=max(times[k],times[k-1]+0.4)
+ NAZEV=(x.get('sachy') or {}).get('nazev') or x.get('nazev')
+ if SACHY and not NAZEV and x.get('moves'):
+  try:
+   import chess;from sachy_nazvy import nazev_zahajeni
+   b=chess.Board();san=[]
+   for m in x['moves']:mv=chess.Move.from_uci(m);san.append(b.san(mv));b.push(mv)
+   NAZEV=nazev_zahajeni(san)
+  except (ImportError,ValueError):NAZEV=None
+ NAZEV=NAZEV or 'Šachová pozice'
 print('Režie',cat,'stálá skladba' if STALA else 'střih',times,bg,flush=True)
 plan=[]
 # 2.56: panel průhlednější, text v modrých tónech (titulek tmavě modrý, věta modrá)
@@ -160,11 +173,26 @@ if STALA:
    (None if CISTY else plan.append(dict(od=round(t,2),do=round(times[i+1] if i+1<len(times) else duration,2),typ='Stálé studio',podklad=asset)))
    PX,PY,PW,PH=652,104,590,512          # panel v bezpečné zóně čistého obrazu (nahoře 100, dole 633)
    box(PX,PY,PX+PW,PY+PH,(255,255,255,176));box(PX,PY,PX+5,PY+PH,accent)
-   label((PX+30,PY+26),(names[cat]+('  /  '+x['misto'] if x.get('misto') else '')).upper(),19,accent,True,PW-60)
-   y=para((PX+30,PY+62),x['title'],PW-60,32,3,True,TMODRA)
-   box(PX+30,y+10,PX+PW-30,y+12,'#c9d8ef');y+=30
+   if not SACHY:label((PX+30,PY+26),(names[cat]+('  /  '+x['misto'] if x.get('misto') else '')).upper(),19,accent,True,PW-60)
+   if SACHY:
+    # 2.57: šachy ve stálé skladbě – vpravo název pozice/zahájení, šachovnice a aktuální tah s popisem
+    label((PX+24,PY+16),NAZEV,24,TMODRA,True,PW-48)
+    SD=44;BX,BY=PX+(PW-8*SD)//2,PY+58
+    if lesson:
+     board(min(i,4),BX,BY,SD)
+     tah=['Výchozí postavení','1. e4','1. … e5','2. Jf3','2. … Jc6'][min(i,4)];pop=['','Bílý otevírá střed','Černý odpovídá symetricky','Útok na pěšce e5','Jezdec kryje pěšce e5'][min(i,4)]
+    else:
+     sn=uloha[0] if i==0 else uloha[min(i,len(uloha))-1]
+     board_fen(sn['fen'],BX,BY,SD,[] if i==0 else sn['zvyraz'],x['sachy'].get('bily_dole',True))
+     tah=sn['tah'] or 'Najděte tah';pop=sn['popis']
+    label((PX+30,PY+438),tah,26,MODRA,True,PW-60)
+    para((PX+30,PY+474),pop,PW-60,19,1,False,SVMODRA)
+    if (x.get('sachy') or {}).get('rating'):label((PX+PW-24,PY+446),'Obtížnost '+str(x['sachy']['rating']),15,SVMODRA,False,200,'rt')
+   y=0 if SACHY else para((PX+30,PY+62),x['title'],PW-60,32,3,True,TMODRA)
+   if not SACHY:box(PX+30,y+10,PX+PW-30,y+12,'#c9d8ef');y+=30
    g=SKUP[min(i,len(SKUP)-1)] if SKUP else 0
-   if not SKUP:y=para((PX+30,y),x.get('text',''),PW-60,27,6,True,ink)
+   if SACHY:pass
+   elif not SKUP:y=para((PX+30,y),x.get('text',''),PW-60,27,6,True,ink)
    elif ZOBR[g][1]:   # právě se čte titulek → ukázat perex (začátek zprávy) klidným písmem
     if g+1<len(ZOBR):para((PX+30,y),ZOBR[g+1][0],PW-60,24,8,False,SVMODRA)
    else:
@@ -231,7 +259,7 @@ if not STALA:
      label((68,166),'ŠACHY  /  ÚLOHA DNE',22,accent,True)
      label((64,233),s['tah'] or 'Najděte tah',62 if s['tah'] else 52,ink,True,560)
      para((68,366),s['popis'],485,36)
-     if x['sachy'].get('rating'):label((68,590),'Obtížnost '+str(x['sachy']['rating'])+'  /  Lichess',20,muted)
+     if x['sachy'].get('rating'):label((68,590),'Obtížnost '+str(x['sachy']['rating']),20,muted)
     elif lesson:
      board(i,657,76,68)
      label((68,166),'ŠACHOVÁ ŠKOLA',22,accent,True)
