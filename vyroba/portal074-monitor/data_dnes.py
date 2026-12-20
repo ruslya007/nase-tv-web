@@ -183,14 +183,15 @@ def historie(den=None,host='tereza'):
     vety=[p['uvod'],f'Na tahu je {"bílý" if b.turn else "černý"}. Sledujte, jak partie skončila.']
     snimky=[dict(fen=b.board_fen(),tah='Sledujte závěr partie',popis='',zvyraz=[],veta=1)]
     pozor=None
-    for k,san in enumerate(tahy[p['od']:],p['od']):
+    for k,san in enumerate(tahy[p['od']:p.get('do') or len(tahy)],p['od']):
         mv=b.parse_san(san)
         if k==p['rozhodujici']:vety.append('A teď pozor, přichází rozhodující tah!');pozor=len(vety)-1
         cislo=f'{b.fullmove_number}. ' if b.turn else f'{b.fullmove_number}. … '
         vety.append(tah_slovy(b,mv));uci=mv.uci();b.push(mv)
         snimky.append(dict(fen=b.board_fen(),tah=cislo+cz_san(san),popis='Mat' if san.endswith('#') else ('Rozhodující tah' if k==p['rozhodujici'] else ''),
                            zvyraz=[uci[:2],uci[2:4]],veta=len(vety)-1))
-    if not b.is_checkmate():raise ValueError('Historická partie nekončí matem: '+p['klic'])
+    if not p.get('do') and not b.is_checkmate() and not p.get('zaver'):raise ValueError('Historická partie nekončí matem ani nemá závěr: '+p['klic'])
+    if p.get('zaver'):vety.append(p['zaver'])
     vety.append('Krásná ukázka šachového umění. Na shledanou u další partie.')
     # indexy vět přepočítat na věty tak, jak je dělí hlas (rezie222.vety – úvod má víc vět)
     import re
