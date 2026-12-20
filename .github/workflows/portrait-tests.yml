@@ -15,3 +15,5 @@ jobs:
       - run: python -m unittest discover -s vyroba/moderatorky -p test_rozsir_portrety.py
 
       - run: python -m unittest discover -s vyroba/portal074-monitor -p test_director221.py
+
+      - run: python -m unittest discover -s vyroba/portal074-monitor -p 'test_*230.py'
