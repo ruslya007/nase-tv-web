@@ -1,4 +1,4 @@
-# FreeCZTV – aktualizace výroby z GitHubu (větev main) do stejné pevné složky (2.52)
+﻿# FreeCZTV - aktualizace výroby z GitHubu (větev main) do stejné pevné složky (2.52)
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $Repo = "ruslya007/nase-tv-web"; $Vetev = "main"
@@ -8,7 +8,7 @@ try {
   Write-Host "== Zjišťuji poslední verzi ($Repo, $Vetev)" -ForegroundColor Cyan
   $commit = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/commits/$Vetev" -Headers @{ "User-Agent" = "FreeCZTV-aktualizace" } -TimeoutSec 30
   $sha = $commit.sha.Substring(0, 7); $msg = ($commit.commit.message -split "`n")[0]
-  Write-Host "   $sha – $msg"
+  Write-Host "   $sha - $msg"
   $zip = Join-Path $Tmp "main.zip"
   Write-Host "== Stahuji" -ForegroundColor Cyan
   & curl.exe -L --fail --silent --show-error -o $zip "https://github.com/$Repo/archive/$($commit.sha).zip"
