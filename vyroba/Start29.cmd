@@ -6,6 +6,8 @@ set "PATH=%USERPROFILE%\.cargo\bin;%LOCALAPPDATA%\Microsoft\WinGet\Links;%System
 for /d %%G in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\Gyan.FFmpeg*") do for /d %%H in ("%%G\ffmpeg*") do call set "PATH=%%H\bin;%%PATH%%"
 set "NTV_VIDEO_KEY="
 set "NTV_RENDER="
+rem velikost moderatorky v okne studia (1.0 = cela vyska okna, 0.65 = mensi postava)
+set "NTV_MERITKO=0.65"
 set "CMAKE_POLICY_VERSION_MINIMUM=3.5"
 set "PYTHONUTF8=1"
 set "LOG=%~dp0portal074-monitor\vysledek29.txt"

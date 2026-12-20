@@ -15,7 +15,10 @@ cuts=json.loads(Path('strih.json').read_text())
 DETAIL=x.get('zaber')=='detail'
 from director221 import validate, direct, visible_intervals
 ZABERY=validate(x.get('zabery_studia',[]))
-MERITKO=float(os.getenv('NTV_MERITKO','1.0'))
+# 2.53: moderátorka na 65 % výšky okna studia (přání majitele – velký obličej v televizi působí tíživě);
+# pod a vedle postavy se doplní světlé pozadí portrétu. Start29.cmd nastavuje NTV_MERITKO výslovně.
+MERITKO=float(os.getenv('NTV_MERITKO','0.65'))
+if not 0.3<=MERITKO<=1.0:raise SystemExit('NTV_MERITKO musí být 0.3–1.0')
 HORNI_OKRAJ=float(os.getenv('NTV_HORNI_OKRAJ','0'))
 OUT_H=job['vyska'];OUT_W=round(OUT_H*8/9)*2;S=OUT_W/1280
 with wave.open('hlas25.wav') as f: duration=f.getnframes()/f.getframerate()
