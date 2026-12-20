@@ -11,7 +11,7 @@ class Scena230(unittest.TestCase):
         self.assertEqual(p["shots"][0]["start"], 0.0); self.assertEqual(p["shots"][-1]["end"], 40.0)
         self.assertTrue(all(a["end"] == b["start"] for a, b in zip(p["shots"], p["shots"][1:])))
         self.assertIn("wall", [s["camera"] for s in p["shots"]])
-        self.assertEqual(set(p["cameras"]), {"front", "left", "right", "wide", "wall", "crane"})
+        self.assertEqual(set(p["cameras"]), {"polocelek", "front", "left", "right", "wide", "wall", "crane"})
         self.assertEqual(production230.sample(p, 39.9)["camera"], p["cameras"][p["shots"][-1]["camera"]])
 
     def test_prazdny_plan(self):

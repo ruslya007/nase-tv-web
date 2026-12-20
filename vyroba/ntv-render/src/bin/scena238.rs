@@ -231,7 +231,11 @@ fn main() -> Result<()> {
         "gpu"|"compare"=>Some(gpu241::Gpu::new()?),
         _=>return Err("NTV_SCENE: cpu/gpu/compare".into()),
     };
-    let codec=if mode=="gpu" {"h264_nvenc"} else {"libx264"};
+    // 2.41b: NVENC jen když ho FFmpeg na tomto stroji opravdu umí (jinak libx264, jako ntv-render)
+    let nvenc = mode=="gpu" && Command::new("ffmpeg").args(["-v","error","-f","lavfi","-i","color=c=white:s=256x256:d=0.1",
+        "-frames:v","1","-c:v","h264_nvenc","-f","null","-"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().map(|s|s.success()).unwrap_or(false);
+    if mode=="gpu" && !nvenc { eprintln!("NVENC nedostupné – kódování libx264"); }
+    let codec=if nvenc {"h264_nvenc"} else {"libx264"};
     let output = Path::new(&args[2]);
     let temp = output.with_extension("partial.mp4");
     if output.exists() || temp.exists() { return Err("Output already exists".into()); }
@@ -270,10 +274,12 @@ fn main() -> Result<()> {
                         dst.0[..3].copy_from_slice(src);
                     }
                 }
-                if active.is_some() || cached != Some(cam) {
+                let novy = active.is_some() || cached != Some(cam);
+                if novy {
                     image = render(&scene,cam,&mut panels,gpu.as_ref())?;
+                    cached = Some(cam);   // 2.41b: cache i v režimu cpu/gpu (dřív jen compare → render každého snímku)
                 }
-                if mode=="compare" {
+                if mode=="compare" && novy {
                     let reference=render(&scene,cam,&mut panels,None)?;
                     let mut sum=0u64;
                     let mut peak=0u8;
@@ -285,7 +291,6 @@ fn main() -> Result<()> {
                     let mae=sum as f64/image.len() as f64;
                     eprintln!("frame={frame} mae={mae:.6} peak={peak}");
                     if mae>1.0 {return Err(format!("GPU mismatch at frame {frame}").into());}
-                    cached = Some(cam);
                 }
                 pipe.write_all(&image)?;
                 frame += 1;
