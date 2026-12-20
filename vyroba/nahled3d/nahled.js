@@ -22,7 +22,7 @@ const slunce = new THREE.DirectionalLight(0xffffff, 1.4); slunce.position.set(3,
 
 const $ = id => document.getElementById(id);
 const v3 = a => new THREE.Vector3(...a);
-let projekt, herci = {}, stena, hraje = false, cas = 0, posledni = performance.now();
+let projekt, herci = Object.create(null), stena, hraje = false, cas = 0, posledni = performance.now();
 
 async function nacti() {
   for (const url of [zdroj, zaloha]) {
@@ -93,10 +93,30 @@ function nastavKameru(t) {
   return { z, u };
 }
 
+let wallKey, wallGeneration=0, wallDefault;
+function updateWall(asset) {
+  if (asset===wallKey) return;
+  wallKey=asset;
+  const generation=++wallGeneration;
+  wallDefault ||= stena.material.map;
+  const old=stena.material.map;
+  stena.material.map=wallDefault;
+  if(old!==wallDefault) old.dispose();
+  if(typeof asset!=='string' || !/^[a-zA-Z0-9_./-]+\.(png|jpe?g)$/i.test(asset) || asset.split('/').includes('..') || asset.startsWith('/')) return;
+  new THREE.TextureLoader().load('../'+asset, texture=>{
+    if(generation!==wallGeneration){texture.dispose();return;}
+    texture.colorSpace=THREE.SRGBColorSpace;
+    stena.material.map=texture;
+    stena.material.needsUpdate=true;
+  },undefined,()=>{});
+}
 function snimek(t) {
   const { z, u } = ovladani.enabled ? { z: projekt.shots[zaberV(t)], u: 1 } : nastavKameru(t);
+  updateWall(z.wall?.asset);
+  for(const h of Object.values(herci)) h.skupina.visible=false;
   for (const a of z.actors || []) {
     const h = herci[a.id]; if (!h) continue;
+    h.skupina.visible=true;
     h.skupina.position.set(...a.position); h.skupina.rotation.y = THREE.MathUtils.degToRad(a.yaw || 0);
     h.plocha.lookAt(camera.position.x, h.plocha.getWorldPosition(new THREE.Vector3()).y, camera.position.z);
   }
