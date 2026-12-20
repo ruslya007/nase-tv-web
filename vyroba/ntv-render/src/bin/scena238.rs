@@ -1,4 +1,5 @@
 //! Experimental 2.30 scene renderer. CPU frames with camera moves, streamed to ffmpeg.
+mod gpu241;
 use image::RgbaImage;
 use serde::Deserialize;
 use std::{collections::HashMap, error::Error, fs, io::{Read, Write}, path::Path,
@@ -145,7 +146,7 @@ fn load_panels(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<Panel>> {
     Ok(panels)
 }
 
-fn render(scene: &Scene, cam: Camera, panels: &mut [Panel]) -> Result<Vec<u8>> {
+fn render(scene: &Scene, cam: Camera, panels: &mut [Panel], gpu: Option<&gpu241::Gpu>) -> Result<Vec<u8>> {
     let eye = cam.position;
     let forward = unit(sub(cam.target,eye))?;
     let right = unit(cross(forward,UP))?;
@@ -157,6 +158,7 @@ fn render(scene: &Scene, cam: Camera, panels: &mut [Panel]) -> Result<Vec<u8>> {
         panel.normal = unit([delta[0],0.,delta[2]])?;
         panel.right = cross(UP,panel.normal);
     }
+    if let Some(device)=gpu { return device.draw(scene,cam,panels); }
     let mut pixels = Vec::with_capacity(W*H*3);
     let mut layers = Vec::with_capacity(panels.len());
     for y in 0..H {
@@ -201,6 +203,13 @@ fn cuts(scene: &Scene, fps: u32) -> Result<Vec<u64>> {
     Ok(counts)
 }
 
+#[cfg(windows)]
+#[no_mangle]
+pub static NvOptimusEnablement: u32 = 1;
+#[cfg(windows)]
+#[no_mangle]
+pub static AmdPowerXpressRequestHighPerformance: u32 = 1;
+
 fn main() -> Result<()> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if !(4..=5).contains(&args.len()) { return Err("scena238 scene.json asset_root output.mp4 fps [rgb_actor]".into()); }
@@ -216,12 +225,21 @@ fn main() -> Result<()> {
         let portrait = asset(&root,Path::new(&actor.portrait))?;
         rgb.resize(portrait.as_raw().len()/4*3, 0u8);
     }
+    let mode=std::env::var("NTV_SCENE").unwrap_or_else(|_|"cpu".into());
+    let gpu=match mode.as_str() {
+        "cpu"=>None,
+        "gpu"|"compare"=>Some(gpu241::Gpu::new()?),
+        _=>return Err("NTV_SCENE: cpu/gpu/compare".into()),
+    };
+    let codec=if mode=="gpu" {"h264_nvenc"} else {"libx264"};
     let output = Path::new(&args[2]);
     let temp = output.with_extension("partial.mp4");
     if output.exists() || temp.exists() { return Err("Output already exists".into()); }
+    let started = std::time::Instant::now();
+    let total: u64 = counts.iter().sum();
     let mut child = Command::new("ffmpeg").args(["-v","error","-n","-f","rawvideo",
         "-pix_fmt","rgb24","-s","1920x1080","-framerate",&fps.to_string(),"-i","pipe:0",
-        "-an","-c:v","libx264","-pix_fmt","yuv420p"]).arg(&temp).stdin(Stdio::piped()).spawn()?;
+        "-an","-c:v",codec,"-pix_fmt","yuv420p"]).arg(&temp).stdin(Stdio::piped()).spawn()?;
     let result = (|| -> Result<()> {
         let mut pipe = child.stdin.take().ok_or("ffmpeg stdin")?;
         let stdin = std::io::stdin();
@@ -253,7 +271,20 @@ fn main() -> Result<()> {
                     }
                 }
                 if active.is_some() || cached != Some(cam) {
-                    image = render(&scene,cam,&mut panels)?;
+                    image = render(&scene,cam,&mut panels,gpu.as_ref())?;
+                }
+                if mode=="compare" {
+                    let reference=render(&scene,cam,&mut panels,None)?;
+                    let mut sum=0u64;
+                    let mut peak=0u8;
+                    for (a,b) in image.iter().zip(reference) {
+                        let diff=a.abs_diff(b);
+                        sum+=diff as u64;
+                        peak=peak.max(diff);
+                    }
+                    let mae=sum as f64/image.len() as f64;
+                    eprintln!("frame={frame} mae={mae:.6} peak={peak}");
+                    if mae>1.0 {return Err(format!("GPU mismatch at frame {frame}").into());}
                     cached = Some(cam);
                 }
                 pipe.write_all(&image)?;
@@ -271,6 +302,8 @@ fn main() -> Result<()> {
     }
     fs::hard_link(&temp,output)?;
     fs::remove_file(temp)?;
+    let seconds=started.elapsed().as_secs_f64();
+    eprintln!("{mode} {codec}: {total} frames, {seconds:.3}s, {:.2} fps",total as f64/seconds);
     Ok(())
 }
 

@@ -71,7 +71,8 @@ function herec(id, info) {
   f.fillStyle = '#2457B8'; f.font = 'bold 26px system-ui'; f.textAlign = 'center'; f.fillText(id, 128, 30);
   mat.map = new THREE.CanvasTexture(cv);
   if (info?.portrait) new THREE.TextureLoader().load('../' + info.portrait, t => { t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true;
-    const a = t.image.height / t.image.width; plocha.scale.set(1, a * 0.9 / 1.35 * 1.5, 1);
+    const h = 0.75 * t.image.height / t.image.width; plocha.scale.set(0.75 / 0.9, h / 1.35, 1);
+    plocha.position.y = 1.15 - Math.max(0, h - 0.75) + h / 2;
     // maska postavy (maska.png vedle portrétu) → průhledné pozadí, pokud sedí rozměrem
     new THREE.TextureLoader().load('../' + info.portrait.replace('portret.png', 'maska.png'), m => {
       if (m.image.width === t.image.width && m.image.height === t.image.height) { mat.alphaMap = m; mat.alphaTest = 0.4; mat.needsUpdate = true; } }, undefined, () => {});
@@ -151,4 +152,3 @@ try {
 } catch (e) {
   $('duvod').textContent = 'Chyba: ' + e.message;
 }
-
