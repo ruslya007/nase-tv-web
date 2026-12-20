@@ -14,7 +14,18 @@ for _p in (sys.stdout, sys.stderr):   # Windows konzole cp1250/cp1252: čeština
     if hasattr(_p, "reconfigure"): _p.reconfigure(encoding="utf-8", errors="replace")
 
 R = Path(__file__).resolve().parent
-API = "http://127.0.0.1:8188"
+def _najdi_comfy():
+    """ComfyUI: NTV_COMFY (např. http://127.0.0.1:8188), jinak přenosná verze 8188 nebo ComfyUI Desktop 8000."""
+    import os, urllib.request
+    kandidati = [os.getenv("NTV_COMFY", "").rstrip("/")] if os.getenv("NTV_COMFY") else []
+    kandidati += ["http://127.0.0.1:8188", "http://127.0.0.1:8000"]
+    for u in kandidati:
+        try:
+            urllib.request.urlopen(u + "/system_stats", timeout=3).read(); return u
+        except OSError:
+            continue
+    return kandidati[0]
+API = _najdi_comfy()
 CKPT = "sd_xl_base_1.0.safetensors"
 MOD = ["tereza", "adela", "vera", "simona"]
 POMER = 1.5                     # výška / šířka po rozšíření (1254 → 1881 px)

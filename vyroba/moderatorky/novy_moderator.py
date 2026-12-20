@@ -17,7 +17,18 @@ for _p in (sys.stdout, sys.stderr):
 R = Path(__file__).resolve().parent
 JMENO = "vaclav"                      # složka moderátora (bez diakritiky)
 ZOBRAZENE_JMENO = "Václav"
-API = "http://127.0.0.1:8188"
+def _najdi_comfy():
+    """ComfyUI: NTV_COMFY (např. http://127.0.0.1:8188), jinak přenosná verze 8188 nebo ComfyUI Desktop 8000."""
+    import os, urllib.request
+    kandidati = [os.getenv("NTV_COMFY", "").rstrip("/")] if os.getenv("NTV_COMFY") else []
+    kandidati += ["http://127.0.0.1:8188", "http://127.0.0.1:8000"]
+    for u in kandidati:
+        try:
+            urllib.request.urlopen(u + "/system_stats", timeout=3).read(); return u
+        except OSError:
+            continue
+    return kandidati[0]
+API = _najdi_comfy()
 CKPT = "sd_xl_base_1.0.safetensors"
 GEN = (896, 1344)                     # SDXL na výšku, poměr 2:3 (portrét do pasu)
 KROKY, CFG, SAMPLER, SCHEDULER = 34, 6.0, "dpmpp_2m", "karras"
@@ -59,7 +70,7 @@ def generuj(seed):
 
 def varianty():
     try: req("/system_stats")
-    except OSError: raise SystemExit("ComfyUI neběží na " + API)
+    except OSError: raise SystemExit("ComfyUI neběží (zkoušeno 127.0.0.1:8188 i :8000). Spusťte ComfyUI; jiný port: set NTV_COMFY=http://127.0.0.1:PORT")
     OUT.mkdir(exist_ok=True); html = ["<!doctype html><meta charset=utf-8><title>Moderátor šachů</title><style>body{font-family:sans-serif;background:#eef4fb}img{height:520px;margin:6px;border:2px solid #bcd}</style>",
                                       f"<h1>Moderátor šachů – vyberte variantu</h1><p>Instalace: <code>python novy_moderator.py --vyber ČÍSLO</code></p>"]
     for v in range(1, VARIANT + 1):

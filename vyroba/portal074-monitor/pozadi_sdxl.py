@@ -17,7 +17,18 @@ for _p in (sys.stdout, sys.stderr):
     if hasattr(_p, "reconfigure"): _p.reconfigure(encoding="utf-8", errors="replace")
 
 R = Path(__file__).resolve().parent
-API = "http://127.0.0.1:8188"
+def _najdi_comfy():
+    """ComfyUI: NTV_COMFY (např. http://127.0.0.1:8188), jinak přenosná verze 8188 nebo ComfyUI Desktop 8000."""
+    import os, urllib.request
+    kandidati = [os.getenv("NTV_COMFY", "").rstrip("/")] if os.getenv("NTV_COMFY") else []
+    kandidati += ["http://127.0.0.1:8188", "http://127.0.0.1:8000"]
+    for u in kandidati:
+        try:
+            urllib.request.urlopen(u + "/system_stats", timeout=3).read(); return u
+        except OSError:
+            continue
+    return kandidati[0]
+API = _najdi_comfy()
 P = json.loads((R / "temata_pozadi.json").read_text(encoding="utf-8"))
 SD = P["sdxl"]
 OUT = R / "media" / "temata"
@@ -92,7 +103,7 @@ def main():
     try:
         req("/system_stats")
     except OSError:
-        raise SystemExit("ComfyUI neběží na " + API + ". Spusťte ComfyUI (GPU) a zkuste znovu.")
+        raise SystemExit("ComfyUI neběží (zkoušeno 127.0.0.1:8188 i :8000). Spusťte ComfyUI a počkejte, až vypíše adresu; jiný port nastavte: set NTV_COMFY=http://127.0.0.1:PORT")
     OUT.mkdir(parents=True, exist_ok=True)
     for t in P["temata"]:
         if ids and t["id"] not in ids:
