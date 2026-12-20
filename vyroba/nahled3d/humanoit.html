@@ -23,6 +23,11 @@ p{color:#b4c6da}button:hover{background:#395270}button:disabled,select:disabled{
 <button id="front">Zepředu</button><button id="side">Tři čtvrtě</button>
 <button id="waist">Do pasu</button><button id="bones">Kostra</button>
 </section>
+<fieldset hidden><legend>Zkouška mimiky</legend>
+<select id="shape" aria-label="Tvar"></select>
+<input type="range" min="0" max="100" value="0" aria-label="Intenzita">
+<output>0 %</output> <button id="reset">Obnovit animaci</button>
+</fieldset>
 <p role="status">V Humanoitu vyber Pose → Rigging → Build rig → Portable · 4 weights. Vyber klip a použij Export animation rig. Otevři samostatný soubor GLB.</p>
 <small>Tažením otáčíš pohled, kolečkem přibližuješ. Model zůstává v tomto prohlížeči.</small>
 </main>
@@ -52,6 +57,30 @@ $('#front').onclick=()=>view();
 $('#side').onclick=()=>view(Math.PI/4);
 $('#waist').onclick=()=>view(0,true);
 let model,helper,mixer;
+const shape=$('#shape'), intensity=$('input[type=range]');
+let overrides=[];
+function restore(){
+  for(const [values,i,value] of overrides)values[i]=value;
+  overrides=[];
+}
+function resetShape(){
+  restore();
+  intensity.value=0;
+  $('output').value='0 %';
+}
+shape.onchange=resetShape;
+$('#reset').onclick=resetShape;
+intensity.oninput=()=>$('output').value=intensity.value+' %';
+function previewShape(){
+  if(!+intensity.value)return;
+  model.traverse(o=>{
+    const dict=o.morphTargetDictionary;
+    if(!dict||!Object.hasOwn(dict,shape.value))return;
+    const i=dict[shape.value],values=o.morphTargetInfluences;
+    overrides.push([values,i,values[i]]);
+    values[i]=+intensity.value/100;
+  });
+}
 $('#bones').onclick=()=>{if(helper)helper.visible=!helper.visible};
 pause.onclick=()=>{
   mixer.timeScale=1-mixer.timeScale;
@@ -90,6 +119,9 @@ $('#file').onchange=async e=>{
       o.skeleton?.bones.forEach(b=>joints.add(b));
       Object.keys(o.morphTargetDictionary||{}).forEach(k=>morphs.add(k));
     });
+    resetShape();
+    shape.replaceChildren(...Array.from(morphs,k=>new Option(k,k)));
+    $('fieldset').hidden=!morphs.size;
     mixer?.stopAllAction();
     if(model){dispose(model);dispose(helper)}
     model=new T.Group();
@@ -104,6 +136,7 @@ $('#file').onchange=async e=>{
     clips.disabled=pause.disabled=!asset.animations.length;
     pause.textContent='Pozastavit';
     clips.onchange=()=>{
+      restore();
       mixer.stopAllAction();
       mixer.clipAction(asset.animations[clips.selectedIndex]).reset().play();
       mixer.update(0);
@@ -118,7 +151,9 @@ $('#file').onchange=async e=>{
 const clock=new T.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=clock.getDelta();
+  restore();
   mixer?.update(Math.min(dt,.1));
+  previewShape();
   renderer.render(scene,camera);
 });
 </script>
