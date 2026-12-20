@@ -7,7 +7,7 @@ PORT=int(os.environ.get('NTV_MONITOR_PORT','8770'))
 L=threading.Lock();TED=threading.Event()
 S={'ver':1,'worker':'FreeCZTV 2.12','pid':os.getpid(),'start':time.time(),'stav':'start','dalsi_cyklus':None,'aktualni':None,'fronta':[],'log':[]}
 MIN_MISTO_GB=float(os.getenv('NTV_MIN_MISTO_GB','2'))
-DOCASNE=('test.mp4','test-web.mp4','studio.mp4','uloha25.json','uloha29.json','prubeh.json','plan28.json','hlas25.wav','hlasky25.json','strih.json')
+DOCASNE=('test.mp4','test-web.mp4','studio.mp4','uloha25.json','uloha29.json','prubeh.json','plan28.json','hlas25.wav','hlasky25.json','strih.json','maska_pas.png')
 def nacti_chyby():
  try:return {k:v for k,v in json.load(open('vystup/chyby.json',encoding='utf8')).items() if isinstance(v,list) and len(v)==2}
  except (OSError,ValueError):return {}
@@ -140,7 +140,7 @@ def zpracuj(e,x):
  if CHYBY.pop(e['key'],None):uloz_chyby()
  with L:e.update(z);e['stav']='hotovo';S['aktualni']=None
  log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s (hlas {z['casy']['hlas']} s, render a střih {z['casy']['render']} s, střih {z['strih'].upper()}{', + čistý obraz pro web' if web else ''})")
-VERZE_OBRAZU='2.54 meritko '+os.getenv('NTV_MERITKO','0.75')+' temata '+hashlib.sha256(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'temata_pozadi.json'),'rb').read()).hexdigest()[:8]
+VERZE_OBRAZU='2.55 stala skladba '+os.getenv('NTV_SKLADBA','stala')+' meritko '+os.getenv('NTV_MERITKO','0.75')+' temata '+hashlib.sha256(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'temata_pozadi.json'),'rb').read()).hexdigest()[:8]
 def fronta_studia():
  """2.51: zprávy, které majitel ve Studiu poslal k výrobě videa (s vybranou moderátorkou). Bez klíče nebo sítě = prázdná fronta."""
  import urllib.request as ur

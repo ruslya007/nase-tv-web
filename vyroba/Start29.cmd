@@ -8,6 +8,7 @@ set "NTV_VIDEO_KEY="
 set "NTV_RENDER="
 rem velikost moderatorky v okne studia (1.0 = cela vyska okna, 0.65 = mensi postava)
 set "NTV_MERITKO=0.75"
+set "NTV_SKLADBA=stala"
 set "CMAKE_POLICY_VERSION_MINIMUM=3.5"
 set "PYTHONUTF8=1"
 set "LOG=%~dp0portal074-monitor\vysledek29.txt"

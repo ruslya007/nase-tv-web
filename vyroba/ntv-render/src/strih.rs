@@ -50,6 +50,9 @@ pub struct Studio {
     pub zabery: Vec<Zaber>,
     #[serde(default)]
     pub pohyb_tela: f32,
+    /// 2.55: maska moderátorky (stejný rozměr jako portret.png) – moderátorka se vyřízne a pozadí je za ní
+    #[serde(default)]
+    pub maska: Option<String>,
 }
 #[derive(Deserialize)]
 pub struct Zaber {
@@ -102,6 +105,12 @@ pub struct Podklad {
     /// konec záběru pro výpočet přiblížení
     #[serde(default)]
     pub konec: f32,
+    /// 2.55: lehký plynulý posun pozadí (0.015 = 1,5 % plochy), obraz se úměrně přiblíží, aby nebyly vidět okraje
+    #[serde(default)]
+    pub posun: f32,
+    /// 2.55: zesvětlení podkladu k základní barvě (0 = beze změny, 0.25 = o čtvrtinu) – bílomodrý vzhled, čitelnost
+    #[serde(default)]
+    pub zesvetleni: f32,
 }
 #[derive(Deserialize)]
 pub struct Vrstva {
@@ -112,11 +121,11 @@ pub struct Vrstva {
 }
 
 const FRAG: &str = r#"#version 330 core
-uniform sampler2D modTex, assetTex, layerTex;
+uniform sampler2D modTex, assetTex, layerTex, maskTex;
 uniform vec2 outSz, canvas, modSz, assetSz;
 uniform vec3 base;
 uniform vec4 studioRect, studioBase, assetRect;
-uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail, horniOkraj, cas, pohybTela;
+uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail, horniOkraj, cas, pohybTela, maskOn, posun, zesvetleni;
 out vec4 col;
 void main() {
   vec2 q = gl_FragCoord.xy * canvas / outSz;          // řádek 0 nahoře (stejně jako tvar.frag)
@@ -131,9 +140,10 @@ void main() {
         inside = all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)));
       } else {
         if (ia > ra) { uv.x = 0.5 + (l.x - 0.5) * ra / ia; } else { uv.y = 0.5 + (l.y - 0.5) * ia / ra; }
-        uv = 0.5 + (uv - 0.5) / zoom;
+        float z = zoom * (1.0 + 2.2 * posun);
+        uv = 0.5 + (uv - 0.5) / z + posun * vec2(sin(cas * 0.13), cos(cas * 0.09));
       }
-      if (inside) c = texture(assetTex, uv).rgb;
+      if (inside) c = mix(texture(assetTex, uv).rgb, base, clamp(zesvetleni, 0.0, 1.0));
     }
   }
   if (studioOn > 0.5) {
@@ -141,7 +151,7 @@ void main() {
     // 2.21b: okno studia pokrývá sjednocení výchozího a pohyblivého obdélníku, odkrytá plocha = světlé pozadí studia
     vec2 u0 = min(studioBase.xy, studioRect.xy), u1 = max(studioBase.xy + studioBase.zw, studioRect.xy + studioRect.zw);
     bool uvnitr = l.x >= 0.0 && l.y >= 0.0 && l.x < studioRect.z && l.y < studioRect.w;
-    if (!uvnitr && all(greaterThanEqual(q, u0)) && all(lessThan(q, u1))) {
+    if (maskOn < 0.5 && !uvnitr && all(greaterThanEqual(q, u0)) && all(lessThan(q, u1))) {
       c = mix(texture(modTex, vec2(0.03, 0.03)).rgb, texture(modTex, vec2(0.97, 0.03)).rgb, clamp((q.x - u0.x) / (u1.x - u0.x), 0.0, 1.0));
     }
     if (uvnitr) {
@@ -158,6 +168,13 @@ void main() {
       float body = smoothstep(0.65, 1.0, uv.y) * step(1.2, modSz.y/modSz.x);
       uv.x += body * clamp(pohybTela,0.0,1.0) * 0.008 * sin(cas*1.7);
       vec3 fg = texture(modTex, clamp(uv, 0.0, 1.0)).rgb;
+      if (maskOn > 0.5) {
+        // 2.55: vyříznutí podle masky, mimo portrét zůstává pozadí; spodní okraj portrétu (pas) prolne do pozadí
+        bool vPortretu = all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)));
+        float a = vPortretu ? texture(maskTex, uv).r : 0.0;
+        a *= smoothstep(1.0, 0.965, uv.y);
+        c = mix(c, fg, a);
+      } else {
       float d = 1.0;
       if (o.x > 0.0) d = min(d, min(uv.x, 1.0 - uv.x));
       if (o.y > 0.0) d = min(d, uv.y);
@@ -165,6 +182,7 @@ void main() {
         vec3 bg = mix(texture(modTex, vec2(0.03, 0.03)).rgb, texture(modTex, vec2(0.97, 0.03)).rgb, clamp(uv.x, 0.0, 1.0));
         c = mix(bg, fg, smoothstep(0.0, 0.07, d));
       } else { c = fg; }
+      }
     }
   }
   if (layerOn > 0.5) { vec4 L = texture(layerTex, q / canvas); c = mix(c, L.rgb, L.a); }
@@ -200,7 +218,7 @@ pub struct Comp {
     assets: Vec<(u32, u32, u32)>,
     layers: Vec<u32>,
     layers2: Vec<u32>,
-    l_rect: i32, l_cas: i32, l_detail: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
+    l_rect: i32, l_cas: i32, l_detail: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32, l_posun: i32, l_zesv: i32,
 }
 
 impl Comp {
@@ -230,6 +248,10 @@ impl Comp {
             gl::BindTexture(gl::TEXTURE_2D, mod_tex);
             for (p, v) in [(gl::TEXTURE_MIN_FILTER, gl::LINEAR), (gl::TEXTURE_MAG_FILTER, gl::LINEAR), (gl::TEXTURE_WRAP_S, gl::CLAMP_TO_EDGE), (gl::TEXTURE_WRAP_T, gl::CLAMP_TO_EDGE)] { gl::TexParameteri(gl::TEXTURE_2D, p, v as _); }
             let assets = s.podklady.iter().map(|a| { let (w, h, d) = nacti(&rel(&a.soubor)); (textura(5, w, h, &d, true), w, h) }).collect();
+            let maska = s.studio.maska.as_ref().map(|m| { let (w, h, d) = nacti(&rel(m)); (textura(3, w, h, &d, false), w, h) });
+            if let Some((_, w, h)) = maska {
+                if ((w as f32 / h as f32) - (mod_w as f32 / mod_h as f32)).abs() > 0.01 { crate::chyba(format!("maska {w}×{h} nemá poměr stran renderu moderátorky {mod_w}×{mod_h}")); }
+            }
             let layers = s.vrstvy.iter().map(|v| { let (w, h, d) = nacti(&rel(&v.soubor)); textura(6, w, h, &d, false) }).collect();
             let layers2 = s.cisty.iter().flat_map(|c| c.vrstvy.iter()).map(|v| { let (w, h, d) = nacti(&rel(&v.soubor)); textura(6, w, h, &d, false) }).collect();
             let mut fbo = 0;
@@ -245,6 +267,8 @@ impl Comp {
             gl::Uniform1i(un("modTex"), 4);
             gl::Uniform1i(un("assetTex"), 5);
             gl::Uniform1i(un("layerTex"), 6);
+            gl::Uniform1i(un("maskTex"), 3);
+            gl::Uniform1f(un("maskOn"), if maska.is_some() { 1.0 } else { 0.0 });
             gl::Uniform2f(un("outSz"), s.sirka as f32, s.vyska as f32);
             gl::Uniform2f(un("canvas"), s.plocha[0], s.plocha[1]);
             gl::Uniform2f(un("modSz"), mod_w as f32, mod_h as f32);
@@ -259,7 +283,7 @@ impl Comp {
             gl::ActiveTexture(gl::TEXTURE0);
             let c = Comp { prog, fbo, assets, layers, layers2,
                 l_rect: un("studioRect"), l_cas: un("cas"), l_detail: un("detail"), l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
-                l_arect: un("assetRect"), l_asz: un("assetSz"), s };
+                l_arect: un("assetRect"), l_asz: un("assetSz"), l_posun: un("posun"), l_zesv: un("zesvetleni"), s };
             eprintln!("Střih na GPU: {}×{} · podklady {} · vrstvy {}{}", c.s.sirka, c.s.vyska, c.assets.len(), c.layers.len(),
                 if c.s.cisty.is_some() { format!(" · čistý obraz ({} vrstev)", c.layers2.len()) } else { String::new() });
             c
@@ -292,6 +316,8 @@ impl Comp {
                 let k = if p.konec > p.od { ((t - p.od) / (p.konec - p.od)).clamp(0.0, 1.0) } else { 0.0 };
                 let e = k * k * (3.0 - 2.0 * k);
                 gl::Uniform1f(self.l_zoom, 1.0 + p.pohyb.max(0.0) * e);
+                gl::Uniform1f(self.l_posun, p.posun.clamp(0.0, 0.05));
+                gl::Uniform1f(self.l_zesv, p.zesvetleni);
                 gl::Uniform4f(self.l_arect, p.rect[0], p.rect[1], p.rect[2], p.rect[3]);
                 gl::Uniform2f(self.l_asz, w as f32, h as f32);
             } else {
