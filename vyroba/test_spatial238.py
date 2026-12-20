@@ -51,3 +51,33 @@ class Spatial(unittest.TestCase):
             self.assertGreater(pixel(4, 960, 680)[1], 120)  # desk
             self.assertLess(pixel(5, 960, 540)[0], 40)  # green wall
             self.assertGreater(pixel(5, 960, 540)[1], 90)
+
+    def test_moving_camera(self):
+        # A red wall moves from the right edge to the centre of frame.
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scene = draft()["scene"]
+            scene["duration"] = scene["shots"][0]["end"] = 0.3
+            scene["shots"][0].update(actors=[], wall={"asset": "red.png"})
+            scene["cameras"]["front"]["target"] = [-2.5, 1.45, -1.3]
+            split(scene, 0, 0.1, 50)
+            scene["shots"][1].update(camera="wall", transition="jizda")
+            Image.new("RGB", (160, 90), "red").save(root / "red.png")
+            save(root / "scene.json", scene)
+            video = root / "move.mp4"
+            subprocess.run([BINARY, root / "scene.json", root, video, "50"], check=True)
+            data = subprocess.check_output(["ffmpeg", "-v", "error", "-i", video,
+                                            "-vf", "scale=160:90", "-f", "rawvideo",
+                                            "-pix_fmt", "rgb24", "-"])
+            size = 160 * 90 * 3
+            self.assertEqual(len(data), size * 15)
+            def horizontal_center(frame):
+                rgb = data[frame*size:(frame+1)*size]
+                columns = [i % 160 for i, (r, g) in enumerate(zip(rgb[0::3], rgb[1::3]))
+                           if r > 180 and g < 80]
+                self.assertGreater(len(columns), 100)
+                return sum(columns) / len(columns)
+            self.assertAlmostEqual(horizontal_center(4), horizontal_center(5), delta=2)
+            self.assertGreater(horizontal_center(5), horizontal_center(10)+5)
+            self.assertGreater(horizontal_center(10), horizontal_center(14)+5)

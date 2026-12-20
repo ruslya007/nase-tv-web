@@ -27,6 +27,9 @@ def check(doc):
         raise ValueError("Neznámý projekt")
     planned = plan(doc["profile"], doc["segments"])
     shots = timeline(scene["shots"], doc["fps"])
+    for shot in shots:
+        if shot.get("transition") not in (None, "strih", "jizda"):
+            raise ValueError("Neznámý přechod")
     return f'Úseky {len(planned)} · Záběry {len(shots)} · Snímky {shots[-1]["end"]}'
 
 
@@ -52,7 +55,7 @@ def main():
     from tkinter import filedialog, messagebox, simpledialog, ttk
 
     root = tk.Tk()
-    root.title("FreeCZTV    /    Režie 2.37")
+    root.title("FreeCZTV    /    Režie 2.39")
     root.geometry("1150x650")
     root.configure(bg="white")
     style = ttk.Style()
@@ -84,7 +87,8 @@ def main():
             lists[0].insert("end", f' {s["id"]}    {s["intent"]}     {s.get("text", "")}')
         for s in doc["scene"]["shots"]:
             wall = (s.get("wall") or {}).get("asset") or "—"
-            lists[1].insert("end", f' {s["start"]:g} – {s["end"]:g} s     {s["camera"]}      {wall}')
+            transition = s.get("transition") or "strih"
+            lists[1].insert("end", f' {s["start"]:g} – {s["end"]:g} s     {s["camera"]}    {transition}    {wall}')
         for box in lists:
             box.selection_set(0)
         try:
@@ -190,6 +194,14 @@ def main():
                     if key not in scene["cameras"]:
                         raise ValueError("Kamera")
                     row["camera"] = key
+                    row["transition"] = "strih"
+                    if i:
+                        glide = messagebox.askyesnocancel(
+                            "Přechod", "Plynulá jízda z předchozí kamery? Volba Ne použije střih.",
+                            default="yes" if doc["scene"]["shots"][i].get("transition") == "jizda" else "no")
+                        if glide is None:
+                            return
+                        row["transition"] = "jizda" if glide else "strih"
                     asset = ask("Grafika stěny (prázdné pole ji odstraní)", (row.get("wall") or {}).get("asset") or "")
                     if asset:
                         row["wall"] = dict(row.get("wall") or {}, asset=asset)

@@ -25,6 +25,19 @@ class Editor(unittest.TestCase):
                 split(scene, 0, t, 50)
             self.assertEqual(scene, before)
 
+    def test_camera_transition(self):
+        doc = draft()
+        split(doc["scene"], 0, 1, 50)
+        shot = doc["scene"]["shots"][1]
+        shot.update(camera="left", transition="jizda")
+        check(doc)
+        split(doc["scene"], 1, 2, 50)
+        self.assertEqual([s["transition"] for s in doc["scene"]["shots"]],
+                         ["strih", "jizda", "strih"])
+        doc["scene"]["shots"][2]["transition"] = "invalid"
+        with self.assertRaises(ValueError):
+            check(doc)
+
     def test_copy(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "čtvrtek.json"

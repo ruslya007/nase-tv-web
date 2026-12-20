@@ -1,4 +1,4 @@
-//! Experimental 2.30 scene renderer. One CPU image per cut, streamed to ffmpeg.
+//! Experimental 2.30 scene renderer. CPU frames with camera moves, streamed to ffmpeg.
 use image::RgbaImage;
 use serde::Deserialize;
 use std::{collections::HashMap, error::Error, fs, io::Write, path::Path,
@@ -24,7 +24,7 @@ struct Scene {
 struct Studio { objects: Vec<Block> }
 #[derive(Deserialize)]
 struct Block { id: String, center: V, size: V, color: V }
-#[derive(Deserialize)]
+#[derive(Deserialize, Clone, Copy, PartialEq)]
 struct Camera { position: V, target: V, fov: f64 }
 #[derive(Deserialize)]
 struct Actor { portrait: String }
@@ -77,6 +77,7 @@ impl Block {
 }
 
 struct Panel {
+    billboard: bool,
     center: V, normal: V, right: V, width: f64, height: f64, image: RgbaImage,
 }
 impl Panel {
@@ -101,19 +102,24 @@ fn asset(root: &Path, name: &Path) -> Result<RgbaImage> {
     Ok(image::open(path)?.into_rgba8())
 }
 
-fn render(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<u8>> {
-    let cam = scene.cameras.get(&shot.camera).ok_or("Unknown camera")?;
-    let eye = cam.position;
-    let forward = unit(sub(cam.target,eye))?;
-    let right = unit(cross(forward,UP))?;
-    let up = cross(right,forward);
-    if !(10.0..=100.0).contains(&cam.fov) { return Err("Invalid FOV".into()); }
-    let scale = (cam.fov.to_radians()/2.).tan()*2./H as f64;
+fn camera_at(from: Camera, to: Camera, shot: &Shot, time: f64) -> Camera {
+    if shot.transition.as_deref() != Some("jizda") || from == to { return to; }
+    let x = ((time-shot.start)/(shot.end-shot.start).min(2.0)).clamp(0.,1.);
+    if x == 1. { return to; }
+    let u = x*x*(3.-2.*x);
+    Camera {
+        position: add(from.position,mul(sub(to.position,from.position),u)),
+        target: add(from.target,mul(sub(to.target,from.target),u)),
+        fov: from.fov+(to.fov-from.fov)*u,
+    }
+}
+
+fn load_panels(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<Panel>> {
     let mut panels = vec![];
     if let Some(name) = shot.wall.as_ref().and_then(|w| w.asset.as_ref()) {
         let wall = scene.studio.objects.iter().find(|b| b.id=="wall").ok_or("Missing wall")?;
         panels.push(Panel {
-            center:add(wall.center,[0.,0.,wall.size[2]/2.+0.02]),
+            billboard:false, center:add(wall.center,[0.,0.,wall.size[2]/2.+0.02]),
             normal:[0.,0.,1.], right:[1.,0.,0.], width:5., height:2.8,
             image:asset(root,Path::new(name))?,
         });
@@ -128,8 +134,23 @@ fn render(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<u8>> {
             p[3] = ((p[3] as u16 * m[1] as u16 + 127)/255) as u8;
         }
         let center = add(a.position,[0.,1.45,0.]);
-        let normal = unit([eye[0]-center[0],0.,eye[2]-center[2]])?;
-        panels.push(Panel { center, normal, right:cross(UP,normal), width:0.9, height:1.35, image });
+        let normal = [0.,0.,1.];
+        panels.push(Panel { billboard:true, center, normal, right:cross(UP,normal), width:0.9, height:1.35, image });
+    }
+    Ok(panels)
+}
+
+fn render(scene: &Scene, cam: Camera, panels: &mut [Panel]) -> Result<Vec<u8>> {
+    let eye = cam.position;
+    let forward = unit(sub(cam.target,eye))?;
+    let right = unit(cross(forward,UP))?;
+    let up = cross(right,forward);
+    if !(10.0..=100.0).contains(&cam.fov) { return Err("Invalid FOV".into()); }
+    let scale = (cam.fov.to_radians()/2.).tan()*2./H as f64;
+    for panel in panels.iter_mut().filter(|p| p.billboard) {
+        let delta = sub(eye,panel.center);
+        panel.normal = unit([delta[0],0.,delta[2]])?;
+        panel.right = cross(UP,panel.normal);
     }
     let mut pixels = Vec::with_capacity(W*H*3);
     let mut layers = Vec::with_capacity(panels.len());
@@ -164,7 +185,7 @@ fn cuts(scene: &Scene, fps: u32) -> Result<Vec<u64>> {
     let (mut last,mut frame) = (0.,0u64);
     for shot in &scene.shots {
         let end = (shot.end*fps as f64).round() as u64;
-        if shot.start!=last || end<=frame || !matches!(shot.transition.as_deref(),None|Some("strih")) {
+        if shot.start!=last || end<=frame || !matches!(shot.transition.as_deref(),None|Some("strih")|Some("jizda")) {
             return Err("Invalid timeline or unsupported transition".into());
         }
         counts.push(end-frame);
@@ -190,9 +211,24 @@ fn main() -> Result<()> {
         "-an","-c:v","libx264","-pix_fmt","yuv420p"]).arg(&temp).stdin(Stdio::piped()).spawn()?;
     let result = (|| -> Result<()> {
         let mut pipe = child.stdin.take().ok_or("ffmpeg stdin")?;
+        let mut frame = 0u64;
+        let mut previous = None;
         for (shot,n) in scene.shots.iter().zip(counts) {
-            let image = render(&scene,shot,&root)?;
-            for _ in 0..n { pipe.write_all(&image)?; }
+            let to = *scene.cameras.get(&shot.camera).ok_or("Unknown camera")?;
+            let from = previous.unwrap_or(to);
+            let mut panels = load_panels(&scene,shot,&root)?;
+            let mut cached = None;
+            let mut image = Vec::new();
+            for _ in 0..n {
+                let cam = camera_at(from,to,shot,frame as f64 / fps as f64);
+                if cached != Some(cam) {
+                    image = render(&scene,cam,&mut panels)?;
+                    cached = Some(cam);
+                }
+                pipe.write_all(&image)?;
+                frame += 1;
+            }
+            previous = Some(to);
         }
         Ok(())
     })();
@@ -205,4 +241,27 @@ fn main() -> Result<()> {
     fs::hard_link(&temp,output)?;
     fs::remove_file(temp)?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn camera_motion() {
+        let a = Camera { position:[0.,1.,5.], target:[0.,1.,0.], fov:40. };
+        let b = Camera { position:[4.,3.,5.], target:[2.,1.,0.], fov:60. };
+        for length in [0.5_f64,2.,4.] {
+            let mut shot = Shot { start:3., end:3.+length, camera:"wall".into(),
+                transition:Some("jizda".into()), wall:None, actors:vec![] };
+            for (t,u) in [(-1.,0.),(0.,0.),(0.25,0.15625),(0.5,0.5),(0.75,0.84375),(1.,1.),(2.,1.)] {
+                let c = camera_at(a,b,&shot,3.+t*length.min(2.));
+                assert_eq!(c.position,[4.*u,1.+2.*u,5.]);
+                assert_eq!(c.target,[2.*u,1.,0.]);
+                assert_eq!(c.fov,40.+20.*u);
+            }
+            shot.transition = None;
+            assert!(camera_at(a,b,&shot,3.) == b);
+        }
+    }
 }

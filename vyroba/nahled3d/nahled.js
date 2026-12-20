@@ -7,7 +7,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const parametry = new URLSearchParams(location.search);
 const zdroj = parametry.get('scena') || '../portal074-monitor/scena230.json';
 const zaloha = '../portal074-monitor/demo230.json';
-const JIZDA = 2.0;                       // délka jízdy kamery (prechod "jizda"), s
+import { progress } from './camera239.mjs';
 
 const canvas = document.getElementById('scena');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -86,7 +86,7 @@ function zaberV(t) {
 function nastavKameru(t) {
   const i = zaberV(t), z = projekt.shots[i], c = projekt.cameras[z.camera];
   const pred = i > 0 ? projekt.cameras[projekt.shots[i - 1].camera] : c;
-  let u = z.transition === 'jizda' ? Math.min(1, (t - z.start) / JIZDA) : 1; u = u * u * (3 - 2 * u);
+  const u = progress(z, t);
   camera.position.lerpVectors(v3(pred.position), v3(c.position), u);
   camera.lookAt(new THREE.Vector3().lerpVectors(v3(pred.target), v3(c.target), u));
   camera.fov = pred.fov + (c.fov - pred.fov) * u; camera.updateProjectionMatrix();
@@ -151,3 +151,4 @@ try {
 } catch (e) {
   $('duvod').textContent = 'Chyba: ' + e.message;
 }
+

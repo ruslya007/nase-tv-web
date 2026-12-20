@@ -1,6 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+cargo test --manifest-path ntv-render\Cargo.toml --release --features portable --bin scena238
+if errorlevel 1 goto failed
 cargo build --manifest-path ntv-render\Cargo.toml --release --features portable --bin scena238
 if errorlevel 1 goto failed
 set "SCENA238=%CD%\ntv-render\target\release\scena238.exe"
