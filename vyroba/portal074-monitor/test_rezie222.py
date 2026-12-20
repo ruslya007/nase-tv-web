@@ -67,3 +67,11 @@ class Rezie222(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Vety250(unittest.TestCase):
+    def test_shoda_s_hlasem(self):
+        self.assertEqual(r.vety({"title": "", "text": "Nejen stovky metrů. To dělá unikát."}), ["Nejen stovky metrů.", "To dělá unikát."])
+        self.assertEqual(r.vety({"title": "Titulek:", "text": "Věta jedna. Věta dvě?"}), ["Titulek.", "Věta jedna.", "Věta dvě?"])
+        self.assertEqual(r.vety({"title": "Věta jedna", "text": "Věta jedna. Dvě."}), ["Věta jedna.", "Dvě."])
+        self.assertEqual(r.vety({"title": "X", "text": "Y.", "voiceover": "Jiný text. Druhá."}), ["Jiný text.", "Druhá."])

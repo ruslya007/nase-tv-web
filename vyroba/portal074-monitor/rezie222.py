@@ -71,8 +71,13 @@ def profil(clanek):
 
 
 def vety(clanek):
-    t = (str(clanek.get("title", "")).strip().rstrip(".") + ". " + str(clanek.get("text", ""))).strip()
-    return [v.strip() for v in re.split(r"(?<=[.!?])\s+", t) if v.strip()]
+    """Věty v pořadí, v jakém je čte hlas (shodně s hlas27.text + hlasy_moderatorek.spoken_text), aby index
+    věty odpovídal začátkům ve strih.json. 2.50: prázdný titulek ani titulek obsažený v textu se nepřidává."""
+    title = str(clanek.get("title", "")).strip(); text = str(clanek.get("text", "")).strip()
+    if clanek.get("voiceover"): t = str(clanek["voiceover"])
+    elif clanek.get("demo") or text.startswith(title): t = text
+    else: t = re.sub(r"[.!?:]$", "", title) + ". " + text
+    return [v.strip() for v in re.split(r"(?<=[.!?])\s+", t.strip()) if v.strip() and re.search(r"\w", v)]
 
 
 def duraz(veta):
