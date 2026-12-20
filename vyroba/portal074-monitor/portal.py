@@ -156,16 +156,35 @@ def fronta_studia():
  for x in d['items']:
   if x.get('host') in ('tereza','adela','vera','simona') and re.fullmatch('[a-z0-9]{16}',str(x.get('id',''))):out.append(dict(x,_fronta=True))
  return out
+def moderator_sachu():
+ """2.61: nastaveni.ini [sachy] moderator = vaclav → šachové pořady uvádí moderátor šachů. Použije se jen, když je
+ moderátor úplně připravený (portrét, maska, tvar.json) a má vlastní hlas (profil v hlas27); jinak beze změny."""
+ import configparser
+ c=configparser.ConfigParser();c.read(Path(__file__).resolve().parents[1]/'hlasy-moderatorek'/'nastaveni.ini',encoding='utf-8')
+ m=c.get('sachy','moderator',fallback='').strip().lower()
+ if not m:return None
+ d=Path(__file__).resolve().parents[1]/'moderatorky'/m
+ try:
+  import hlas27;hlas_ok=m in hlas27.profily()
+ except Exception:hlas_ok=False
+ if all((d/f).is_file() for f in ('portret.png','maska.png','tvar.json')) and hlas_ok:return m
+ log(f'Moderátor šachů {m} ještě není připravený (portrét, maska, tvar.json nebo hlas) – šachy uvádí moderátorka.')
+ return None
 def spoj_frontu(items,fronta):
  """Fronta Studia první (v pořadí zadání), s moderátorkou podle volby majitele; ostatní zprávy beze změny za ní."""
  f={x['id']:x for x in fronta}
- return [f[x['id']] for x in fronta]+[x for x in items if x['id'] not in f]
+ out=[f[x['id']] for x in fronta]+[x for x in items if x['id'] not in f]
+ m=moderator_sachu()
+ if m:
+  for x in out:
+   if x.get('c')=='sachy' and not x.get('_fronta'):x['host']=m
+ return out
 def cycle(items,vse):
  D=denik();fr=[]
  for x in items:
   # 2.51: zpráva z fronty Studia má v klíči i moderátorku (jiná moderátorka = nové video, staré se nepoužije)
   # 2.53: VERZE_OBRAZU v klíči – po změně vzhledu (menší moderátorka) se videa vyrobí a nahrají znovu
-  key=x['id']+'-'+hashlib.sha256((VERZE_OBRAZU+'\n'+x['title']+'\n'+x['text']+('\n'+x['host'] if x.get('_fronta') else '')).encode()).hexdigest()[:12]
+  key=x['id']+'-'+hashlib.sha256((VERZE_OBRAZU+'\n'+x['title']+'\n'+x['text']+('\n'+x['host'] if x.get('_fronta') or x.get('c')=='sachy' else '')).encode()).hexdigest()[:12]
   e={'key':key,'id':x['id'],'title':x['title'],'host':x['host'],'c':x.get('c',''),'ts':x.get('ts'),'znaky':len(x['title'])+len(x['text']),'stav':'ceka','duvod':None,'fronta':bool(x.get('_fronta'))}
   r=duvod(x);dest=Path('vystup')/(key+'.mp4')
   if r:e['stav']='preskoceno';e['duvod']=r
