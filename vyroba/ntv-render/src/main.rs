@@ -37,6 +37,9 @@ struct Uloha {
     do_: Option<f32>,
     /// 2.9: skládání celého pořadu na GPU (viz strih.rs)
     strih: Option<strih::Strih>,
+    /// 2.60: časy výrazného úsměvu (např. před rozhodujícím šachovým tahem), v sekundách
+    #[serde(default)]
+    usmevy: Vec<f32>,
 }
 fn d_fps() -> u32 { 50 }
 fn d_vyska() -> u32 { 1080 }
@@ -223,6 +226,7 @@ fn main() {
         _=>{eprintln!("Bez animace úst (chybí časování, střed nebo Mouth.png)");vec![]}
     };
     let mut pl = plan(delka, &pz, &tvar.styl);
+    let usmevy = u.usmevy.clone();
     let onset=events.iter().find(|e|e.1!="_").map_or(0.55,|e|e.0);
     if let Some(p)=&zvuk{
         duraz::add(p,&mut pl.nod,tvar.styl.kyvani);
@@ -353,6 +357,8 @@ fn main() {
         gl::Uniform1f(l_gz, if ma_oci { pohled(&oc, t) } else { 0.0 });
         let [a,o,u,e]=vizemy::pose(&events,t);
         let smile=if events.is_empty(){0.}else{tvar.styl.usmev*(-((t-onset+0.04)/0.67).powi(2)).exp()};
+        // 2.60: výrazný úsměv v zadaných časech (náběh a doznění kolem 0,9 s), nejvýš 1,6× běžného úsměvu
+        let smile=smile.max(usmevy.iter().map(|&tu|1.6*tvar.styl.usmev.max(0.25)*(-((t-tu)/0.9).powi(2)).exp()).fold(0.,f32::max));
         gl::Uniform2f(gesture,smile,smile*0.9+suma(&pl.nod,t+0.14)*0.11);
         gl::Uniform4f(speech,a,o,u,e);
         gl::DrawArrays(gl::TRIANGLES, 0, 3);

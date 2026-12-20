@@ -140,10 +140,12 @@ def sachy(data=None,host='tereza',max_tahu=6):
     cil=(f'dá mat {"jedním tahem" if m==1 else "ve "+{2:"dvou",3:"třech",4:"čtyřech",5:"pěti"}[m]+" tazích"}') if m else 'najde nejlepší pokračování'
     snimky=[dict(fen=b.board_fen(),tah='',popis=f'Na tahu je {na_tahu}',zvyraz=[],veta=1)]
     vety=['Šachová úloha dne.',f'Na tahu je {na_tahu} a {cil}.','Zkuste to nejdřív sami.']
-    t=b.copy()
+    t=b.copy();pozor=None
     for k,uci in enumerate(reseni):
         mv=chess.Move.from_uci(uci)
         cislo=f'{t.fullmove_number}. ' if t.turn else f'{t.fullmove_number}. … '
+        if k==0:   # 2.60: moderátor před rozhodujícím tahem upozorní (s úsměvem, zvýraznění v obraze)
+            vety.append('A teď pozor, přichází rozhodující tah!');pozor=len(vety)-1
         san=t.san(mv);vety.append(tah_slovy(t,mv));t.push(mv)
         snimky.append(dict(fen=t.board_fen(),tah=cislo+cz_san(san),popis='Řešení' if k==0 else ('Mat' if san.endswith('#') else 'Pokračování'),
                            zvyraz=[uci[:2],uci[2:4]],veta=len(vety)-1))
@@ -154,7 +156,7 @@ def sachy(data=None,host='tereza',max_tahu=6):
     return dict(id=_id('sachy',pz['id']),host=host,c='sachy',title=titul[0].upper()+titul[1:],
                 text=f'Šachová úloha dne. Na tahu je {na_tahu}. Řešení: '+', '.join(s['tah'] for s in snimky[1:])+'.',
                 voiceover=' '.join(vety),src='FreeCZTV',data=True,
-                sachy=dict(nazev=nazev,snimky=snimky,uloha=pz['id'],rating=pz.get('rating'),bily_dole=bool(b.turn)))
+                sachy=dict(nazev=nazev,pozor=pozor,snimky=snimky,uloha=pz['id'],rating=pz.get('rating'),bily_dole=bool(b.turn)))
 
 def ziskej(mista=('Liberec',),uloha=True,vzor=False,log=print):
     """Vrátí seznam zpráv. Chyba jednoho zdroje nezastaví ostatní."""

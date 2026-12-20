@@ -29,8 +29,18 @@
   {
    "id": "sachy",
    "regex": "\\bsach|velmistr|sachov|\\bpartie\\b|zahajeni|debut",
-   "prompt": "elegant wooden chess pieces on a light maple chessboard in a bright quiet room, shallow depth of field, soft window light",
-   "obrazek": null
+   "prompt": "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, grand historic hall with marble columns and crystal chandeliers, rows of chess tables, world chess championship venue",
+   "obrazek": null,
+   "prompty": [
+    "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, grand historic hall with marble columns and crystal chandeliers, rows of chess tables, world chess championship venue",
+    "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, modern 1970s sports hall in Reykjavik with a single chess table on a stage",
+    "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, elegant Victorian concert hall in London with a chess stage",
+    "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, New York skyscraper skyline with a glass venue hall",
+    "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, Viennese baroque palace interior with a chess table by tall windows",
+    "pen and ink sketch, fine sepia lines on white paper, light hand-drawn architectural illustration, lots of white space, tropical convention centre with palm trees, Baguio, Philippines"
+   ],
+   "variant": 6,
+   "styl": ", wide 16:9 background illustration, empty space on the right half, no people, no text"
   },
   {
    "id": "zdravi",

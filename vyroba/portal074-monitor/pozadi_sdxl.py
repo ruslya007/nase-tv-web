@@ -33,11 +33,11 @@ def req(path, data=None):
         return json.loads(b) if b.strip().startswith((b"{", b"[")) else b
 
 
-def workflow(prompt, seed):
+def workflow(prompt, seed, styl):
     n = lambda c, **i: {"class_type": c, "inputs": i}
     return {"1": n("CheckpointLoaderSimple", ckpt_name=SD["checkpoint"]),
             "2": n("EmptyLatentImage", width=SD["sirka"], height=SD["vyska"], batch_size=1),
-            "3": n("CLIPTextEncode", text=prompt + SD["styl"], clip=["1", 1]),
+            "3": n("CLIPTextEncode", text=prompt + styl, clip=["1", 1]),
             "4": n("CLIPTextEncode", text=SD["negativni"], clip=["1", 1]),
             "5": n("KSampler", model=["1", 0], positive=["3", 0], negative=["4", 0], latent_image=["2", 0], seed=seed,
                    steps=SD["kroky"], cfg=SD["cfg"], sampler_name=SD["sampler"], scheduler=SD["scheduler"], denoise=1.0),
@@ -45,8 +45,8 @@ def workflow(prompt, seed):
             "7": n("SaveImage", images=["6", 0], filename_prefix="NTV/pozadi")}
 
 
-def generuj(prompt, seed):
-    pid = req("/prompt", {"prompt": workflow(prompt, seed)})["prompt_id"]
+def generuj(prompt, seed, styl):
+    pid = req("/prompt", {"prompt": workflow(prompt, seed, styl)})["prompt_id"]
     for _ in range(900):                       # max. 15 minut na obrázek
         h = req("/history/" + pid)
         if pid in h and h[pid].get("outputs"):
@@ -97,7 +97,8 @@ def main():
     for t in P["temata"]:
         if ids and t["id"] not in ids:
             continue
-        for v in range(1, SD["variant"] + 1):
+        prompty = t.get("prompty") or [t["prompt"]]          # 2.60: téma může mít více promptů (každá varianta jiné místo)
+        for v in range(1, t.get("variant", SD["variant"]) + 1):
             cil = OUT / f"{t['id']}-{v}.jpg"
             if cil.exists() and not znovu:
                 continue
@@ -105,7 +106,7 @@ def main():
             for pokus in range(4):
                 seed = base + pokus * 7919
                 print(f"{t['id']} varianta {v} (seed {seed})...", flush=True)
-                im = generuj(t["prompt"], seed)
+                im = generuj(prompty[(v - 1) % len(prompty)], seed, t.get("styl", SD["styl"]))
                 if svetlost_ok(im):
                     break
                 print("  příliš tmavé, zkouším jiný seed", flush=True)

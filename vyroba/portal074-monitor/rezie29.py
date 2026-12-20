@@ -123,7 +123,7 @@ if times[-1]<duration-3.1:times.append(duration-1.95)
 SKLADBA=os.getenv('NTV_SKLADBA','stala')
 if SKLADBA not in ('stala','strih'):raise SystemExit('NTV_SKLADBA musí být stala nebo strih')
 STALA=SKLADBA=='stala'
-SACHY=bool(lesson or uloha)
+SACHY=bool(lesson or uloha);POZOR_T=None
 def priprav_masku(slozka):
  """Maska musí mít rozměr portrétu. Portrét rozšířený do pasu (rozsir_portrety.py) má masku jen pro horní čtverec:
  spodní řádek masky se protáhne dolů (tělo pokračuje ve stejné šířce). Jinak bez masky (dosavadní okno studia)."""
@@ -152,6 +152,16 @@ if STALA:
  if not SACHY:   # šachy si časy tahů počítají výše (podle vět s tahy)
   times=[0.0]+[float(c) for c in cuts[1:n]]
   for k in range(1,len(times)):times[k]=max(times[k],times[k-1]+0.4)
+ SNIMKY=None;POZOR_T=None   # šachová úloha: [(čas, index snímku, upozornění)]
+ if uloha:
+  ct=lambda v:float(cuts[v]) if v is not None and v<len(cuts) else None
+  SNIMKY=[(0.0,0,False)]
+  pz=(x.get('sachy') or {}).get('pozor');POZOR_T=ct(pz)
+  if POZOR_T:SNIMKY.append((POZOR_T,0,True))
+  for k,sn in enumerate(uloha[1:],1):
+   tt=ct(sn.get('veta'));tt=tt if tt is not None else duration*(.15+.7*k/len(uloha))
+   SNIMKY.append((max(tt,SNIMKY[-1][0]+.8),k,False))
+  times=[a for a,_,_ in SNIMKY]
  NAZEV=(x.get('sachy') or {}).get('nazev') or x.get('nazev')
  if SACHY and not NAZEV and x.get('moves'):
   try:
@@ -176,16 +186,18 @@ if STALA:
    if not SACHY:label((PX+30,PY+26),(names[cat]+('  /  '+x['misto'] if x.get('misto') else '')).upper(),19,accent,True,PW-60)
    if SACHY:
     # 2.57: šachy ve stálé skladbě – vpravo název pozice/zahájení, šachovnice a aktuální tah s popisem
-    label((PX+PW//2,PY+8),NAZEV,32,'#2F7BE0',True,PW-40,'mt')   # 2.58: název jen nahoře, větší a světlejší
-    SD=55;BX,BY=PX+(PW-8*SD)//2+8,PY+80
+    # 2.60: nahoře jen název (jeden řádek), dole velký aktuální tah – čitelné i pro horší zrak
+    label((PX+PW//2,PY+8),NAZEV,32,'#2F7BE0',True,PW-40,'mt')
+    SD=52;BX,BY=PX+(PW-8*SD)//2+8,PY+50
     if lesson:
      board(min(i,4),BX,BY,SD)
      tah=['Výchozí postavení','1. e4','1. … e5','2. Jf3','2. … Jc6'][min(i,4)];pop=['','Bílý otevírá střed','Černý odpovídá symetricky','Útok na pěšce e5','Jezdec kryje pěšce e5'][min(i,4)]
     else:
-     sn=uloha[0] if i==0 else uloha[min(i,len(uloha))-1]
-     board_fen(sn['fen'],BX,BY,SD,[] if i==0 else sn['zvyraz'],x['sachy'].get('bily_dole',True))
-     tah=sn['tah'] or 'Najděte tah';pop=sn['popis']
-    label((PX+PW//2,PY+48),tah+('  –  '+pop if pop else '')+('   ·   obtížnost '+str(x['sachy']['rating']) if (x.get('sachy') or {}).get('rating') else ''),20,SVMODRA,True,PW-40,'mt')
+     _,k,poz=SNIMKY[min(i,len(SNIMKY)-1)];sn=uloha[k]
+     if poz:box(BX-8,BY-6,BX+8*SD+5,BY+8*SD+5,'#F2B33D')   # zlatý rámeček: rozhodující tah se blíží
+     board_fen(sn['fen'],BX,BY,SD,sn['zvyraz'] if k else [],x['sachy'].get('bily_dole',True))
+     tah='POZOR – rozhodující tah' if poz else (sn['tah'] or 'Najděte tah');pop='' if poz else sn['popis']
+    label((PX+PW//2,PY+PH-46),tah+('  –  '+pop if pop and pop not in ('Pokračování',) else ''),36,'#C9302C' if 'POZOR' in tah else MODRA,True,PW-30,'mt')
    y=0 if SACHY else para((PX+30,PY+62),x['title'],PW-60,32,3,True,TMODRA)
    if not SACHY:box(PX+30,y+10,PX+PW-30,y+12,'#c9d8ef');y+=30
    g=SKUP[min(i,len(SKUP)-1)] if SKUP else 0
@@ -316,5 +328,6 @@ uloha=dict(job,vystup='test.mp4',oznaceni_ai=False,strih=dict(sirka=OUT_W,vyska=
  studio=dict(rect=[0,0,640,720] if STALA else [0,0,618,720],**(dict(maska=str(MASKA.resolve())) if STALA and MASKA else {}),meritko=MERITKO,detail=DETAIL,horni_okraj=HORNI_OKRAJ,zabery=ZABERY,pohyb_tela=POHYB_TELA,intervaly=visible_intervals(INTERVALY,ZABERY,duration)),
  podklady=podklady,vrstvy=[dict(soubor='vrstva%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)],
  cisty=dict(vystup='test-web.mp4',vrstvy=[dict(soubor='cisty%d.png'%i,od=t,**{'do':times[i+1] if i+1<len(times) else duration+1}) for i,t in enumerate(times)]) if os.getenv('NTV_CISTY','1')!='0' else None))
+if STALA and POZOR_T:uloha['usmevy']=[round(POZOR_T+.35,2)]
 Path('uloha29.json').write_text(json.dumps(uloha,ensure_ascii=False,indent=1),encoding='utf8')
 print('Úloha střihu na GPU: uloha29.json',flush=True)
