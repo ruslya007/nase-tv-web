@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeCZTV – nahrávání hlasu</title>
+<style>
+:root{--ink:#0B2D6B;--mod:#15489E;--sv:#5B7DBF;--bg:#EEF4FB;--rec:#C9302C}
+body{margin:0;font:18px/1.5 system-ui,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:980px;margin:0 auto;padding:24px}
+header{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+h1{font-size:24px;margin:0;flex:1}
+select,input,button{font:inherit}
+.veta{background:#fff;border-radius:14px;padding:40px 36px;margin:22px 0;font-size:34px;line-height:1.35;font-weight:600;min-height:150px;box-shadow:0 6px 24px rgba(11,45,107,.08)}
+.ovl{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button{border:0;border-radius:12px;padding:14px 22px;background:var(--mod);color:#fff;font-weight:700;cursor:pointer;min-height:52px}
+button.sec{background:#d6e2f4;color:var(--ink)}
+button.rec{background:var(--rec)}
+button:disabled{opacity:.45;cursor:default}
+meter{width:220px;height:18px}
+.stav{color:var(--sv);margin-top:12px}
+.rada{background:#fff;border-left:5px solid var(--mod);padding:12px 16px;border-radius:8px;margin-top:22px;font-size:16px}
+kbd{background:#fff;border:1px solid #bcd;border-radius:4px;padding:0 6px}
+</style>
+<main>
+<header>
+ <h1>Nahrávání hlasu</h1>
+ <label>Mluvčí <select id="mluvci"><option value="">— vyberte —</option><option value="ruslan">Ruslan</option><option value="tatiana">Taťána</option><option value="dcera">dcera</option></select></label>
+ <label>Věta č. <input id="cislo" type="number" min="1" value="1" style="width:90px"></label>
+</header>
+<div class="veta" id="veta">Vyberte mluvčího.</div>
+<div class="ovl">
+ <button id="bRec" class="rec" disabled>● Nahrát</button>
+ <button id="bPlay" class="sec" disabled>▶ Přehrát</button>
+ <button id="bUloz" disabled>✓ Uložit a další</button>
+ <button id="bSkip" class="sec" disabled>Přeskočit</button>
+ <meter id="hl" min="0" max="1" low=".05" high=".85" optimum=".4" value="0"></meter>
+</div>
+<div class="stav" id="stav"></div>
+<div class="rada"><b>Rady:</b> tichá místnost, mikrofon asi 20 cm od úst, stále stejná vzdálenost a hlasitost. Čtěte klidně, jako moderátor zpráv. Před i po větě vteřinu ticho (oříznu ho sám).
+ Zkratky: <kbd>mezerník</kbd> nahrát / zastavit, <kbd>Enter</kbd> uložit a další, <kbd>P</kbd> přehrát, <kbd>→</kbd> přeskočit.</div>
+</main>
+<script>
+"use strict";
+const CIL=22050;let VETY=[],hotove=new Set(),idx=0,ctx=null,stream=null,proc=null,buf=[],nahravam=false,wav=null,srcRate=48000;
+const $=id=>document.getElementById(id);
+async function init(){VETY=await (await fetch('/api/vety')).json();}
+function mluvci(){return $('mluvci').value}
+async function nactiStav(){hotove=new Set(await (await fetch('/api/stav/'+mluvci())).json());}
+function ukaz(){
+ idx=Math.max(0,Math.min(VETY.length-1,idx));$('cislo').value=idx+1;
+ const v=VETY[idx];$('veta').textContent=v.text;
+ const min=(hotove.size*5.5/60).toFixed(0);
+ $('stav').textContent=`Věta ${idx+1} z ${VETY.length}${hotove.has(v.id)?' · už nahraná (lze přenahrát)':''} · nahráno ${hotove.size} vět (≈ ${min} min řeči)`;
+ wav=null;$('bPlay').disabled=$('bUloz').disabled=true;
+}
+function dalsiNenahrana(){for(let k=idx;k<VETY.length;k++)if(!hotove.has(VETY[k].id)){idx=k;return}}
+$('mluvci').onchange=async()=>{if(!mluvci())return;await nactiStav();idx=0;dalsiNenahrana();ukaz();
+ for(const b of ['bRec','bSkip'])$(b).disabled=false;};
+$('cislo').onchange=()=>{idx=(+$('cislo').value||1)-1;ukaz()};
+async function mikrofon(){
+ if(stream)return;
+ // čistá data pro trénink: bez potlačení šumu, ozvěny a automatického zesílení
+ stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+ ctx=new AudioContext();srcRate=ctx.sampleRate;
+ const s=ctx.createMediaStreamSource(stream);proc=ctx.createScriptProcessor(4096,1,1);
+ proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);let m=0;for(const x of d)m=Math.max(m,Math.abs(x));$('hl').value=m;if(nahravam)buf.push(new Float32Array(d));};
+ s.connect(proc);proc.connect(ctx.destination);
+}
+async function rec(){
+ if(!mluvci())return;await mikrofon();
+ if(!nahravam){buf=[];nahravam=true;$('bRec').textContent='■ Zastavit';return}
+ nahravam=false;$('bRec').textContent='● Nahrát';
+ const n=buf.reduce((a,b)=>a+b.length,0),all=new Float32Array(n);let o=0;for(const b of buf){all.set(b,o);o+=b.length}
+ const pk=all.reduce((a,x)=>Math.max(a,Math.abs(x)),0);
+ if(pk>0.98){$('stav').textContent='Příliš nahlas (přebuzeno) – trochu dál od mikrofonu a znovu.';return}
+ if(pk<0.03){$('stav').textContent='Skoro ticho – zkontrolujte mikrofon a nahrajte znovu.';return}
+ // převzorkování na 22 050 Hz
+ const off=new OfflineAudioContext(1,Math.ceil(n*CIL/srcRate),CIL),ab=off.createBuffer(1,n,srcRate);ab.copyToChannel(all,0);
+ const sn=off.createBufferSource();sn.buffer=ab;sn.connect(off.destination);sn.start();const r=(await off.startRendering()).getChannelData(0);
+ // oříznutí ticha (práh 2 % špičky), ponechat 0,15 s na obou stranách
+ const pr=pk*0.02*CIL/CIL;let a=0,b=r.length-1;while(a<b&&Math.abs(r[a])<pk*0.02)a++;while(b>a&&Math.abs(r[b])<pk*0.02)b--;
+ const okr=Math.round(.15*CIL);a=Math.max(0,a-okr);b=Math.min(r.length-1,b+okr);
+ wav=kodujWav(r.subarray(a,b+1));$('bPlay').disabled=$('bUloz').disabled=false;
+ $('stav').textContent=`Nahráno ${((b-a)/CIL).toFixed(1)} s – přehrajte a uložte, nebo nahrajte znovu.`;
+}
+function kodujWav(f){
+ const dv=new DataView(new ArrayBuffer(44+f.length*2)),w=(o,s)=>{for(let i=0;i<s.length;i++)dv.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');dv.setUint32(4,36+f.length*2,true);w(8,'WAVE');w(12,'fmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+ dv.setUint32(24,CIL,true);dv.setUint32(28,CIL*2,true);dv.setUint16(32,2,true);dv.setUint16(34,16,true);w(36,'data');dv.setUint32(40,f.length*2,true);
+ for(let i=0;i<f.length;i++)dv.setInt16(44+i*2,Math.max(-1,Math.min(1,f[i]))*32767,true);
+ return new Blob([dv],{type:'audio/wav'});
+}
+function play(){if(wav)new Audio(URL.createObjectURL(wav)).play()}
+async function uloz(){
+ if(!wav)return;const v=VETY[idx];
+ const r=await fetch(`/api/uloz/${mluvci()}/${v.id}`,{method:'POST',body:wav});const j=await r.json();
+ if(!r.ok){$('stav').textContent='Neuloženo: '+j.chyba;return}
+ hotove.add(v.id);idx++;dalsiNenahrana();ukaz();
+}
+$('bRec').onclick=rec;$('bPlay').onclick=play;$('bUloz').onclick=uloz;$('bSkip').onclick=()=>{idx++;ukaz()};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!mluvci())return;
+ if(e.code==='Space'){e.preventDefault();rec()}else if(e.key==='Enter'){uloz()}else if(e.key==='p'||e.key==='P'){play()}else if(e.key==='ArrowRight'){idx++;ukaz()}});
+init();
+</script>
