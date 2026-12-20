@@ -64,7 +64,7 @@ exit /b 0
 exit /b 0
 :webvideo
 if not exist "..\hlasy-moderatorek\nastaveni.ini" (echo Chybi hlasy-moderatorek\nastaveni.ini s klicem vyrobny. & goto chyba)
-".venv25\Scripts\python.exe" portal.py --web-video || goto chyba
+".venv25\Scripts\python.exe" portal.py --web-video --vse || goto chyba
 exit /b 0
 :portal
 ".venv25\Scripts\python.exe" portal.py || goto chyba
