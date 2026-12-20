@@ -1,6 +1,8 @@
 """FreeCZTV 2.37 – local script and camera editor."""
 import json
 import sys
+import subprocess
+import tempfile
 from copy import deepcopy
 from pathlib import Path
 
@@ -51,7 +53,7 @@ def main():
 
     root = tk.Tk()
     root.title("FreeCZTV    /    Režie 2.37")
-    root.geometry("980x650")
+    root.geometry("1150x650")
     root.configure(bg="white")
     style = ttk.Style()
     style.theme_use("clam")
@@ -90,9 +92,41 @@ def main():
         except ValueError as exc:
             status.set("Rozpracováno – " + str(exc))
 
+    def render_test():
+        check(doc)
+        base = Path(__file__).resolve().parent
+        binary = base / "ntv-render" / "target" / "release" / ("scena238.exe" if sys.platform == "win32" else "scena238")
+        if not binary.is_file():
+            raise ValueError("Chybí sestavení scena238. Spusťte Test238.cmd.")
+        path = filedialog.asksaveasfilename(defaultextension=".mp4", confirmoverwrite=False)
+        if not path:
+            return
+        work = tempfile.TemporaryDirectory()
+        scene_file = Path(work.name) / "scene.json"
+        save(scene_file, doc["scene"])
+        process = subprocess.Popen([binary, scene_file, base, path, str(doc["fps"])])
+        render_button.configure(state="disabled")
+        status.set("Probíhá testovací render bez zvuku…")
+
+        def poll():
+            if process.poll() is None:
+                root.after(300, poll)
+                return
+            work.cleanup()
+            render_button.configure(state="normal")
+            if process.returncode:
+                messagebox.showerror("Render", "Render selhal. Zkontrolujte konzoli a cílový název.")
+                refresh()
+            else:
+                status.set("Testovací video bez zvuku – " + path)
+        poll()
+
     def action(name):
         nonlocal doc
         try:
+            if name == "Test MP4":
+                render_test()
+                return
             if name == "Zpět":
                 if history:
                     doc = history.pop()
@@ -187,10 +221,15 @@ def main():
 
     for name in ("Otevřít", "Profil", "Přidat", "Upravit", "Odebrat", "Zpět", "Uložit kopii", "Export scény"):
         ttk.Button(toolbar, text=name, command=lambda n=name: action(n)).pack(side="left", padx=2)
+    render_button = ttk.Button(toolbar, text="Test MP4", command=lambda: action("Test MP4"))
+    render_button.pack(side="left", padx=2)
     for box in lists:
         box.bind("<Double-Button-1>", lambda event: action("Upravit"))
     refresh()
     def close():
+        if render_button.instate(["disabled"]):
+            messagebox.showinfo("FreeCZTV", "Počkejte na dokončení renderu.")
+            return
         if messagebox.askyesno("FreeCZTV", "Zavřít editor? Neuložené změny se ztratí."):
             root.destroy()
 
