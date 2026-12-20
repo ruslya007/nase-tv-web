@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeCZTV • Zkouška postavy</title>
+<style>
+body{margin:0;color:#e3edf8;background:#101926;font:16px/1.5 system-ui}
+main{max-width:1100px;margin:auto;padding:2vw}
+header,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+strong{color:#65dfd1;letter-spacing:2px}
+h1{font-size:21px;font-weight:500;margin-right:auto}
+button,select,label{font:inherit;color:inherit;background:#24374d;padding:7px 14px;border:0;border-radius:7px;cursor:pointer}
+label{background:#65dfd1;color:#102334;font-weight:bold}
+canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:12px;margin:12px 0}
+p{color:#b4c6da}button:hover{background:#395270}button:disabled,select:disabled{opacity:.5}
+</style>
+<main>
+<header><strong>FREECZTV</strong><h1>Zkouška 3D postavy</h1>
+<label>Otevřít GLB<input id="file" type="file" accept=".glb" hidden></label></header>
+<canvas></canvas>
+<section>
+<select aria-label="Animace" disabled></select><button id="pause" disabled>Pozastavit</button>
+<button id="front">Zepředu</button><button id="side">Tři čtvrtě</button>
+<button id="waist">Do pasu</button><button id="bones">Kostra</button>
+</section>
+<p role="status">V Humanoitu vyber Pose → Rigging → Build rig → Portable · 4 weights. Vyber klip a použij Export animation rig. Otevři samostatný soubor GLB.</p>
+<small>Tažením otáčíš pohled, kolečkem přibližuješ. Model zůstává v tomto prohlížeči.</small>
+</main>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=s=>document.querySelector(s), status=$('p'), clips=$('select'), pause=$('#pause');
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(32,16/9,.01,100);
+const renderer=new T.WebGLRenderer({canvas:$('canvas'),antialias:true});
+renderer.setSize(1440,810,false);
+renderer.setClearColor(0x192a40);
+const controls=new OrbitControls(camera,renderer.domElement);
+scene.add(new T.HemisphereLight(0xfffaff,0x899ac0,1.9),new T.GridHelper(12,48,0x508487,0x304760));
+const key=new T.DirectionalLight(0xffe6d4,2.1);
+key.position.set(3,5,4);
+scene.add(key);
+function view(angle=0,close=false){
+  const d=close?1.88:3.55,y=close?1.29:.87;
+  controls.target.set(0,y,0);
+  camera.position.set(d*Math.sin(angle),y,d*Math.cos(angle));
+  controls.update();
+}
+view();
+$('#front').onclick=()=>view();
+$('#side').onclick=()=>view(Math.PI/4);
+$('#waist').onclick=()=>view(0,true);
+let model,helper,mixer;
+$('#bones').onclick=()=>{if(helper)helper.visible=!helper.visible};
+pause.onclick=()=>{
+  mixer.timeScale=1-mixer.timeScale;
+  pause.textContent=mixer.timeScale?'Pozastavit':'Přehrát';
+};
+function dispose(root){
+  root.traverse(o=>{
+    o.geometry?.dispose();
+    o.skeleton?.dispose();
+    for(const m of [].concat(o.material||[])){
+      for(const v of Object.values(m))if(v?.isTexture){v.image?.close?.();v.dispose()}
+      m.dispose();
+    }
+  });
+  root.removeFromParent();
+}
+$('#file').onchange=async e=>{
+  const input=e.target,file=input.files[0];
+  if(!file)return;
+  input.disabled=true;
+  status.textContent='Načítám…';
+  try{
+    const data=await file.arrayBuffer();
+    if(data.byteLength<20||new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Chybí hlavička GLB.');
+    const manager=new T.LoadingManager();
+    manager.setURLModifier(url=>{
+      if(!/^(blob:|data:)/.test(url))throw Error('Externí soubory nejsou povoleny.');
+      return url;
+    });
+    const asset=await new GLTFLoader(manager).parseAsync(data,'');
+    const root=asset.scene,box=new T.Box3().setFromObject(root,true);
+    const center=box.getCenter(new T.Vector3()),scale=1.74/(box.max.y-box.min.y);
+    if(!(scale>0&&Number.isFinite(scale)))throw Error('Chybí geometrie s měřitelnou výškou.');
+    const joints=new Set(),morphs=new Set();
+    root.traverse(o=>{
+      o.skeleton?.bones.forEach(b=>joints.add(b));
+      Object.keys(o.morphTargetDictionary||{}).forEach(k=>morphs.add(k));
+    });
+    mixer?.stopAllAction();
+    if(model){dispose(model);dispose(helper)}
+    model=new T.Group();
+    model.add(root);
+    model.scale.setScalar(scale);
+    model.position.set(-center.x,-box.min.y,-center.z).multiplyScalar(scale);
+    helper=new T.SkeletonHelper(model);
+    helper.visible=false;
+    scene.add(model,helper);
+    mixer=new T.AnimationMixer(root);
+    clips.replaceChildren(...asset.animations.map((a,i)=>new Option(a.name||'Klip '+(i+1),i)));
+    clips.disabled=pause.disabled=!asset.animations.length;
+    pause.textContent='Pozastavit';
+    clips.onchange=()=>{
+      mixer.stopAllAction();
+      mixer.clipAction(asset.animations[clips.selectedIndex]).reset().play();
+      mixer.update(0);
+    };
+    if(!clips.disabled)clips.onchange();
+    view();
+    status.textContent=[file.name,joints.size+' kostí',asset.animations.length+' klipů',morphs.size+' tvarů pro deformaci'].join('  ·  ')+
+      (clips.disabled?' — Bez animace. Zkontroluj výběr klipu při exportu.':'');
+  }catch(err){status.textContent='Načtení selhalo. '+err.message}
+  finally{input.disabled=false;input.value=''}
+};
+const clock=new T.Clock();
+renderer.setAnimationLoop(()=>{
+  const dt=clock.getDelta();
+  mixer?.update(Math.min(dt,.1));
+  renderer.render(scene,camera);
+});
+</script>
+</html>
