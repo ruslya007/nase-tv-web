@@ -1,4 +1,7 @@
 """2.54: přísná tematická pozadí – žádná vlajka/hrad, správné téma, neutrální studio bez shody."""
+import sys
+for _p in (sys.stdout, sys.stderr):
+    if hasattr(_p, "reconfigure"): _p.reconfigure(encoding="utf-8", errors="replace")
 import sys,json
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))

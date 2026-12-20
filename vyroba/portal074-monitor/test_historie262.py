@@ -1,4 +1,7 @@
 """2.62: všechny historické partie jsou platné, končí matem a mají název, rozhodující tah i správné indexy vět."""
+import sys
+for _p in (sys.stdout, sys.stderr):
+    if hasattr(_p, "reconfigure"): _p.reconfigure(encoding="utf-8", errors="replace")
 import sys,datetime as dt
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parent))
