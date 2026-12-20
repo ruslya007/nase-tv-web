@@ -150,6 +150,8 @@ if STALA:
  for k in range(1,len(times)):times[k]=max(times[k],times[k-1]+0.4)
 print('Režie',cat,'stálá skladba' if STALA else 'střih',times,bg,flush=True)
 plan=[]
+# 2.56: panel průhlednější, text v modrých tónech (titulek tmavě modrý, věta modrá)
+TMODRA='#0B2D6B';MODRA='#15489E';SVMODRA='#3D63A8'
 if STALA:
  for CISTY in (False,True) if os.getenv('NTV_CISTY','1')!='0' else (False,):
   for i,t in enumerate(times):
@@ -157,17 +159,17 @@ if STALA:
    asset=assets[0] if assets else None
    (None if CISTY else plan.append(dict(od=round(t,2),do=round(times[i+1] if i+1<len(times) else duration,2),typ='Stálé studio',podklad=asset)))
    PX,PY,PW,PH=652,104,590,512          # panel v bezpečné zóně čistého obrazu (nahoře 100, dole 633)
-   box(PX,PY,PX+PW,PY+PH,(255,255,255,226));box(PX,PY,PX+5,PY+PH,accent)
+   box(PX,PY,PX+PW,PY+PH,(255,255,255,176));box(PX,PY,PX+5,PY+PH,accent)
    label((PX+30,PY+26),(names[cat]+('  /  '+x['misto'] if x.get('misto') else '')).upper(),19,accent,True,PW-60)
-   y=para((PX+30,PY+62),x['title'],PW-60,32,3)
+   y=para((PX+30,PY+62),x['title'],PW-60,32,3,True,TMODRA)
    box(PX+30,y+10,PX+PW-30,y+12,'#c9d8ef');y+=30
    g=SKUP[min(i,len(SKUP)-1)] if SKUP else 0
    if not SKUP:y=para((PX+30,y),x.get('text',''),PW-60,27,6,True,ink)
    elif ZOBR[g][1]:   # právě se čte titulek → ukázat perex (začátek zprávy) klidným písmem
-    if g+1<len(ZOBR):para((PX+30,y),ZOBR[g+1][0],PW-60,24,8,False,muted)
+    if g+1<len(ZOBR):para((PX+30,y),ZOBR[g+1][0],PW-60,24,8,False,SVMODRA)
    else:
-    y=para((PX+30,y),ZOBR[g][0],PW-60,27,6,True,ink)
-    if g+1<len(ZOBR) and y<PY+PH-70:para((PX+30,y+14),ZOBR[g+1][0],PW-60,21,max(1,int((PY+PH-30-y-14)//30)),False,muted)
+    y=para((PX+30,y),ZOBR[g][0],PW-60,27,6,True,MODRA)
+    if g+1<len(ZOBR) and y<PY+PH-70:para((PX+30,y+14),ZOBR[g+1][0],PW-60,21,max(1,int((PY+PH-30-y-14)//30)),False,SVMODRA)
    if forecast:
     for j,(hour,temp,desc) in enumerate(forecast[:3]):
      xx=PX+30+j*180;box(xx,PY+PH-96,xx+168,PY+PH-18,(238,244,251,255))
