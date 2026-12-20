@@ -14,6 +14,11 @@
    ?a=video&id=         veřejné – MP4 „čistý obraz“ pořadu (jen když existuje data/vysilani/video_verejne)
    ?a=video_nahraj&id=&dur=  POST výrobna – tělo = MP4 (H.264 + AAC), nejvýš 40 MiB
    Videa se zveřejní až souborem data/vysilani/video_verejne (vytváří jen majitel); do té doby je seznam neukazuje.
+   2.51 výroba videí na přání majitele:
+   ?a=vyroba_seznam     studio – položky posledních 7 dní se stavem videa a fronty
+   ?a=k_vyrobe   POST   studio + X-NTV-Token – {id, host: tereza|adela|vera|simona} → fronta výroby (moderátorka se nastaví i na webu)
+   ?a=k_vyrobe_zrusit POST studio + X-NTV-Token – {id}
+   ?a=vyroba_fronta     výrobna (X-NTV-Key) – položky čekající ve frontě (celý text, i starší než 48 h)
 */
 header('X-Robots-Tag: noindex');
 require __DIR__.'/../lib/vstore.php';
@@ -116,7 +121,12 @@ if($a==='schvalit'){
 /* ---------- přihlášení: relace studia nebo klíč výrobny ---------- */
 $key=(string)($_SERVER['HTTP_X_NTV_KEY']??'');
 $vyr=$key!==''&&hash_equals(VYR_KEY_HASH,hash('sha256',$key));
-$studio=false;if(!$vyr){session_start();$studio=!empty($_SESSION['ntv_ok']);session_write_close();}
+$studio=false;$stoken='';if(!$vyr){session_start();$studio=!empty($_SESSION['ntv_ok']);$stoken=(string)($_SESSION['il_token']??'');session_write_close();}
+const VIDEO_HOSTS=['tereza','adela','vera','simona'];
+function studio_post($studio,$stoken){
+  if(!$studio)fail('Jen pro přihlášené studio.');
+  if($_SERVER['REQUEST_METHOD']!=='POST')fail('Jen POST.');
+  if($stoken===''||!hash_equals($stoken,(string)($_SERVER['HTTP_X_NTV_TOKEN']??'')))fail('Neplatný token (obnovte Studio).');}
 
 /* ---------- studio ---------- */
 if($a==='publikuj'){
@@ -131,9 +141,40 @@ if($a==='publikuj'){
       $old=$idx['items'][$id]??null;if(!$old)$new++;$ids[]=$id;
       $idx['items'][$id]=['id'=>$id,'ts'=>$old['ts']??time(),'c'=>$c,'p'=>slug($x['p']??'info',16)?:'info','t'=>slug($x['t']??'neutral',16)?:'neutral',
         'title'=>$title,'text'=>$text,'src'=>clean($x['src']??'',300),'url'=>(preg_match('~^https?://[^\s"<>]+$~i',(string)($x['url']??''))?mb_substr((string)$x['url'],0,500):''),'host'=>$host,'brk'=>!empty($x['brk']),'mt'=>clean($x['mt']??'',40),
-        'audio'=>$old['audio']??null,'tr'=>$old['tr']??new stdClass()];$n++;}
+        'audio'=>$old['audio']??null,'tr'=>$old['tr']??new stdClass()];
+      /* 2.51: opakované zveřejnění nesmí zahodit hotové video ani volbu majitele (moderátorka pro video) */
+      if(!empty($old['video']))$idx['items'][$id]['video']=$old['video'];
+      if(!empty($old['vyroba'])){$idx['items'][$id]['vyroba']=$old['vyroba'];$idx['items'][$id]['host']=$old['vyroba']['host'];if($old['host']===$old['vyroba']['host'])$idx['items'][$id]['audio']=$old['audio']??null;}
+      $n++;}
   });
   out(['ok'=>true,'n'=>$n,'new'=>$new,'ids'=>$ids]);
+}
+/* 2.51: výroba videí na přání majitele */
+if($a==='vyroba_seznam'){
+  if(!$studio)fail('Jen pro studio.');
+  $idx=read_index();$cut=time()-7*86400;$L=[];
+  foreach($idx['items'] as $it){if($it['ts']<$cut)continue;
+    $L[]=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'title'=>$it['title'],'text'=>mb_substr($it['text'],0,240,'UTF-8'),'znaky'=>mb_strlen($it['title'].$it['text'],'UTF-8'),
+      'host'=>$it['host'],'video'=>!empty($it['video']),'vyroba'=>$it['vyroba']??null,'umi'=>in_array($it['host'],VIDEO_HOSTS,true)];}
+  usort($L,function($x,$y){return $y['ts']<=>$x['ts'];});
+  out(['ok'=>true,'verejne'=>video_verejne(),'moderatorky'=>VIDEO_HOSTS,'items'=>array_slice($L,0,300)]);
+}
+if($a==='k_vyrobe'){
+  studio_post($studio,$stoken);$in=body();$id=slug($in['id']??'');$host=(string)($in['host']??'');
+  if(!in_array($host,VIDEO_HOSTS,true))fail('Moderátorka musí být jedna z: '.implode(', ',VIDEO_HOSTS).'.');
+  $res=null;
+  with_index(function(&$idx)use($id,$host,&$res){global $D;$it=$idx['items'][$id]??null;if(!$it){$res='nic';return false;}
+    if($it['host']!==$host){   /* jiná moderátorka: starý hlas i video patří původní, smazat (výrobna namluví znovu) */
+      $idx['items'][$id]['host']=$host;$idx['items'][$id]['audio']=null;$idx['items'][$id]['video']=null;
+      @unlink("$D/hlas/$id.mp3.php");@unlink("$D/video/$id.mp4.php");}
+    $idx['items'][$id]['vyroba']=['host'=>$host,'ts'=>time(),'stav'=>'ceka'];$res='ok';return true;});
+  if($res!=='ok')fail('Zpráva už ve vysílání není.');
+  out(['ok'=>true,'id'=>$id,'host'=>$host]);
+}
+if($a==='k_vyrobe_zrusit'){
+  studio_post($studio,$stoken);$id=slug(body()['id']??'');
+  with_index(function(&$idx)use($id){if(!isset($idx['items'][$id]['vyroba']))return false;unset($idx['items'][$id]['vyroba']);return true;});
+  out(['ok'=>true,'id'=>$id]);
 }
 if($a==='smaz'){
   if(!$studio)fail('Jen pro studio.');$id=slug(body()['id']??'');
@@ -170,6 +211,14 @@ if($a==='autopilot'){
 
 /* ---------- výrobna ---------- */
 if(!$vyr)fail('Neplatný klíč výrobny.');
+if($a==='vyroba_fronta'){
+  $idx=read_index();$L=[];
+  foreach($idx['items'] as $it){$v=$it['vyroba']??null;if(!$v||($v['stav']??'')!=='ceka')continue;
+    $L[]=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],
+      'host'=>$v['host'],'zadano'=>$v['ts']]+(!empty($it['reg'])?['reg'=>$it['reg']]:[])+(!empty($it['url'])?['url'=>$it['url']]:[]);}
+  usort($L,function($x,$y){return $x['zadano']<=>$y['zadano'];});
+  out(['ok'=>true,'items'=>$L]);
+}
 if($a==='ukoly'){
   vs_kick_if_due();
   $hl=array_filter(array_map('trim',explode(',',(string)($_GET['hlasy']??''))));
@@ -209,7 +258,9 @@ if($a==='video_nahraj'){
   if($got<1000||$got>MAX_MP4||$sig!=='ftyp'){@unlink($tmp);fail('Není to MP4.');}
   $v=substr(md5_file($tmp),0,8);
   $ok=with_index(function(&$idx)use($id,$tmp,$dur,$v){global $D;if(!isset($idx['items'][$id]))return false;
-    rename($tmp,"$D/video/$id.mp4.php");$idx['items'][$id]['video']=['v'=>$v,'dur'=>$dur];return true;});
+    rename($tmp,"$D/video/$id.mp4.php");$idx['items'][$id]['video']=['v'=>$v,'dur'=>$dur];
+    if(!empty($idx['items'][$id]['vyroba'])){$idx['items'][$id]['vyroba']['stav']='hotovo';$idx['items'][$id]['vyroba']['hotovo']=time();}
+    return true;});
   if(!$ok)@unlink($tmp);
   $ok?out(['ok'=>true,'id'=>$id,'verejne'=>video_verejne()]):fail('Položka už neexistuje.');
 }

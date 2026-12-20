@@ -140,11 +140,31 @@ def zpracuj(e,x):
  if CHYBY.pop(e['key'],None):uloz_chyby()
  with L:e.update(z);e['stav']='hotovo';S['aktualni']=None
  log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s (hlas {z['casy']['hlas']} s, render a střih {z['casy']['render']} s, střih {z['strih'].upper()}{', + čistý obraz pro web' if web else ''})")
+def fronta_studia():
+ """2.51: zprávy, které majitel ve Studiu poslal k výrobě videa (s vybranou moderátorkou). Bez klíče nebo sítě = prázdná fronta."""
+ import urllib.request as ur
+ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'hlasy-moderatorek'))
+ import hlasy_moderatorek as hl
+ cfg=hl.nastaveni()
+ if not cfg['klic']:return []
+ if not (cfg['url'].startswith('https://') or cfg['url'].startswith('http://127.0.0.1')):raise ValueError('Adresa webu musí být https')
+ req=ur.Request(cfg['url']+'/api/vysilani.php?a=vyroba_fronta',headers={'X-NTV-Key':cfg['klic']})
+ with ur.urlopen(req,timeout=35) as f:d=json.loads(f.read(10000000))
+ if not d.get('ok'):raise ValueError(d.get('error') or 'server odmítl frontu')
+ out=[]
+ for x in d['items']:
+  if x.get('host') in ('tereza','adela','vera','simona') and re.fullmatch('[a-z0-9]{16}',str(x.get('id',''))):out.append(dict(x,_fronta=True))
+ return out
+def spoj_frontu(items,fronta):
+ """Fronta Studia první (v pořadí zadání), s moderátorkou podle volby majitele; ostatní zprávy beze změny za ní."""
+ f={x['id']:x for x in fronta}
+ return [f[x['id']] for x in fronta]+[x for x in items if x['id'] not in f]
 def cycle(items,vse):
  D=denik();fr=[]
  for x in items:
-  key=x['id']+'-'+hashlib.sha256((x['title']+'\n'+x['text']).encode()).hexdigest()[:12]
-  e={'key':key,'id':x['id'],'title':x['title'],'host':x['host'],'c':x.get('c',''),'ts':x.get('ts'),'znaky':len(x['title'])+len(x['text']),'stav':'ceka','duvod':None}
+  # 2.51: zpráva z fronty Studia má v klíči i moderátorku (jiná moderátorka = nové video, staré se nepoužije)
+  key=x['id']+'-'+hashlib.sha256((x['title']+'\n'+x['text']+('\n'+x['host'] if x.get('_fronta') else '')).encode()).hexdigest()[:12]
+  e={'key':key,'id':x['id'],'title':x['title'],'host':x['host'],'c':x.get('c',''),'ts':x.get('ts'),'znaky':len(x['title'])+len(x['text']),'stav':'ceka','duvod':None,'fronta':bool(x.get('_fronta'))}
   r=duvod(x);dest=Path('vystup')/(key+'.mp4')
   if r:e['stav']='preskoceno';e['duvod']=r
   elif dest.exists():e['stav']='hotovo';e.update(D.get(key,{}));e['velikost']=dest.stat().st_size
@@ -258,6 +278,11 @@ if __name__=='__main__':
     once=vse=True
    else:
     with u.urlopen('https://freecztv.online/api/vysilani.php?a=seznam',timeout=35) as f:items=json.loads(f.read(10000000))['items']
+    try:
+     fr=fronta_studia()
+     if fr:log('Fronta Studia: %d zpráv k výrobě videa (%s)'%(len(fr),', '.join(x['host']+': '+x['title'][:40] for x in fr)))
+     items=spoj_frontu(items,fr)
+    except Exception as exc:log('Fronta Studia nedostupná: '+str(exc)[:160])
    with L:S['stav']='pracuje'
    cycle(items,vse)
    if once and any(e['stav']=='chyba' for e in S['fronta']):raise RuntimeError('Výroba selhala')
