@@ -133,9 +133,14 @@ fn load_panels(scene: &Scene, shot: &Shot, root: &Path) -> Result<Vec<Panel>> {
         for (p,m) in image.pixels_mut().zip(mask.pixels()) {
             p[3] = ((p[3] as u16 * m[1] as u16 + 127)/255) as u8;
         }
-        let center = add(a.position,[0.,1.45,0.]);
+        // 2.40b: rozměr podle poměru stran portrétu (dřív pevně 0.9×1.35 m → čtverec natažený 1.5×, Věra/Simona 2.7×).
+        // Šířka ramen 0.75 m; hlava a ramena (prvních 0.75 m výšky) nad deskou stolu, delší portrét (do pasu) pokračuje pod ni.
+        let width = 0.75;
+        let height = width*image.height() as f64/image.width() as f64;
+        let bottom = 1.15-(height-0.75).max(0.);
+        let center = add(a.position,[0.,bottom+height/2.,0.]);
         let normal = [0.,0.,1.];
-        panels.push(Panel { billboard:true, center, normal, right:cross(UP,normal), width:0.9, height:1.35, image });
+        panels.push(Panel { billboard:true, center, normal, right:cross(UP,normal), width, height, image });
     }
     Ok(panels)
 }
