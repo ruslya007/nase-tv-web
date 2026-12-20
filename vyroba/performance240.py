@@ -5,10 +5,13 @@ import os
 from fractions import Fraction
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 from PIL import Image
 from editor237 import production230, timeline
+for _p in (sys.stdout, sys.stderr):   # Windows konzole cp1250/cp1252: čeština nesmí shodit výrobu
+    if hasattr(_p, "reconfigure"): _p.reconfigure(encoding="utf-8", errors="replace")
 
 
 def probe(path):

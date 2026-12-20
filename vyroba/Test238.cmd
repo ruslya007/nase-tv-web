@@ -1,6 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+chcp 65001 >nul
+set "PYTHONUTF8=1"
 set "NTV_RENDER=%CD%\production\render242.json"
 cargo test --manifest-path ntv-render\Cargo.toml --release --features portable --bin scena238
 if errorlevel 1 goto failed

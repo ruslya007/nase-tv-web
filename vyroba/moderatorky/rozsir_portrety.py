@@ -10,6 +10,8 @@ import io, json, random, sys, time, urllib.request, uuid, os
 from PIL import ImageChops
 from pathlib import Path
 from PIL import Image, ImageFilter
+for _p in (sys.stdout, sys.stderr):   # Windows konzole cp1250/cp1252: čeština nesmí shodit výrobu
+    if hasattr(_p, "reconfigure"): _p.reconfigure(encoding="utf-8", errors="replace")
 
 R = Path(__file__).resolve().parent
 API = "http://127.0.0.1:8188"

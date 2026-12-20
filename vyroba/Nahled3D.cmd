@@ -4,6 +4,8 @@ rem Volitelne: Nahled3D.cmd  = vytvori scenu z posledni rezie (rezie222.json), j
 setlocal
 cd /d "%~dp0"
 chcp 65001 >nul
+set "PYTHONUTF8=1"
+chcp 65001 >nul
 set "PY=%~dp0portal074-monitor\.venv25\Scripts\python.exe"
 if not exist "%PY%" set "PY=python"
 if not exist "nahled3d\node_modules\three\build\three.module.js" (

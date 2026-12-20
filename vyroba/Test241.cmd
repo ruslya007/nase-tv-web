@@ -1,6 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+chcp 65001 >nul
+set "PYTHONUTF8=1"
 set "NTV_RENDER=%CD%\production\render242.json"
 set "PY=portal074-monitor\.venv25\Scripts\python.exe"
 set "SCENA238=%CD%\ntv-render\target\release\scena238.exe"
