@@ -6,9 +6,12 @@
 Horní čtverec portrétu (obličej, ústa, oči) zůstává beze změny, takže tvar.json a animace úst platí dál.
 Doplní se jen spodní část (ramena, ruce, pas). Výsledek je ILUSTRACE AI stejně jako původní portrét.
 """
-import io, json, random, sys, time, urllib.request, uuid
+import io, json, random, sys, time, urllib.request, uuid, os
+from PIL import ImageChops
 from pathlib import Path
 from PIL import Image, ImageFilter
+for _p in (sys.stdout, sys.stderr):   # Windows konzole cp1250/cp1252: čeština nesmí shodit výrobu
+    if hasattr(_p, "reconfigure"): _p.reconfigure(encoding="utf-8", errors="replace")
 
 R = Path(__file__).resolve().parent
 API = "http://127.0.0.1:8188"
@@ -76,18 +79,95 @@ def generuj(m, seed):
     raise TimeoutError(m)
 
 
+def instaluj(root, m, n):
+    if m not in MOD or n not in (1, 2, 3):
+        raise ValueError("Neplatná moderátorka nebo varianta")
+    d = root / m
+    current = d / "portret.png"
+    backup = d / "portret_detail.png"
+    original = backup if backup.exists() else current
+    with Image.open(original) as im:
+        p = im.convert("RGB")
+    with Image.open(root / "varianty" / f"{m}-{n}.png") as im:
+        v = im.convert("RGB")
+    w, h = p.size
+    if w != h or v.size != (w, round(w * POMER)):
+        raise ValueError("Neplatné rozměry portrétu")
+    if ImageChops.difference(p.crop((0,0,w,h-40)),v.crop((0,0,w,h-40))).getbbox():
+        raise ValueError("Varianta mění původní obličej")
+    if not backup.exists():
+        tmp = d / (uuid.uuid4().hex + ".png")
+        try:
+            p.save(tmp, "PNG")
+            os.replace(tmp, backup)
+        finally:
+            tmp.unlink(missing_ok=True)
+    tmp = d / (uuid.uuid4().hex + ".png")
+    try:
+        v.save(tmp, "PNG")
+        os.replace(tmp, current)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+def kalibruj(root, m):
+    """2.21b: obdélníkový portrét (Věra, Simona 1672×941) → čtverec kolem hlavy; tvar.json posunout o dx.
+    Originály zůstanou jako portret_puvodni.png a tvar_puvodni.json. Vrací dx (0 = beze změny)."""
+    d = root / m
+    with Image.open(d / "portret.png") as im:
+        p = im.convert("RGB")
+    w, h = p.size
+    if w == h:
+        return 0
+    if w < h:
+        raise ValueError(f"{m}: portrét na výšku neumím kalibrovat")
+    t = json.loads((d / "tvar.json").read_text(encoding="utf-8"))
+    dx = int(min(max(t["hlava"]["stred"][0] - h // 2, 0), w - h))
+    def posun(b):
+        b[0] -= dx
+    posun(t["hlava"]["stred"])
+    for o in t.get("oci", []):
+        for k in ("vnejsi", "vnitrni", "duhovka"):
+            if k in o: posun(o[k])
+    if t.get("usta"): posun(t["usta"])
+    if not (d / "portret_puvodni.png").exists():
+        p.save(d / "portret_puvodni.png"); (d / "tvar_puvodni.json").write_text((d / "tvar.json").read_text(encoding="utf-8"), encoding="utf-8")
+    p.crop((dx, 0, dx + h, h)).save(d / "portret.png")
+    (d / "tvar.json").write_text(json.dumps(t, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"{m}: kalibrace na čtverec {h}×{h} (posun {dx} px)")
+    return dx
+
+
 def main():
+    if "--kalibruj" in sys.argv:
+        for m in (sys.argv[2:] or MOD):
+            if m not in MOD:
+                raise ValueError(m)
+            mask = R / m / "maska.png"
+            if mask.exists():
+                with Image.open(mask) as im, Image.open(mask.with_name("portret.png")) as portrait:
+                    if im.size != portrait.size:
+                        raise ValueError("Nesouhlasí maska")
+                    alpha = im.copy()
+                w, h = alpha.size
+                if w > h:
+                    backup = mask.with_name("maska_puvodni.png")
+                    if not backup.exists():
+                        alpha.save(backup)
+                    dx = kalibruj(R, m)
+                    alpha.crop((dx, 0, dx+h, h)).save(mask)
+                    continue
+            kalibruj(R, m)
+        return
     if "--vyber" in sys.argv:
         i = sys.argv.index("--vyber"); m, n = sys.argv[i + 1], int(sys.argv[i + 2])
-        src = R / "varianty" / f"{m}-{n}.png"; d = R / m
-        if not (d / "portret_detail.png").exists(): (d / "portret.png").replace(d / "portret_detail.png")
-        Image.open(src).save(d / "portret.png"); print("Nainstalováno:", m, "varianta", n); return
+        instaluj(R, m, n); print("Nainstalováno:", m, "varianta", n); return
     out = R / "varianty"; out.mkdir(exist_ok=True)
     html = ["<!doctype html><meta charset=utf-8><title>Portréty do pasu</title><style>body{font-family:sans-serif;background:#eef4fb}"
             "img{height:480px;margin:4px;border:2px solid #bcd}</style><h1>Vyberte variantu pro každou moderátorku</h1>"
             "<p>Instalace: <code>python rozsir_portrety.py --vyber JMENO ČÍSLO</code></p>"]
     for m in MOD:
         if not (R / m / "portret.png").exists(): continue
+        kalibruj(R, m)
         if Image.open(R / m / "portret.png").size[1] > Image.open(R / m / "portret.png").size[0] * 1.2:
             print(m, "už má portrét do pasu, přeskakuji"); continue
         html.append(f"<h2>{m}</h2>")

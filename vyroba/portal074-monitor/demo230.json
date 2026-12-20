@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "format": "news",
+  "duration": 12,
+  "actors": {
+    "tereza": {
+      "asset": null
+    }
+  },
+  "cameras": {
+    "front": {
+      "position": [
+        0,
+        1.7,
+        5
+      ],
+      "target": [
+        0,
+        1.3,
+        0
+      ],
+      "fov": 45
+    },
+    "side": {
+      "position": [
+        3,
+        2,
+        5
+      ],
+      "target": [
+        0,
+        1.3,
+        0
+      ],
+      "fov": 45
+    }
+  },
+  "shots": [
+    {
+      "start": 0,
+      "end": 4,
+      "camera": "front",
+      "actors": [
+        {
+          "id": "tereza",
+          "position": [
+            -1,
+            0,
+            0
+          ],
+          "yaw": 0
+        }
+      ]
+    },
+    {
+      "start": 4,
+      "end": 12,
+      "camera": "side",
+      "wall": {
+        "asset": null
+      },
+      "actors": [
+        {
+          "id": "tereza",
+          "position": [
+            -1,
+            0,
+            0
+          ],
+          "yaw": 30
+        }
+      ]
+    }
+  ]
+}

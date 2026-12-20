@@ -1,0 +1,12 @@
+{
+  "verze": 1,
+  "popis": "FreeCZTV 2.42 – výslovné nastavení renderu scény a kódování. Žádné výchozí hodnoty: chybějící klíč = chyba.",
+  "obraz": { "sirka": 1920, "vyska": 1080, "pix_fmt": "yuv420p",
+             "barvy": { "colorspace": "bt709", "color_primaries": "bt709", "color_trc": "bt709", "color_range": "tv" } },
+  "gpu": { "opengl": "3.3 core", "max_ploch": 4, "max_kvadru": 32, "filtr_textur": "linear", "okraj_vlasu_texelu": 2.0 },
+  "nvenc": { "kodek": "h264_nvenc", "preset": "p5", "tune": "hq", "profile": "high", "rc": "vbr",
+             "cq": 19, "b": "12M", "maxrate": "16M", "bufsize": "24M", "bf": 2, "gop_sekund": 2, "spatial_aq": 1 },
+  "x264": { "kodek": "libx264", "preset": "medium", "profile": "high", "crf": 18, "bf": 2, "gop_sekund": 2 },
+  "kodek": "auto_nvenc",
+  "porovnani": { "max_mae": 1.0 }
+}

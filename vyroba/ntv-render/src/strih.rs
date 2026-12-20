@@ -43,6 +43,48 @@ pub struct Studio {
     /// 2.13: detail obličeje – jen horní čtverec portrétu (u portrétu do pasu); běžně celá postava do pasu
     #[serde(default)]
     pub detail: bool,
+    /// Optional top safe margin in logical canvas pixels; legacy default zero.
+    #[serde(default)]
+    pub horni_okraj: f32,
+    #[serde(default)]
+    pub zabery: Vec<Zaber>,
+    #[serde(default)]
+    pub pohyb_tela: f32,
+}
+#[derive(Deserialize)]
+pub struct Zaber {
+    pub od: f32,
+    pub detail: bool,
+    #[serde(default)]
+    pub rect: Option<[f32;4]>,
+}
+impl Studio {
+    fn rect_at(&self, t: f32) -> [f32;4] {
+        let mut previous = self.rect;
+        let mut value = previous;
+        for z in &self.zabery {
+            if t < z.od { break; }
+            if let Some(target) = z.rect {
+                let u = ((t-z.od)/0.6).clamp(0.0,1.0);
+                let e = u*u*(3.0-2.0*u);
+                for i in 0..4 { value[i] = previous[i]+(target[i]-previous[i])*e; }
+                previous = target;
+            }
+        }
+        value
+    }
+    fn detail_at(&self, t: f32) -> f32 {
+        let mut previous = if self.detail { 1.0 } else { 0.0 };
+        let mut value = previous;
+        for z in &self.zabery {
+            if t < z.od { break; }
+            let target = if z.detail { 1.0 } else { 0.0 };
+            let u = ((t-z.od)/0.6).clamp(0.0,1.0);
+            value = previous + (target-previous)*u*u*(3.0-2.0*u);
+            previous = target;
+        }
+        value
+    }
 }
 fn d_meritko() -> f32 { 1.0 }
 #[derive(Deserialize)]
@@ -73,8 +115,8 @@ const FRAG: &str = r#"#version 330 core
 uniform sampler2D modTex, assetTex, layerTex;
 uniform vec2 outSz, canvas, modSz, assetSz;
 uniform vec3 base;
-uniform vec4 studioRect, assetRect;
-uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail;
+uniform vec4 studioRect, studioBase, assetRect;
+uniform float studioOn, assetOn, assetFit, zoom, layerOn, meritko, detail, horniOkraj, cas, pohybTela;
 out vec4 col;
 void main() {
   vec2 q = gl_FragCoord.xy * canvas / outSz;          // řádek 0 nahoře (stejně jako tvar.frag)
@@ -96,13 +138,25 @@ void main() {
   }
   if (studioOn > 0.5) {
     vec2 l = q - studioRect.xy;
-    if (l.x >= 0.0 && l.y >= 0.0 && l.x < studioRect.z && l.y < studioRect.w) {
+    // 2.21b: okno studia pokrývá sjednocení výchozího a pohyblivého obdélníku, odkrytá plocha = světlé pozadí studia
+    vec2 u0 = min(studioBase.xy, studioRect.xy), u1 = max(studioBase.xy + studioBase.zw, studioRect.xy + studioRect.zw);
+    bool uvnitr = l.x >= 0.0 && l.y >= 0.0 && l.x < studioRect.z && l.y < studioRect.w;
+    if (!uvnitr && all(greaterThanEqual(q, u0)) && all(lessThan(q, u1))) {
+      c = mix(texture(modTex, vec2(0.03, 0.03)).rgb, texture(modTex, vec2(0.97, 0.03)).rgb, clamp((q.x - u0.x) / (u1.x - u0.x), 0.0, 1.0));
+    }
+    if (uvnitr) {
       float m = clamp(meritko, 0.3, 1.0);
-      float v = detail > 0.5 ? min(1.0, modSz.x / modSz.y) : 1.0;   // viditelná část výšky portrétu (shora)
-      float k = studioRect.w / (modSz.y * v) * m;
+      float v = mix(1.0, min(1.0, modSz.x / modSz.y), clamp(detail,0.0,1.0));   // viditelná část výšky portrétu (shora)
+      float safeH = studioRect.w - clamp(horniOkraj, 0.0, studioRect.w * 0.35);
+      float k = safeH / (modSz.y * v) * m;
+      if (horniOkraj > 0.0 && modSz.y > modSz.x * 1.2) {
+        k = mix(min(k, studioRect.z / modSz.x), k, clamp(detail,0.0,1.0));
+      }
       vec2 ps = modSz * k;
       vec2 o = vec2((studioRect.z - ps.x) * 0.5, studioRect.w - ps.y * v);  // vodorovně na střed, dole
       vec2 uv = (l - o) / ps;
+      float body = smoothstep(0.65, 1.0, uv.y) * step(1.2, modSz.y/modSz.x);
+      uv.x += body * clamp(pohybTela,0.0,1.0) * 0.008 * sin(cas*1.7);
       vec3 fg = texture(modTex, clamp(uv, 0.0, 1.0)).rgb;
       float d = 1.0;
       if (o.x > 0.0) d = min(d, min(uv.x, 1.0 - uv.x));
@@ -146,7 +200,7 @@ pub struct Comp {
     assets: Vec<(u32, u32, u32)>,
     layers: Vec<u32>,
     layers2: Vec<u32>,
-    l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
+    l_rect: i32, l_cas: i32, l_detail: i32, l_studio: i32, l_asset: i32, l_fit: i32, l_zoom: i32, l_layer: i32, l_arect: i32, l_asz: i32,
 }
 
 impl Comp {
@@ -197,11 +251,14 @@ impl Comp {
             gl::Uniform3f(un("base"), s.zaklad[0], s.zaklad[1], s.zaklad[2]);
             let r = s.studio.rect;
             gl::Uniform4f(un("studioRect"), r[0], r[1], r[2], r[3]);
+            gl::Uniform4f(un("studioBase"), r[0], r[1], r[2], r[3]);
             gl::Uniform1f(un("meritko"), s.studio.meritko);
             gl::Uniform1f(un("detail"), if s.studio.detail { 1.0 } else { 0.0 });
+            gl::Uniform1f(un("horniOkraj"), s.studio.horni_okraj);
+            gl::Uniform1f(un("pohybTela"), s.studio.pohyb_tela);
             gl::ActiveTexture(gl::TEXTURE0);
             let c = Comp { prog, fbo, assets, layers, layers2,
-                l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
+                l_rect: un("studioRect"), l_cas: un("cas"), l_detail: un("detail"), l_studio: un("studioOn"), l_asset: un("assetOn"), l_fit: un("assetFit"), l_zoom: un("zoom"), l_layer: un("layerOn"),
                 l_arect: un("assetRect"), l_asz: un("assetSz"), s };
             eprintln!("Střih na GPU: {}×{} · podklady {} · vrstvy {}{}", c.s.sirka, c.s.vyska, c.assets.len(), c.layers.len(),
                 if c.s.cisty.is_some() { format!(" · čistý obraz ({} vrstev)", c.layers2.len()) } else { String::new() });
@@ -219,6 +276,10 @@ impl Comp {
             gl::UseProgram(self.prog);
             gl::BindFramebuffer(gl::FRAMEBUFFER, self.fbo);
             gl::Viewport(0, 0, self.s.sirka as _, self.s.vyska as _);
+            let r = self.s.studio.rect_at(t);
+            gl::Uniform4f(self.l_rect,r[0],r[1],r[2],r[3]);
+            gl::Uniform1f(self.l_cas, t);
+            gl::Uniform1f(self.l_detail, self.s.studio.detail_at(t));
             gl::Uniform1f(self.l_studio, if self.studio(t) { 1.0 } else { 0.0 });
             // nejpozději nastoupivší podklad je navrchu
             let a = self.s.podklady.iter().enumerate().filter(|(_, p)| t >= p.od).max_by(|x, y| x.1.od.partial_cmp(&y.1.od).unwrap().then(x.0.cmp(&y.0)));
