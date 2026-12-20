@@ -176,8 +176,8 @@ if STALA:
    if not SACHY:label((PX+30,PY+26),(names[cat]+('  /  '+x['misto'] if x.get('misto') else '')).upper(),19,accent,True,PW-60)
    if SACHY:
     # 2.57: šachy ve stálé skladbě – vpravo název pozice/zahájení, šachovnice a aktuální tah s popisem
-    label((PX+24,PY+16),NAZEV,24,TMODRA,True,PW-48)
-    SD=44;BX,BY=PX+(PW-8*SD)//2,PY+58
+    label((PX+PW//2,PY+14),NAZEV,32,'#2F7BE0',True,PW-40,'mt')   # 2.58: název jen nahoře, větší a světlejší
+    SD=50;BX,BY=PX+(PW-8*SD)//2+8,PY+92
     if lesson:
      board(min(i,4),BX,BY,SD)
      tah=['Výchozí postavení','1. e4','1. … e5','2. Jf3','2. … Jc6'][min(i,4)];pop=['','Bílý otevírá střed','Černý odpovídá symetricky','Útok na pěšce e5','Jezdec kryje pěšce e5'][min(i,4)]
@@ -185,9 +185,7 @@ if STALA:
      sn=uloha[0] if i==0 else uloha[min(i,len(uloha))-1]
      board_fen(sn['fen'],BX,BY,SD,[] if i==0 else sn['zvyraz'],x['sachy'].get('bily_dole',True))
      tah=sn['tah'] or 'Najděte tah';pop=sn['popis']
-    label((PX+30,PY+438),tah,26,MODRA,True,PW-60)
-    para((PX+30,PY+474),pop,PW-60,19,1,False,SVMODRA)
-    if (x.get('sachy') or {}).get('rating'):label((PX+PW-24,PY+446),'Obtížnost '+str(x['sachy']['rating']),15,SVMODRA,False,200,'rt')
+    label((PX+PW//2,PY+58),tah+('  –  '+pop if pop else '')+('   ·   obtížnost '+str(x['sachy']['rating']) if (x.get('sachy') or {}).get('rating') else ''),20,SVMODRA,True,PW-40,'mt')
    y=0 if SACHY else para((PX+30,PY+62),x['title'],PW-60,32,3,True,TMODRA)
    if not SACHY:box(PX+30,y+10,PX+PW-30,y+12,'#c9d8ef');y+=30
    g=SKUP[min(i,len(SKUP)-1)] if SKUP else 0
