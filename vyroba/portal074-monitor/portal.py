@@ -140,7 +140,7 @@ def zpracuj(e,x):
  if CHYBY.pop(e['key'],None):uloz_chyby()
  with L:e.update(z);e['stav']='hotovo';S['aktualni']=None
  log(f"Hotovo {dest.name}: {z['delka']} s videa za {z['trvani']} s (hlas {z['casy']['hlas']} s, render a střih {z['casy']['render']} s, střih {z['strih'].upper()}{', + čistý obraz pro web' if web else ''})")
-VERZE_OBRAZU='2.53 meritko '+os.getenv('NTV_MERITKO','0.65')
+VERZE_OBRAZU='2.54 meritko '+os.getenv('NTV_MERITKO','0.75')+' temata '+hashlib.sha256(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'temata_pozadi.json'),'rb').read()).hexdigest()[:8]
 def fronta_studia():
  """2.51: zprávy, které majitel ve Studiu poslal k výrobě videa (s vybranou moderátorkou). Bez klíče nebo sítě = prázdná fronta."""
  import urllib.request as ur

@@ -1,0 +1,202 @@
+{
+ "verze": "2.54",
+ "popis": "Přísná tematická pozadí. Pořadí rozhoduje: první shoda vyhrává. Bez shody: neutrální světlé studio (žádná vlajka, žádný hrad). Text odpovídající 'bez_tematu_pri' (hokejová liga, Dakar… mají vlastní grafiku) téma nedostane.",
+ "sdxl": {
+  "checkpoint": "sd_xl_base_1.0.safetensors",
+  "sirka": 1344,
+  "vyska": 768,
+  "kroky": 30,
+  "cfg": 6.5,
+  "sampler": "dpmpp_2m",
+  "scheduler": "karras",
+  "variant": 3,
+  "styl": ", bright daylight, white and light blue colour palette, soft high-key lighting, photorealistic, wide 16:9 background plate, empty space on the right half, no people",
+  "negativni": "flag, national flag, castle, prague castle, cathedral skyline, text, letters, logo, watermark, signature, person, people, face, crowd, portrait, hands, dark, night, black background, gloomy, nsfw"
+ },
+ "zakazane_soubory": [
+  "domaci.jpg",
+  "domaci-2.jpg",
+  "domaci-3.jpg",
+  "domaci-4.jpg",
+  "domaci-5.jpg",
+  "domaci-7.jpg",
+  "domaci-8.jpg",
+  "zahranici-2.jpg",
+  "zahranici-4.jpg",
+  "regiony/*"
+ ],
+ "temata": [
+  {
+   "id": "zdravi",
+   "regex": "nemocnic|lekar|pacient|zdravot|ockov|chripk|epidem|\\blek\\b|\\bleku\\b|ordinac|zachrank|operov|srdc|zranen|uraz",
+   "prompt": "stethoscope and medical equipment on a bright clean hospital desk",
+   "obrazek": "zdravi.jpg"
+  },
+  {
+   "id": "technologie",
+   "regex": "umel\\w* inteligenc|\\bai\\b|pocitac|software|internet|kyber|hacker|aplikac|mobil",
+   "prompt": "abstract bright server room and circuit board patterns in white and blue",
+   "obrazek": null
+  },
+  {
+   "id": "divadlo",
+   "regex": "divadl|cinohr|inscenac|premier\\w* hry|herec|herecka|opera\\b|operou|balet|jeviste",
+   "prompt": "empty theatre stage with heavy draped curtains in pale blue and cream velvet, ornate proscenium arch, soft stage lights",
+   "obrazek": "kultura.jpg"
+  },
+  {
+   "id": "koncert",
+   "regex": "koncert|filharmon|orchestr|symfon|festival hudby|zpevak|zpevacka|hudebni",
+   "prompt": "elegant empty concert hall with a grand piano and music stands on a bright stage, light wooden panels",
+   "obrazek": "kultura-2.jpg"
+  },
+  {
+   "id": "vystava",
+   "regex": "vystav|galeri|muze[iu]|vernisaz|obraz\\w* malir|umelec",
+   "prompt": "bright minimalist art gallery interior with white walls, empty frames and soft skylight",
+   "obrazek": null
+  },
+  {
+   "id": "film",
+   "regex": "\\bfilm|\\bkino\\b|kinech|reziser|serial|oscar|festival film",
+   "prompt": "cinema film reel and clapperboard on a light studio table",
+   "obrazek": "film.jpg"
+  },
+  {
+   "id": "snih",
+   "regex": "snezen|snih|snehov|zavej|naledi|nameraz|mraz|lyz|horsk\\w* sluzb|jizersk|krkonos|jested",
+   "prompt": "snowy mountain ridge with snow covered spruce forest under falling snow, winter landscape in northern Bohemia",
+   "obrazek": null
+  },
+  {
+   "id": "dest",
+   "regex": "dest|destiv|prsi|prset|srazk|povoden|zaplav|rozvodn|hladin\\w* rek|povodn|hladin|meteorolog\\w* varov",
+   "prompt": "rainy landscape with rain falling over green hills and a river, wet road reflections, grey-blue sky",
+   "obrazek": null
+  },
+  {
+   "id": "bourka",
+   "regex": "bourk|vichric|siln\\w* vit|siln\\w* vetr|blesk|kroupy|orkan|vichr",
+   "prompt": "stormy sky with distant lightning over open countryside, dramatic but bright clouds",
+   "obrazek": "pocasi.jpg"
+  },
+  {
+   "id": "slunce",
+   "regex": "slunecn|vedr|horko|tropick|jasno|teplotni rekord|sucho",
+   "prompt": "sunny summer meadow with blue sky and white clouds, warm daylight",
+   "obrazek": "pocasi-2.jpg"
+  },
+  {
+   "id": "doprava",
+   "regex": "dalnic|silnic|kolon|zacp|uzavirk|objizdk|nehod\\w* aut|doprav|ridic|kamion|nakladn|mytn|\\bd1\\b|\\bd10\\b|\\bd11\\b|\\bd35\\b",
+   "prompt": "busy motorway with trucks and cars in a traffic jam, highway viewed from above, road signs without text",
+   "obrazek": null
+  },
+  {
+   "id": "zeleznice",
+   "regex": "vlak|zeleznic|nadrazi|\\bcd\\b|regiojet|leo express|\\btrat\\b|tramvaj|\\bmetro\\b",
+   "prompt": "modern passenger train at a bright railway station platform, overhead lines",
+   "obrazek": null
+  },
+  {
+   "id": "letectvi",
+   "regex": "letist|letadl|letov\\w* spoj|aerolin|\\bpilot\\b|\\bpiloti\\b",
+   "prompt": "airport apron with a passenger airplane under a clear sky",
+   "obrazek": null
+  },
+  {
+   "id": "hasici",
+   "regex": "hasic|pozar|pozar|hor[ei]l|evakuac",
+   "prompt": "fire engines and emergency vehicles parked at a fire station, daylight",
+   "obrazek": "bezpecnost.jpg"
+  },
+  {
+   "id": "policie",
+   "regex": "polici|krimi|zlodej|kradez|vysetrov|zadrzel|obvinen",
+   "prompt": "police cars and ambulance at a roadside in daylight, blue lights",
+   "obrazek": "bezpecnost-2.jpg"
+  },
+  {
+   "id": "soud",
+   "regex": "soud|zalob|rozsudek|ustavn|advokat|pravni",
+   "prompt": "statue of justice with scales on a light background, courtroom details",
+   "obrazek": "domaci-6.jpg"
+  },
+  {
+   "id": "skola",
+   "regex": "\\bskol[aeuy]\\b|\\bskolni|\\bskolstv|\\bzak[uy]?\\b|\\bzakyn|student|univerzit|maturit|ucitel|vzdelav",
+   "prompt": "bright empty classroom with desks, large windows and a clean whiteboard",
+   "obrazek": null
+  },
+  {
+   "id": "ekonomika",
+   "regex": "inflac|urok|\\bceny\\b|zdrazen|koruna|\\beuro\\b|burz|akci[ei]|banka|cnb|hdp|rozpoc|dan[ei]?\\b|mzd|platy",
+   "prompt": "coins and rising bar charts on a light blue background",
+   "obrazek": "ekonomika.jpg"
+  },
+  {
+   "id": "bydleni",
+   "regex": "bydlen|hypote|byt[uy]?\\b|najem|nemovitost|stavb|staveb|developer",
+   "prompt": "modern family house with keys on a table, bright suburb",
+   "obrazek": "ekonomika-4.jpg"
+  },
+  {
+   "id": "energie",
+   "regex": "energi|elektrin|plyn\\b|teplar|solarn|fotovolt|jadern|temelin|dukovan",
+   "prompt": "wind turbines and solar panels in a green landscape under blue sky",
+   "obrazek": null
+  },
+  {
+   "id": "zemedelstvi",
+   "regex": "zemedel|farm|uroda|sklizen|obili|dobytek|potravin",
+   "prompt": "golden wheat field with a tractor on the horizon, summer day",
+   "obrazek": null
+  },
+  {
+   "id": "priroda",
+   "regex": "prirod|les[uy]?\\b|zvirat|ochran\\w* prirody|\\bpark\\b|\\breka\\b|jezero|ekolog|\\brys|srnc|zver|divocak|vlk",
+   "prompt": "green forest valley with a clear river and mountains",
+   "obrazek": "priroda.jpg"
+  },
+  {
+   "id": "veda",
+   "regex": "vedc|vyzkum|laborator|objev|univerzitn\\w* tym|genet",
+   "prompt": "laboratory glassware and microscope on a bright bench",
+   "obrazek": "veda.jpg"
+  },
+  {
+   "id": "vesmir",
+   "regex": "vesmir|raket|druzic|\\bnasa\\b|\\besa\\b|planet|astronom|kometa|\\bmesic\\b",
+   "prompt": "earth seen from orbit against a light blue sky gradient",
+   "obrazek": "zahranici-3.jpg"
+  },
+  {
+   "id": "sport",
+   "regex": "fotbal|tenis|atletik|olympi|mistrovstvi|zapas|turnaj|rychlobrusl|sportovec roku|lyzar",
+   "prompt": "sports balls and running shoes on a stadium track",
+   "obrazek": "sport.jpg"
+  },
+  {
+   "id": "parlament",
+   "regex": "poslan|senat|snemovn|vlad[ay]\\b|ministr|premier|zakon|volb|hlasovan|koalic|opozic",
+   "prompt": "empty bright parliament assembly hall with rows of seats, no flags, no emblems",
+   "obrazek": null
+  },
+  {
+   "id": "svet",
+   "regex": "zahranic|unie\\b|\\beu\\b|\\bnato\\b|\\bosn\\b|diplomat|summit|valk|konflikt|izrael|gaza|ukrajin|rusk|protest\\w* tisic",
+   "prompt": "stylized globe of planet earth in bright blue tones",
+   "obrazek": "zahranici.jpg"
+  }
+ ],
+ "vychozi_podle_rubriky": {
+  "zdravi": "zdravi",
+  "veda": "veda",
+  "priroda": "priroda",
+  "film": "film",
+  "ekonomika": "ekonomika",
+  "bezpecnost": "policie",
+  "sport": "sport"
+ },
+ "bez_tematu_pri": "hokej|extralig|\\bnhl\\b|super-g|biatlon|dakar"
+}

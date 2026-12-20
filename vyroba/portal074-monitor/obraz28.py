@@ -36,9 +36,29 @@ def select(x,text,cat):
  if 'dakar' in text and re.search('rally|loprais|kamion',text):
   add(M/'dakar.png','FreeCZTV · fiktivní vůz','ILUSTRACE AI','Rallye Dakar')
  if rows:return rows
- reg=x.get('reg','')
- if isinstance(reg,str) and re.fullmatch('[A-Z]{2,3}',reg):
-  add(M/'regiony'/(reg+'.jpg'),'FreeCZTV · '+reg,'ILUSTRACE','Region portálu')
- if cat!='sachy' and not re.search('hokej|dakar|super-g|biatlon',text):
-  add(M/(cat+'.jpg'),'FreeCZTV · '+cat,'ILUSTRACE','Rubrika')
+# 2.54: přísná tematická pozadí podle temata_pozadi.json. Žádná vlajka a žádný hrad „na všechno“:
+ # bez jasné shody s tématem zůstane neutrální světlé studio (prázdný seznam).
+ t=tema(text,cat)
+ if t:
+  for p in varianty(t,x['id']):
+   add(p,'FreeCZTV · '+t['id'],'ILUSTRACE AI','Téma: '+t['id'])
+   if rows:break
  return rows
+PRAVIDLA=json.loads((R/'temata_pozadi.json').read_text(encoding='utf-8'))
+for _t in PRAVIDLA['temata']:_t['_re']=re.compile(_t['regex'])
+def zakazany(rel):
+ return any(rel==z or (z.endswith('/*') and rel.startswith(z[:-1])) for z in PRAVIDLA['zakazane_soubory'])
+BEZ=re.compile(PRAVIDLA['bez_tematu_pri'])
+def tema(text,cat):
+ if BEZ.search(text):return None
+ for t in PRAVIDLA['temata']:
+  if t['_re'].search(text):return t
+ v=PRAVIDLA['vychozi_podle_rubriky'].get(cat)
+ return next((t for t in PRAVIDLA['temata'] if t['id']==v),None)
+def varianty(t,ident):
+ """Vygenerovaná pozadí media/temata/<id>-N.jpg (pozadi_sdxl.py) mají přednost; varianta se volí stabilně podle ID zprávy."""
+ gen=sorted((M/'temata').glob(t['id']+'-*.jpg'))
+ if gen:
+  i=int(hashlib.sha256(ident.encode()).hexdigest(),16)%len(gen)
+  yield gen[i]
+ if t.get('obrazek') and not zakazany(t['obrazek']):yield M/t['obrazek']

@@ -19,3 +19,5 @@ jobs:
       - run: python -m unittest discover -s vyroba/portal074-monitor -p 'test_*230.py'
 
       - run: python -m unittest discover -s vyroba/portal074-monitor -p test_rezie222.py
+
+      - run: python -m unittest discover -s vyroba/portal074-monitor -p test_temata254.py
