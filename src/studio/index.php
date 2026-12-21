@@ -13198,7 +13198,7 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
 </script><script>
 /* 2.51 – výroba videí na přání majitele (api/vysilani.php: vyroba_seznam, k_vyrobe, k_vyrobe_zrusit) */
 (function(){
-  var API="../api/vysilani.php",tok="",HOSTY={tereza:"Tereza",adela:"Adéla",vera:"Věra",simona:"Simona"},$=function(i){return document.getElementById(i)};
+  var API="../api/vysilani.php",tok="",HOSTY={tereza:"Tereza",adela:"Adéla",vera:"Věra",simona:"Simona",lucie:"Lucie"},$=function(i){return document.getElementById(i)};
   if(!$("tVY"))return;
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
   function kdy(t){var m=Math.round((Date.now()/1e3-t)/60);return m<60?m+" min":m<1440?Math.round(m/60)+" h":Math.round(m/1440)+" d"}

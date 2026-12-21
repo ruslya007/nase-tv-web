@@ -16,7 +16,7 @@
    Videa se zveřejní až souborem data/vysilani/video_verejne (vytváří jen majitel); do té doby je seznam neukazuje.
    2.51 výroba videí na přání majitele:
    ?a=vyroba_seznam     studio – položky posledních 7 dní se stavem videa a fronty
-   ?a=k_vyrobe   POST   studio + X-NTV-Token – {id, host: tereza|adela|vera|simona} → fronta výroby (moderátorka se nastaví i na webu)
+   ?a=k_vyrobe   POST   studio + X-NTV-Token – {id, host: tereza|adela|vera|simona|lucie} → fronta výroby (moderátorka se nastaví i na webu)
    ?a=k_vyrobe_zrusit POST studio + X-NTV-Token – {id}
    ?a=vyroba_fronta     výrobna (X-NTV-Key) – položky čekající ve frontě (celý text, i starší než 48 h)
 */
@@ -122,7 +122,7 @@ if($a==='schvalit'){
 $key=(string)($_SERVER['HTTP_X_NTV_KEY']??'');
 $vyr=$key!==''&&hash_equals(VYR_KEY_HASH,hash('sha256',$key));
 $studio=false;$stoken='';if(!$vyr){session_start();$studio=!empty($_SESSION['ntv_ok']);$stoken=(string)($_SESSION['il_token']??'');session_write_close();}
-const VIDEO_HOSTS=['tereza','adela','vera','simona'];
+const VIDEO_HOSTS=['tereza','adela','vera','simona','lucie'];
 function studio_post($studio,$stoken){
   if(!$studio)fail('Jen pro přihlášené studio.');
   if($_SERVER['REQUEST_METHOD']!=='POST')fail('Jen POST.');

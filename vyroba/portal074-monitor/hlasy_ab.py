@@ -7,7 +7,7 @@ sys.path.insert(0,str(here))
 import hlas27
 TEXT=('Dobrý večer, vítejte u zpráv FreeCZTV. Dnes nastává zimní slunovrat, nejkratší den roku. '
       'Od zítřka se budou dny zase pomalu prodlužovat. Jaké počasí nás čeká o víkendu?')
-JMENA={'adela':'Adéla','tereza':'Tereza','vera':'Věra','simona':'Simona'}
+JMENA={'adela':'Adéla','tereza':'Tereza','vera':'Věra','simona':'Simona','lucie':'Lucie'}
 out=here/'ab';out.mkdir(exist_ok=True)
 prof=hlas27.profily()
 radky=[]

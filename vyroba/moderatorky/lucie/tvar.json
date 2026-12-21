@@ -1,0 +1,68 @@
+{
+  "jmeno": "Lucie",
+  "hlava": {
+    "stred": [
+      454,
+      330
+    ],
+    "polomer": [
+      205,
+      265
+    ]
+  },
+  "oci": [
+    {
+      "vnejsi": [
+        316,
+        361
+      ],
+      "vnitrni": [
+        418,
+        361
+      ],
+      "horni": 17.3,
+      "dolni": 8.7,
+      "duhovka": [
+        367,
+        361,
+        16
+      ]
+    },
+    {
+      "vnejsi": [
+        592,
+        361
+      ],
+      "vnitrni": [
+        490,
+        361
+      ],
+      "horni": 17.3,
+      "dolni": 8.7,
+      "duhovka": [
+        541,
+        361,
+        16
+      ]
+    }
+  ],
+  "usta": [
+    454,
+    532
+  ],
+  "krivka": [
+    73,
+    1,
+    0,
+    -7
+  ],
+  "styl": {
+    "hlava": 0.78,
+    "kyvani": 0.72,
+    "dech": 1,
+    "seed": 13,
+    "duraz": 0.2,
+    "pohled": 1,
+    "usmev": 0.5
+  }
+}

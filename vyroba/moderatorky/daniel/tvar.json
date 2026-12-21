@@ -1,0 +1,68 @@
+{
+  "jmeno": "Daniel",
+  "hlava": {
+    "stred": [
+      420,
+      300
+    ],
+    "polomer": [
+      195,
+      255
+    ]
+  },
+  "oci": [
+    {
+      "vnejsi": [
+        292,
+        317
+      ],
+      "vnitrni": [
+        384,
+        317
+      ],
+      "horni": 15.6,
+      "dolni": 7.8,
+      "duhovka": [
+        338,
+        317,
+        14
+      ]
+    },
+    {
+      "vnejsi": [
+        550,
+        317
+      ],
+      "vnitrni": [
+        458,
+        317
+      ],
+      "horni": 15.6,
+      "dolni": 7.8,
+      "duhovka": [
+        504,
+        317,
+        14
+      ]
+    }
+  ],
+  "usta": [
+    422,
+    491
+  ],
+  "krivka": [
+    68,
+    1,
+    0,
+    -7
+  ],
+  "styl": {
+    "hlava": 0.6,
+    "kyvani": 0.55,
+    "dech": 1,
+    "seed": 17,
+    "duraz": 0.2,
+    "pohled": 1,
+    "usmev": 0.35
+  }
+}

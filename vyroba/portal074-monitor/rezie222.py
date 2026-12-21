@@ -52,7 +52,7 @@ RUBRIKY = {"domaci": "zpravy", "zahranici": "zpravy", "region": "zpravy", "bezpe
            "mimoradne": "mimoradne", "mimoradne zpravy": "mimoradne", "rozhovor": "rozhovor"}
 CITLIVA = re.compile(r"\b(obet|zemrel|zahynul|tragedi|nehod|pozar|povoden|valk|utok|vystrah|evakua)", re.I)
 # pohyb těla podle stylu moderátorky (násobek profilu; tvar.json styl.dech/kyvani se dá použít později)
-STYL = {"tereza": 0.9, "adela": 1.1, "vera": 0.9, "simona": 1.15}
+STYL = {"tereza": 0.9, "adela": 1.1, "vera": 0.9, "simona": 1.15, "lucie": 1.0}
 
 
 def _plain(s):
