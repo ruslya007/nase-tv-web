@@ -18,7 +18,7 @@ function moderator_zpravy($it){$h=(string)$it['host'];
   $ja=null;foreach(moderatori() as $x)if($x['id']===$h)$ja=$x;
   if(!empty($it['vyroba'])&&!($ja&&moderator_mimo($ja)))return $h;
   foreach(moderatori() as $x)if(in_array($h,(array)($x['prebira'][$it['c']]??[]),true))return $x['id'];
-  if($ja&&!empty($ja['stav'])&&!in_array($it['c'],(array)($ja['vlastni']??[]),true))return (string)($ja['zastup']??$h);
+  if($ja&&!empty($ja['stav'])&&(moderator_mimo($ja)||!in_array($it['c'],(array)($ja['vlastni']??[]),true)))return (string)($ja['zastup']??$h);
   return $h;}
 if(realpath((string)($_SERVER['SCRIPT_FILENAME']??''))===__FILE__){
   header('Content-Type: application/javascript; charset=utf-8');header('Cache-Control: public, max-age=60');header('X-Content-Type-Options: nosniff');
