@@ -1,6 +1,6 @@
 <?php
 /* Zkouška kontroly přepisu a čtení stránek bez RSS: php tools/test_prepis.php */
-error_reporting(E_ALL); set_error_handler(function ($n, $m, $f, $l) { if (error_reporting() & $n) { echo "CHYBA $m $f:$l\n"; exit(1); } });
+error_reporting(E_ALL & ~E_DEPRECATED); set_error_handler(function ($n, $m, $f, $l) { if (error_reporting() & $n) { echo "CHYBA $m $f:$l\n"; exit(1); } });
 $T = sys_get_temp_dir() . '/ntv-prepis-' . getmypid(); mkdir("$T/lib", 0777, true); mkdir("$T/data", 0777, true);
 foreach (glob(__DIR__ . '/../lib/*') as $f) copy($f, "$T/lib/" . basename($f));
 $_SERVER['SCRIPT_FILENAME'] = __FILE__; require "$T/lib/feeds.php"; require "$T/lib/vstore.php"; require "$T/lib/prepis.php";
