@@ -4491,7 +4491,7 @@
           alt: n.persona.name + " – postava vytvořená umělou inteligencí",
         }),
         FZ = { setAttribute: function () {} };
-      L = { head: FZ, eyes: FZ, setMouth: FR.setMouth, cx: 0, cy: 0, persona: n.persona };
+      L = { head: FZ, eyes: FZ, look: function () {}, setMouth: FR.setMouth, cx: 0, cy: 0, persona: n.persona };
     } else if (T) {
       (E = a("", d)).style.cssText =
         "position:absolute;left:-2cqw;top:-2cqw;bottom:0;width:" +
@@ -4499,7 +4499,7 @@
         "cqw;pointer-events:none";
       var C = t.PresenterRig(E, T),
         z = { setAttribute: function () {} };
-      L = { head: z, eyes: z, setMouth: C.setMouth, cx: 0, cy: 0, persona: n.persona };
+      L = { head: z, eyes: z, look: function () {}, setMouth: C.setMouth, cx: 0, cy: 0, persona: n.persona };
     } else if (c.avatar && !n.klip && !l.sceneOnly && n.cast && n.cast.length > 1) {
       var F = n.cast.length,
         R = 960,
@@ -5117,6 +5117,16 @@
     ($.Portrait = function (a, o, n, l) {
       var c = q(o, { mode: "hover", view: [0.24, 0, 0.8, 0.84] });
       if (c) return t.PresenterRig(a, c);
+      if (o && o.foto) {
+        var fb = ((document.querySelector('script[src*="svgplayer"]') || {}).src || "assets/").replace(/[^\/]*$/, ""),
+          fi = document.createElement("img");
+        ((a.innerHTML = ""),
+          (fi.src = fb + o.foto.cut),
+          (fi.alt = o.name + " – postava vytvořená umělou inteligencí"),
+          (fi.style.cssText = "width:100%;height:100%;display:block;object-fit:cover;object-position:50% 0;background:linear-gradient(#dfe7f3,#b9c7dc)"),
+          a.appendChild(fi));
+        return { stop: function () {}, setMouth: function () {}, setMood: function () {} };
+      }
       (e(), (a.innerHTML = ""), (n = n || { eye: "normal", bg1: "#dfe7f3", bg2: "#b9c7dc" }));
       var s = i(
           "svg",

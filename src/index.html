@@ -1929,6 +1929,10 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
           : "neutral";
   }
   function Tt(t) {
+    /* 2.67: skutečné zprávy v animaci – sport uvádí Daniel, zdraví Lucie; hotové video nechává svou moderátorku */
+    var hraVideo = ntvRezim !== "animace" && t.video && t.video.url && +t.video.dur > 0,
+      foto = hraVideo ? null : { "sport/marek": "daniel", "zdravi/vera": "lucie" }[t.c + "/" + t.host];
+    if (foto) return SvgClip.persona(foto);
     return (
       (t.host &&
         SvgClip.PERSONAS.filter(function (e) {
