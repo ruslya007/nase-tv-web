@@ -24,6 +24,8 @@ build_channels(20);
 /* 2) kandidáti z kanálů (jen česky psané zprávy – cizí jazyk by moderátor četl česky) */
 require_once __DIR__ . '/../lib/pravidla.php';
 require_once __DIR__ . '/../lib/sezony.php';
+require_once __DIR__ . '/../lib/prepis.php';
+$IDX0 = vs_json("$VS/index.json.php", ['items' => []]); $PX = px_rezim() !== 'vypnuto' && px_ziva($IDX0);   /* běží přepis? pak lze brát i firmy a angličtinu */
 $SEZ = sz_active();   /* období roku (Vánoce, Silvestr, Velikonoce…): sezónní zprávy jdou v kanálu lehce dopředu */
 $PR = pr_load();   /* všechna pravidla třídění se nastavují ve studiu: záložka Pravidla zpráv */
 $PLAN = []; $REGCODE = []; foreach ($PR['plan'] as $ch => $q) { if ((int)$q['pocet'] > 0) $PLAN[$ch] = [(int)$q['pocet'], $q['rub']]; if (!empty($q['reg'])) $REGCODE[$ch] = $q['reg']; }
@@ -43,7 +45,8 @@ $weekend = in_array((int)date('N'), [6, 7], true);
 
 $cand = []; $used = [];
 /* stejná událost s jiným titulkem (dva zdroje, dva kanály): porovnání slovních kmenů titulku i textu */
-$have = []; foreach ((vs_json("$VS/index.json.php", ['items' => []])['items']) as $it) $have[] = norm_tokens($it['title'] . ' ' . $it['text']);
+$have = []; foreach ($IDX0['items'] as $it) { $have[] = norm_tokens($it['title'] . ' ' . $it['text']);
+  if (!empty($it['prepis']['puv'])) $have[] = norm_tokens($it['prepis']['puv']['title'] . ' ' . $it['prepis']['puv']['text']); }
 foreach ((vs_json("$VS/pending.json.php", ['items' => []])['items']) as $it) $have[] = norm_tokens($it['x']['title'] . ' ' . $it['x']['text']);
 function dup_of($tok, $have) { foreach ($have as $h) { $sh = count(array_intersect($tok, $h)); $u = count(array_unique(array_merge($tok, $h)));
     if ($sh >= 4 && $u && $sh / $u >= 0.22) return true; } return false; }
@@ -59,7 +62,9 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $g = function ($t) use ($it) { $e = $it->getElementsByTagName($t)->item(0); return $e ? trim($e->textContent) : ''; };
     $title = clean_text($g('title'), 300); $guid = $g('guid');
     $src = $it->getElementsByTagNameNS(NTV_NS, 'source')->item(0); $lang = $src ? $src->getAttribute('lang') : 'cs';
-    if ($lang !== 'cs' || $title === '' || isset($used[$guid]) || foreign($title . ' ' . $g('description'))) continue;
+    $sid = $src ? $src->getAttribute('id') : ''; $firma = ($REG[$sid]['cat'] ?? '') === 'firmy' ? $REG[$sid]['pub'] : ''; $jen = $firma !== '';
+    if ($title === '' || isset($used[$guid]) || ($jen && (!$PX || $ch !== 'firmy'))) continue;   /* firemní sdělení jen přepsané, označené a z vlastního kanálu */
+    if (!($jen && $lang === 'en') && ($lang !== 'cs' || foreign($title . ' ' . $g('description')))) continue;
     $text = news_text($title, clean_text($g('description'), 1200));
     $tok = norm_tokens($title . ' ' . $text); if (dup_of($tok, $have)) { $used[$guid] = 1; continue; } $have[] = $tok;
     $also = $it->getElementsByTagNameNS(NTV_NS, 'also')->item(0);
@@ -70,7 +75,8 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $c = $cl['c']; $p = $cl['p']; $sens = $cl['citliva']; $title = pr_title($title);
     $used[$guid] = 1; $got++;
     $cand[] = ['guid' => $guid, 'sens' => $sens, 'why' => $sens ? implode(', ', $cl['citliva_slova']) : '',
-      'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'url' => (preg_match('~^https?://~i', $g('link')) ? mb_substr(trim($g('link')), 0, 500) : ''), 'host' => $cl['host'], 'auto' => 1, 'ts' => (int)strtotime($g('pubDate')), 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']];
+      'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'url' => (preg_match('~^https?://~i', $g('link')) ? mb_substr(trim($g('link')), 0, 500) : ''), 'host' => $cl['host'], 'auto' => 1, 'ts' => (int)strtotime($g('pubDate')), 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']
+      + ($jen ? ['prepis' => ['stav' => 'ceka', 'jen' => 1, 'puv' => ['title' => $title, 'text' => $text, 'lang' => $lang, 'src' => $srcName, 'firma' => $firma]]] : [])];
   }
 }
 

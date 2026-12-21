@@ -18,6 +18,7 @@
    ?a=vyroba_seznam     studio – položky posledních 7 dní se stavem videa a fronty
    ?a=k_vyrobe   POST   studio + X-NTV-Token – {id, host: kdo má v assets/moderatori.json vyroba:true} → fronta výroby (moderátorka se nastaví i na webu)
    ?a=k_vyrobe_zrusit POST studio + X-NTV-Token – {id}
+   ?a=prepis_ukoly      výrobna – zprávy k přepsání vlastními slovy; ?a=prepis POST {id,title,text,model} nebo {id,nejde,duvod}
    ?a=vyroba_fronta     výrobna (X-NTV-Key) – položky čekající ve frontě (celý text, i starší než 48 h)
 */
 header('X-Robots-Tag: noindex');
@@ -52,16 +53,18 @@ function with_index($fn){global $D;$lock=fopen("$D/index.lock",'c');flock($lock,
 function read_index(){global $D;$idx=json_decode((string)rd("$D/index.json.php"),true);return is_array($idx)?$idx:['items'=>[],'vyrobna'=>null];}
 
 require_once __DIR__.'/moderatori.php';
+require_once __DIR__.'/../lib/prepis.php';
 $a=(string)($_GET['a']??'seznam');
 
 /* ---------- veřejné ---------- */
 if($a==='seznam'){
   vs_kick_if_due();
-  $idx=read_index();$cut=time()-PUBLIC_HOURS*3600;$L=[];
-  foreach($idx['items'] as $it){if($it['ts']<$cut)continue;
+  $idx=read_index();$cut=time()-PUBLIC_HOURS*3600;$L=[];$RZ=px_rezim();
+  foreach($idx['items'] as $it){if($it['ts']<$cut||!px_ven($it,$idx,$RZ))continue;
     $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>moderator_zpravy($it)];
     if(!empty($it['url']))$o['url']=$it['url'];
     if(!empty($it['reg']))$o['reg']=$it['reg'];
+    if(($it['prepis']['stav']??'')==='hotovo')$o['ai']=1;
     if(!empty($it['brk']))$o['brk']=1;if(!empty($it['mt']))$o['mt']=$it['mt'];
     if(!empty($it['audio']))$o['audio']=['url'=>'api/vysilani.php?a=zvuk&id='.$it['id'].'&v='.$it['audio']['v'],'dur'=>$it['audio']['dur'],'words'=>$it['audio']['words'],'voice'=>(string)($it['audio']['voice']??'')];
     /* jen překlady, které prošly kontrolou jmen ve výrobně (engine argos2); vynechané a staré neukazujeme */
@@ -144,6 +147,9 @@ if($a==='publikuj'){
         'audio'=>$old['audio']??null,'tr'=>$old['tr']??new stdClass()];
       /* 2.51: opakované zveřejnění nesmí zahodit hotové video ani volbu majitele (moderátorka pro video) */
       if(!empty($old['video']))$idx['items'][$id]['video']=$old['video'];
+      /* 2.71: zpráva ze zdroje čeká na přepis; hotový přepis opakované zveřejnění nevrátí na původní znění */
+      if(!empty($old['prepis'])){$idx['items'][$id]['prepis']=$old['prepis'];if(($old['prepis']['stav']??'')==='hotovo'){$idx['items'][$id]['title']=$old['title'];$idx['items'][$id]['text']=$old['text'];}}
+      elseif(!$old&&$idx['items'][$id]['url']!=='')$idx['items'][$id]['prepis']=['stav'=>'ceka'];
       if(!empty($old['vyroba'])){$idx['items'][$id]['vyroba']=$old['vyroba'];$idx['items'][$id]['host']=$old['vyroba']['host'];if($old['host']===$old['vyroba']['host'])$idx['items'][$id]['audio']=$old['audio']??null;}
       $n++;}
   });
@@ -198,6 +204,7 @@ if($a==='autopilot'){
     if(isset($in['enabled']))$c['enabled']=!empty($in['enabled']);
     if(isset($in['every_h']))$c['every_h']=max(1,min(24,(float)$in['every_h']));
     if(isset($in['per_run']))$c['per_run']=max(1,min(40,(int)$in['per_run']));
+    if(isset($in['prepis'])&&in_array($in['prepis'],['auto','prisne','vypnuto'],true))$c['prepis']=$in['prepis'];
     vs_config_save($c);
     if(!empty($in['run'])){$ch=curl_init(vs_base().'/api/auto.php?force=1&k='.vs_sig('cron','run'));curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>58]);$r=json_decode((string)curl_exec($ch),true);curl_close($ch);
       $c=vs_config();if(!$r||empty($r['ok']))fail('Autopilot neproběhl: '.($r['error']??'žádná odpověď'));}
@@ -205,7 +212,7 @@ if($a==='autopilot'){
   }
   $pend=vs_json($VS.'/pending.json.php',['items'=>[]]);$L=array_values(array_map(function($p){return ['id'=>$p['id'],'ts'=>$p['ts'],'why'=>$p['why'],'title'=>$p['x']['title'],'text'=>$p['x']['text'],'src'=>$p['x']['src']];},$pend['items']));
   usort($L,function($x,$y){return $y['ts']<=>$x['ts'];});
-  out(['ok'=>true,'nastaveni'=>['enabled'=>$c['enabled'],'every_h'=>$c['every_h'],'email'=>$c['email'],'per_run'=>$c['per_run'],'last_run'=>$c['last_run'],'last'=>$c['last']],
+  out(['ok'=>true,'nastaveni'=>['enabled'=>$c['enabled'],'every_h'=>$c['every_h'],'email'=>$c['email'],'per_run'=>$c['per_run'],'last_run'=>$c['last_run'],'last'=>$c['last']],'prepis'=>px_prehled(read_index()),
     'cron'=>vs_base().'/api/auto.php?k='.vs_sig('cron','run'),'cekajici'=>$L]);
 }
 
@@ -213,7 +220,7 @@ if($a==='autopilot'){
 if(!$vyr)fail('Neplatný klíč výrobny.');
 if($a==='vyroba_fronta'){
   $idx=read_index();$L=[];
-  foreach($idx['items'] as $it){$v=$it['vyroba']??null;if(!$v||($v['stav']??'')!=='ceka')continue;
+  foreach($idx['items'] as $it){$v=$it['vyroba']??null;if(!$v||($v['stav']??'')!=='ceka'||!px_ven($it,$idx))continue;
     $L[]=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],
       'host'=>$v['host'],'zadano'=>$v['ts']]+(!empty($it['reg'])?['reg'=>$it['reg']]:[])+(!empty($it['url'])?['url'=>$it['url']]:[]);}
   usort($L,function($x,$y){return $x['zadano']<=>$y['zadano'];});
@@ -231,11 +238,17 @@ if($a==='ukoly'){
     $V=array_filter($V,function($v){return ($v['kdy']??0)>time()-3600;});$idx['vyrobny']=$V;
     $uh=[];$uj=[];foreach($V as $v){$uh=array_merge($uh,(array)$v['hlasy']);$uj=array_merge($uj,(array)$v['jazyky']);}
     $idx['vyrobna']=['kdy'=>time(),'verze'=>implode(' + ',array_keys($V)),'hlasy'=>array_values(array_unique($uh)),'jazyky'=>array_values(array_unique($uj))];
-    foreach($idx['items'] as $it){$needA=empty($it['audio'])&&in_array($it['host'],$hl,true);$needT=array_values(array_filter($jz,function($l)use($it){$t=((array)$it['tr'])[$l]??null;return !$t||(($t['engine']??'')==='argos');}));
+    foreach($idx['items'] as $it){if(!px_ven($it,$idx))continue;$needA=empty($it['audio'])&&in_array($it['host'],$hl,true);$needT=array_values(array_filter($jz,function($l)use($it){$t=((array)$it['tr'])[$l]??null;return !$t||(($t['engine']??'')==='argos');}));
       if($needA||$needT)$L[]=['id'=>$it['id'],'ts'=>$it['ts'],'title'=>$it['title'],'text'=>$it['text'],'host'=>$it['host'],'hlas'=>$needA,'jazyky'=>$needT];}});
   usort($L,function($x,$y){return $y['ts']<=>$x['ts'];});
   out(['ok'=>true,'ukoly'=>array_slice($L,0,40)]);
 }
+/* 2.71: přepis zpráv vlastními slovy – úkoly pro místní AI a příjem výsledku (kontrola v lib/prepis.php) */
+if($a==='prepis_ukoly'){
+  $L=[];with_index(function(&$idx)use(&$L){$idx['prepis']=['kdy'=>time(),'model'=>clean($_GET['model']??'',60)];$L=px_rezim()==='vypnuto'?[]:px_ukoly($idx);});
+  out(['ok'=>true,'rezim'=>px_rezim(),'ukoly'=>$L]);
+}
+if($a==='prepis'){$in=body();out(px_uloz(slug($in['id']??''),$in));}
 if($a==='hlas'){
   $in=body();$id=slug($in['id']??'');$mp3=base64_decode((string)($in['mp3']??''),true);
   if($mp3===false||strlen($mp3)<200||strlen($mp3)>MAX_MP3)fail('Zvuk chybí nebo je moc velký.');

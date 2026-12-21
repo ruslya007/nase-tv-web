@@ -16306,7 +16306,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
                     h: Math.max(0.05, (t.now - n.ts) / 3600),
                     title: n.title,
                     text: n.text,
-                    src: n.src,
+                    src: n.src + (n.ai ? " · text přepsala AI podle zdroje" : ""),
                     url: n.url || "",
                     host: n.host,
                     brk: n.brk,
