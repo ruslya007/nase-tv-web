@@ -25,7 +25,7 @@ build_channels(20);
 require_once __DIR__ . '/../lib/pravidla.php';
 require_once __DIR__ . '/../lib/sezony.php';
 require_once __DIR__ . '/../lib/prepis.php';
-$IDX0 = vs_json("$VS/index.json.php", ['items' => []]); $PX = px_rezim() !== 'vypnuto' && px_ziva($IDX0);   /* běží přepis? pak lze brát i firmy a angličtinu */
+$IDX0 = vs_json("$VS/index.json.php", ['items' => []]); $PX = px_ziva($IDX0);   /* běží přepis? pak lze brát i firmy a angličtinu */
 $SEZ = sz_active();   /* období roku (Vánoce, Silvestr, Velikonoce…): sezónní zprávy jdou v kanálu lehce dopředu */
 $PR = pr_load();   /* všechna pravidla třídění se nastavují ve studiu: záložka Pravidla zpráv */
 $PLAN = []; $REGCODE = []; foreach ($PR['plan'] as $ch => $q) { if ((int)$q['pocet'] > 0) $PLAN[$ch] = [(int)$q['pocet'], $q['rub']]; if (!empty($q['reg'])) $REGCODE[$ch] = $q['reg']; }
@@ -43,7 +43,7 @@ function news_text($title, $desc) {
 }
 $weekend = in_array((int)date('N'), [6, 7], true);
 
-$cand = []; $used = [];
+$cand = []; $used = []; $zVyd = [];
 /* stejná událost s jiným titulkem (dva zdroje, dva kanály): porovnání slovních kmenů titulku i textu */
 $have = []; foreach ($IDX0['items'] as $it) { $have[] = norm_tokens($it['title'] . ' ' . $it['text']);
   if (!empty($it['prepis']['puv'])) $have[] = norm_tokens($it['prepis']['puv']['title'] . ' ' . $it['prepis']['puv']['text']); }
@@ -73,10 +73,15 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $all = $title . ' ' . $text;
     $cl = pr_classify($title, $text, $cat, ['vikend' => $weekend]);   /* rubrika, účel, citlivost a moderátor podle pravidel ze studia */
     $c = $cl['c']; $p = $cl['p']; $sens = $cl['citliva']; $title = pr_title($title);
-    $used[$guid] = 1; $got++;
-    $cand[] = ['guid' => $guid, 'sens' => $sens, 'why' => $sens ? implode(', ', $cl['citliva_slova']) : '',
+    /* 2.71: co smíme použít – přepis, jen odkaz, doslova, nebo nic (lib/prevzeti.json) */
+    $kf = $it->getElementsByTagNameNS(NTV_NS, 'confirmed')->item(0); $potv = $kf ? (int)$kf->textContent : 1; $ur = $it->getElementsByTagNameNS(NTV_NS, 'official')->length > 0;
+    $U = px_rozhodni($sid, $REG[$sid] ?? [], $potv, $ur, $title, $text, $g('link'), $sens); $used[$guid] = 1;
+    if ($U['uziti'] === 'nepouzivat') continue;
+    $vyd = $REG[$sid]['pub'] ?? $sid; if ($U['trida'] === 'media' && ($zVyd[$vyd] = ($zVyd[$vyd] ?? 0) + 1) > (int)(px_pravidla()['media_max_z_jednoho_vydavatele'] ?? 3)) continue;
+    $got++;
+    $cand[] = ['guid' => $guid, 'prio' => ($U['trida'] === 'urad' ? 3 : 0) + min(4, $potv) + ($U['uziti'] === 'odkaz' ? 0 : 2) + ($p === 'varovani' ? 3 : 0), 'sens' => $sens, 'why' => $sens ? implode(', ', $cl['citliva_slova']) : '',
       'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'url' => (preg_match('~^https?://~i', $g('link')) ? mb_substr(trim($g('link')), 0, 500) : ''), 'host' => $cl['host'], 'auto' => 1, 'ts' => (int)strtotime($g('pubDate')), 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']
-      + ($jen ? ['prepis' => ['stav' => 'ceka', 'jen' => 1, 'puv' => ['title' => $title, 'text' => $text, 'lang' => $lang, 'src' => $srcName, 'firma' => $firma]]] : [])];
+      + ['prepis' => ['stav' => $U['uziti'] === 'prepis' ? 'ceka' : '', 'puv' => ['title' => $title, 'text' => $text, 'lang' => $lang, 'src' => $srcName, 'firma' => $firma, 'trida' => $U['trida']]] + $U + ($jen ? ['jen' => 1] : [])]];
   }
 }
 
@@ -87,7 +92,9 @@ foreach (glob("$DATA/channels/*.xml.php") ?: [] as $f) { $xml = rd($f); if (!$xm
     if ($t2 && $l2 && preg_match('~^https?://~i', trim($l2->textContent))) $LINKS[] = [norm_tokens(clean_text($t2->textContent, 300)), trim($l2->textContent)]; } }
 
 /* 3) zapsat: běžné do vysílání, citlivé do čekárny (každou zprávu jen jednou) */
-$cfgMax = (int)($cfg['per_run'] ?? 14); $pub = 0; $wait = []; $skip = 0;
+usort($cand, function ($a, $b) { return $b['prio'] <=> $a['prio']; });   /* raději méně a důležitější: potvrzené a úřední napřed, denní strop */
+$den = ($cfg['den']['d'] ?? '') === date('Y-m-d') ? (int)$cfg['den']['n'] : 0;
+$cfgMax = max(0, min((int)($cfg['per_run'] ?? 14), (int)(px_pravidla()['denni_limit'] ?? 40) - $den)); $pub = 0; $wait = []; $skip = 0;
 vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $LINKS) {
   foreach ($idx['items'] as $bid => $bit) { if (!empty($bit['url']) || !$LINKS) continue; $bt = norm_tokens($bit['title']); if (count($bt) < 3) continue;
     foreach ($LINKS as [$lt, $lu]) { $sh = count(array_intersect($bt, $lt)); $u = count(array_unique(array_merge($bt, $lt))); if ($u && $sh >= 3 && $sh / $u >= 0.6) { $idx['items'][$bid]['url'] = mb_substr($lu, 0, 500); break; } } }
@@ -108,7 +115,7 @@ if ($wait && filter_var($cfg['email'], FILTER_VALIDATE_EMAIL)) {
   $pend = vs_json("$VS/pending.json.php", ['items' => []]); $b = vs_base();
   $h = '<div style="font:15px/1.5 Arial,sans-serif;color:#1f2937;max-width:640px"><h2 style="margin:0 0 6px">Naše TV: ' . count($wait) . ' ' . (count($wait) === 1 ? 'zpráva čeká' : 'zprávy čekají') . ' na schválení</h2>'
     . '<p style="color:#6b7280;margin:0 0 16px">Tyto zprávy autopilot nezařadil sám, protože se týkají citlivého nebo sporného tématu. Po schválení půjdou hned do vysílání.</p>';
-  foreach ($wait as $id) { $p = $pend['items'][$id] ?? null; if (!$p) continue; $x = $p['x'];
+  foreach ($wait as $id) { $p = $pend['items'][$id] ?? null; if (!$p) continue; $x = px_vydej($p['x']);
     $ok = $b . '/api/vysilani.php?a=schvalit&id=' . $id . '&s=' . vs_sig($id, 'ok');
     $no = $b . '/api/vysilani.php?a=schvalit&id=' . $id . '&s=' . vs_sig($id, 'no') . '&ne=1';
     $h .= '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin:0 0 12px"><b style="font-size:16px">' . htmlspecialchars($x['title']) . '</b>'
@@ -120,6 +127,6 @@ if ($wait && filter_var($cfg['email'], FILTER_VALIDATE_EMAIL)) {
   $hdr = "MIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\nFrom: =?UTF-8?B?" . base64_encode('Naše TV – autopilot') . "?= <noreply@" . preg_replace('/^www\./', '', $_SERVER['HTTP_HOST'] ?? 'freecztv.online') . ">";
   $mailed = @mail($cfg['email'], $subj, $h, $hdr);
 }
-$cfg = vs_config(); $cfg['last'] = ['kdy' => time(), 'zverejneno' => $pub, 'ke_schvaleni' => count($wait), 'email' => $mailed, 'preskoceno' => $skip, 'obdobi' => array_map(function ($x) { return $x[0]; }, $SEZ)]; vs_config_save($cfg);
+$cfg = vs_config(); $cfg['den'] = ['d' => date('Y-m-d'), 'n' => $den + $pub]; $cfg['last'] = ['kdy' => time(), 'zverejneno' => $pub, 'ke_schvaleni' => count($wait), 'email' => $mailed, 'preskoceno' => $skip, 'obdobi' => array_map(function ($x) { return $x[0]; }, $SEZ)]; vs_config_save($cfg);
 flock($run, LOCK_UN);
 done(['ok' => true] + $cfg['last']);

@@ -72,7 +72,7 @@ function vs_item($x, $old = null) {
     'src' => vs_clean($x['src'] ?? '', 300), 'url' => (preg_match('~^https?://[^\s"<>]+$~i', (string)($x['url'] ?? '')) ? mb_substr((string)$x['url'], 0, 500) : ($old['url'] ?? '')), 'host' => $host, 'brk' => !empty($x['brk']), 'mt' => vs_clean($x['mt'] ?? '', 40),
     'auto' => !empty($x['auto']), 'reg' => vs_slug($x['reg'] ?? '', 4), 'audio' => $old['audio'] ?? null, 'tr' => $old['tr'] ?? new stdClass()]
     /* 2.71: zpráva z cizího zdroje čeká na přepis vlastními slovy (lib/prepis.php) */
-    + (!empty($x['prepis']) ? ['prepis' => $x['prepis']] : (!empty($x['url']) && !empty($x['auto']) ? ['prepis' => ['stav' => 'ceka']] : []))];
+    + (!empty($x['prepis']) ? ['prepis' => $x['prepis']] : [])];
 }
 function vs_base() { $s = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' ? 'https' : 'http';
   return $s . '://' . ($_SERVER['HTTP_HOST'] ?? 'freecztv.online'); }

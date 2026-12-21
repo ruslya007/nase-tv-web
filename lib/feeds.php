@@ -209,6 +209,7 @@ function build_channels($refreshBudget=15){
     $ci=count($cl);$cl[]=['title'=>$it['title'],'link'=>$it['link'],'desc'=>$it['desc'],'main'=>$it['src'],'srcs'=>[$it['src']],'links'=>[$it['src']=>$it['link']],'first'=>$it['ts'],'last'=>$it['ts'],'tok'=>$it['tok'],'lang'=>$lang];
     foreach($it['tok'] as $k)$idx[$lang.'|'.$k][]=$ci;}
   /* zařazení do kanálů */
+  $urad=function($c)use($REG){foreach($c['srcs'] as $s)if(mb_stripos((string)$REG[$s]['owner'],'úřad')!==false)return 1;return 0;};
   $pubs=function($c)use($REG){$p=[];foreach($c['srcs'] as $s)$p[$REG[$s]['pub']?:$REG[$s]['name']]=1;return count($p);};
   $out=[];
   foreach($CHANNELS as $k=>$ch){$sel=[];
@@ -224,11 +225,11 @@ function build_channels($refreshBudget=15){
     $sel=array_slice($sel,0,($ch['rule']??'')==='top'?30:60);
     $out[$k]=['n'=>count($sel),'top'=>array_map(function($c){return $c['title'];},array_slice($sel,0,3)),'srcs'=>[]];
     foreach($sel as $c)foreach($c['srcs'] as $s)$out[$k]['srcs'][$s]=1;$out[$k]['srcs']=array_keys($out[$k]['srcs']);
-    wr("$DATA/channels/$k.xml.php",channel_xml($k,$ch,$sel,$pubs));}
+    wr("$DATA/channels/$k.xml.php",channel_xml($k,$ch,$sel,$pubs,$urad));}
   wr("$DATA/channels/index.json.php",json_encode(['built'=>$now,'refreshed'=>$refreshed,'items'=>count($items),'clusters'=>count($cl),'channels'=>$out,'sources'=>$srcStat],JSON_UNESCAPED_UNICODE));
   flock($lock,LOCK_UN);return true;
 }
-function channel_xml($k,$ch,$sel,$pubs){global $REG;$b=base_url();
+function channel_xml($k,$ch,$sel,$pubs,$urad){global $REG;$b=base_url();
   $s='<?xml version="1.0" encoding="UTF-8"?>'."\n".'<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:ntv="'.NTV_NS.'"><channel>';
   $s.='<title>'.x('Naše TV – '.$ch['n']).'</title><link>'.x($b.'/zdroje/').'</link><description>'.x($ch['d']).'</description><language>cs</language>';
   $s.='<atom:link href="'.x($b.'/zdroje/rss.php?k='.$k).'" rel="self" type="application/rss+xml"/><lastBuildDate>'.gmdate(DATE_RSS).'</lastBuildDate><ttl>10</ttl>';
@@ -240,7 +241,7 @@ function channel_xml($k,$ch,$sel,$pubs){global $REG;$b=base_url();
     $s.='<pubDate>'.gmdate(DATE_RSS,$c['last']).'</pubDate><guid isPermaLink="false">ntv-'.substr(md5($c['main'].'|'.$c['title']),0,16).'</guid>';
     $s.='<category>'.x($ch['n']).'</category><source url="'.x($m['url']).'">'.x($m['name']).'</source>';
     $s.='<ntv:source id="'.x($c['main']).'" trust="'.$m['trust'].'" owner="'.x($m['owner']).'" lang="'.x($c['lang']).'" region="'.x($m['region']).'" state="'.$state.'"/>';
-    $s.='<ntv:confirmed>'.$pubs($c).'</ntv:confirmed>';
+    $s.='<ntv:confirmed>'.$pubs($c).'</ntv:confirmed>';if($urad($c))$s.='<ntv:official>1</ntv:official>';
     if($also)$s.='<ntv:also>'.x(implode(', ',$also)).'</ntv:also>';
     $s.='</item>';}
   return $s.'</channel></rss>';

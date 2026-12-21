@@ -1,18 +1,37 @@
 <?php
-/* Naše TV – PŘEPIS ZPRÁV VLASTNÍMI SLOVY (2.71).
-   Přepisuje místní AI ve výrobně (vyroba/prepis), web jen hlídá výsledek: nesmí být opsaný, nesmí přidat čísla,
-   jména ani citace, které ve zdroji nejsou. Původní znění zůstává jen na serveru v poli prepis.puv.
-   Stav zprávy: ceka → hotovo | nejde. Režim (Studio): auto | prisne | vypnuto. */
+/* Naše TV – PŘEVZATÉ ZPRÁVY: co se přepisuje, co jen odkazuje a co zůstává doslova (2.71).
+   Pravidla a výjimky: lib/prevzeti.json, veřejné vysvětlení: charta/prevzate-zpravy.html.
+   prepis.uziti: prepis | odkaz | doslova; prepis.trida: media | urad | firma; prepis.stav: ceka → hotovo | nejde.
+   Text médií se nikdy nevysílá opsaný: bez hotového přepisu jde ven jen titulek zdroje s odkazem (px_vydej).
+   Přepisuje místní AI ve výrobně (vyroba/prepis); původní znění zůstává jen na serveru v prepis.puv. */
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) { http_response_code(404); exit; }
 const PX_ZIVA = 10800;   /* výrobna se ozvala v posledních 3 hodinách */
-function px_rezim() { $r = (string)(vs_config()['prepis'] ?? 'auto'); return in_array($r, ['auto', 'prisne', 'vypnuto'], true) ? $r : 'auto'; }
+function px_rezim() { return (vs_config()['prepis'] ?? '') === 'prisne' ? 'prisne' : 'auto'; }
 function px_ziva($idx) { return time() - (int)($idx['prepis']['kdy'] ?? 0) < PX_ZIVA; }
-/* smí zpráva ven v současném znění? */
-function px_ven($it, $idx, $rezim = null) {
-  $s = $it['prepis']['stav'] ?? ''; if ($s === '' || $s === 'hotovo') return true;
-  if (!empty($it['prepis']['jen'])) return false;          /* cizojazyčné a firemní jdou ven jen přepsané */
-  $r = $rezim ?? px_rezim(); if ($r === 'vypnuto') return true; if ($r === 'prisne' || $s === 'nejde') return false;
-  return !px_ziva($idx); }                                 /* auto: když výrobna neběží, vysílání nezůstane prázdné */
+function px_pravidla() { static $P; return $P ?? ($P = json_decode((string)@file_get_contents(__DIR__ . '/prevzeti.json'), true) ?: []); }
+function px_slovo($text, $slova) { $t = ' ' . mb_strtolower((string)$text, 'UTF-8'); foreach ((array)$slova as $w) if (preg_match('/(?<![\p{L}\p{N}])' . preg_quote(mb_strtolower($w, 'UTF-8'), '/') . '/u', $t)) return $w; return ''; }
+/* ROZHODNUTÍ o jedné zprávě. $r = záznam zdroje z registru, $potvrdilo = počet nezávislých vydavatelů, $urad = potvrzuje ji úřad */
+function px_rozhodni($sid, $r, $potvrdilo, $urad, $title, $text, $link, $citliva) {
+  $P = px_pravidla(); $cat = $r['cat'] ?? ''; $trida = $cat === 'firmy' ? 'firma' : (mb_stripos((string)($r['owner'] ?? ''), 'úřad') !== false ? 'urad' : 'media');
+  if (px_slovo($title . ' ' . $text, $P['nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'reklama, soutěž nebo horoskop'];
+  $v = $P['zdroje'][$sid] ?? ''; if ($v) return ['trida' => $trida, 'uziti' => $v, 'proc' => 'pravidlo pro tento zdroj'];
+  if ($trida === 'firma') return ['trida' => $trida, 'uziti' => 'prepis', 'proc' => 'sdělení firmy – jen přepsané a s uvedením firmy'];
+  if ($trida === 'urad') return ['trida' => $trida, 'uziti' => $citliva ? 'doslova' : 'prepis', 'proc' => $citliva ? 'citlivé téma – AI do znění úřadu nezasahuje' : 'zpráva úřadu'];
+  if ($citliva) return ['trida' => $trida, 'uziti' => 'odkaz', 'proc' => 'citlivé téma – AI nepřepisuje'];
+  if ($w = px_slovo($title . ' ' . preg_replace('~[-_/]~', ' ', (string)parse_url($link, PHP_URL_PATH)), $P['jen_odkaz_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'odkaz', 'proc' => 'autorský žánr („' . $w . '“)'];
+  if ($potvrdilo < (int)($P['media_prepis_od_vydavatelu'] ?? 2) && !$urad) return ['trida' => $trida, 'uziti' => 'odkaz', 'proc' => 'zprávu má jen jeden vydavatel – je to jeho práce'];
+  if (trim($text) === '') return ['trida' => $trida, 'uziti' => 'odkaz', 'proc' => 'zdroj uvádí jen titulek'];
+  return ['trida' => $trida, 'uziti' => 'prepis', 'proc' => 'událost potvrzují nejméně dva zdroje']; }
+/* údaje o převzetí; starší zprávy ze zdrojů bez rozhodnutí = jen titulek a odkaz (už namluvené se nemění) */
+function px_info($it) { if (!empty($it['prepis'])) return $it['prepis'] + ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media'];
+  if (empty($it['url']) || empty($it['auto']) || !empty($it['audio']) || !empty($it['video'])) return null; return ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media']; }
+/* smí zpráva ven? */
+function px_ven($it, $idx, $rezim = null) { $p = px_info($it); if (!$p || $p['uziti'] !== 'prepis' || $p['stav'] === 'hotovo') return true;
+  if (!empty($p['jen']) || ($rezim ?? px_rezim()) === 'prisne') return false;
+  return !($p['stav'] === 'ceka' && px_ziva($idx)); }   /* přepis právě běží → počkat na něj */
+/* znění, které jde ven */
+function px_vydej($it) { $p = px_info($it); if (!$p || $p['stav'] === 'hotovo' || $p['uziti'] === 'doslova' || $p['trida'] === 'urad') return $it;
+  $z = trim(explode(',', (string)$it['src'])[0]); $it['text'] = 'Informuje o tom ' . $z . '. Celý článek najdete přímo u zdroje.'; $it['jen_odkaz'] = 1; return $it; }
 
 function px_ascii($s) { return strtr(mb_strtolower((string)$s, 'UTF-8'), ['á'=>'a','č'=>'c','ď'=>'d','é'=>'e','ě'=>'e','í'=>'i','ň'=>'n','ó'=>'o','ř'=>'r','š'=>'s','ť'=>'t','ú'=>'u','ů'=>'u','ý'=>'y','ž'=>'z','ä'=>'a','ö'=>'o','ü'=>'u','ľ'=>'l','ĺ'=>'l','ô'=>'o']); }
 function px_slova($s) { return preg_split('/[^\p{L}\p{N}]+/u', px_ascii($s), -1, PREG_SPLIT_NO_EMPTY) ?: []; }
@@ -36,6 +55,7 @@ function px_zkontroluj($puv, $title, $text) {
   $wo = count(px_slova($puv['text'])); $wn = count(px_slova($text));
   if ($wo === 0 ? $wn > 0 : ($wn < min(8, $wo * 0.35) || $wn < $wo * 0.3)) $e[] = $wo === 0 ? 'zdroj má jen nadpis, text musí zůstat prázdný' : 'text je příliš krátký, chybí důležité údaje';
   if ($wn > $wo * 1.5 + 12) $e[] = 'text je delší než zdroj, nic si nepřidávejte';
+  if (($puv['trida'] ?? '') === 'media' && $wn > ($mx = (int)(px_pravidla()['media_max_slov'] ?? 60))) $e[] = "text smí mít nejvýš $mx slov";
   if (!$cizi) {
     $nt = px_slova($title); $ot = px_slova($puv['title']); $u = px_usek($nt, $ot);
     if ($nt === $ot || ($u >= 5 && $u >= 0.6 * count($nt))) $e[] = 'nadpis je skoro stejný jako ve zdroji';
@@ -56,25 +76,38 @@ function px_zkontroluj($puv, $title, $text) {
   return $e; }
 /* zprávy, které má výrobna přepsat (nejnovější první; namluvené a natočené se už nemění) */
 function px_ukoly($idx, $n = 20) { $L = []; $cut = time() - 172800;
-  foreach ($idx['items'] as $it) { if ($it['ts'] < $cut || !empty($it['audio']) || !empty($it['video'])) continue; $s = $it['prepis']['stav'] ?? '';
-    if ($s === 'hotovo' || $s === 'nejde' || ($s === '' && empty($it['url']))) continue;
-    $p = px_puv($it); $L[] = ['id' => $it['id'], 'ts' => $it['ts'], 'lang' => $p['lang'], 'title' => $p['title'], 'text' => $p['text'], 'src' => $p['src'], 'firma' => $p['firma']]; }
+  foreach ($idx['items'] as $it) { if ($it['ts'] < $cut || !empty($it['audio']) || !empty($it['video']) || ($it['prepis']['uziti'] ?? '') !== 'prepis' || $it['prepis']['stav'] !== 'ceka') continue;
+    $p = px_puv($it); $L[] = ['id' => $it['id'], 'ts' => $it['ts'], 'lang' => $p['lang'], 'title' => $p['title'], 'text' => $p['text'], 'src' => $p['src'], 'firma' => $p['firma'], 'trida' => $p['trida']]; }
   usort($L, function ($a, $b) { return $b['ts'] <=> $a['ts']; }); return array_slice($L, 0, $n); }
-function px_puv($it) { return ($it['prepis']['puv'] ?? []) + ['title' => $it['title'], 'text' => $it['text'], 'lang' => 'cs', 'src' => $it['src'], 'firma' => '']; }
+function px_puv($it) { return ($it['prepis']['puv'] ?? []) + ['title' => $it['title'], 'text' => $it['text'], 'lang' => 'cs', 'src' => $it['src'], 'firma' => '', 'trida' => $it['prepis']['trida'] ?? 'media']; }
 function px_uloz($id, $in) { $vysl = null;
   vs_locked(function (&$idx, &$pend) use ($id, $in, &$vysl) {
     $it = $idx['items'][$id] ?? null; if (!$it) { $vysl = ['ok' => false, 'konec' => 1, 'error' => 'Položka už neexistuje.']; return false; }
     if (!empty($it['audio']) || !empty($it['video'])) { $vysl = ['ok' => false, 'konec' => 1, 'error' => 'Zpráva už má hlas nebo video.']; return false; }
-    $puv = px_puv($it); $P = $it['prepis'] ?? []; $idx['prepis']['kdy'] = time();
+    if (($it['prepis']['uziti'] ?? '') !== 'prepis') { $vysl = ['ok' => false, 'konec' => 1, 'error' => 'Tato zpráva se podle pravidel nepřepisuje.']; return false; }
+    $puv = px_puv($it); $P = $it['prepis']; $idx['prepis']['kdy'] = time();
     if (!empty($in['nejde'])) { $idx['items'][$id]['prepis'] = ['stav' => 'nejde', 'puv' => $puv, 'proc' => vs_clean($in['duvod'] ?? '', 300)] + $P; $vysl = ['ok' => true, 'stav' => 'nejde']; return true; }
     $title = vs_clean($in['title'] ?? '', 300); $text = vs_clean($in['text'] ?? '', 3000);
     $e = px_zkontroluj($puv, $title, $text); if ($e) { $vysl = ['ok' => false, 'duvody' => $e, 'error' => 'Přepis neprošel kontrolou: ' . implode('; ', $e)]; return true; }
     $n = $it; $n['title'] = $title; $n['text'] = $text; $n['tr'] = new stdClass();
     $n['prepis'] = ['stav' => 'hotovo', 'puv' => $puv, 'kdy' => time(), 'model' => vs_clean($in['model'] ?? '', 60)] + $P;
+    if ($puv['lang'] !== 'cs') $n['mt'] = 'strojový překlad';   /* charta čl. 5: strojové překlady jsou označené */
     if (!empty($P['jen'])) { require_once __DIR__ . '/pravidla.php'; $k = pr_classify($title, $text, $it['c'], []); $n['c'] = $k['c']; $n['p'] = $k['p']; $n['host'] = $k['host'];
       /* cizojazyčná zpráva se dá na citlivá témata posoudit až česky → čekárna ve Studiu */
       if ($k['citliva']) { unset($idx['items'][$id]); $pend['items'][$id] = ['id' => $id, 'ts' => time(), 'why' => implode(', ', $k['citliva_slova']), 'x' => $n]; $vysl = ['ok' => true, 'stav' => 'ke_schvaleni']; return true; } }
     $idx['items'][$id] = $n; $vysl = ['ok' => true, 'stav' => 'hotovo']; return true; });
   return $vysl; }
-function px_prehled($idx) { $o = ['ceka' => 0, 'hotovo' => 0, 'nejde' => 0]; $cut = time() - 172800; foreach ($idx['items'] as $it) if ($it['ts'] >= $cut && isset($o[$it['prepis']['stav'] ?? ''])) $o[$it['prepis']['stav']]++;
+function px_prehled($idx) { $o = ['ceka' => 0, 'hotovo' => 0, 'nejde' => 0, 'odkaz' => 0, 'doslova' => 0]; $cut = time() - 172800;
+  foreach ($idx['items'] as $it) { if ($it['ts'] < $cut || !($p = px_info($it))) continue; $k = $p['uziti'] === 'prepis' ? $p['stav'] : $p['uziti']; if (isset($o[$k])) $o[$k]++; }
   return $o + ['rezim' => px_rezim(), 'ziva' => px_ziva($idx), 'kdy' => $idx['prepis']['kdy'] ?? null, 'model' => $idx['prepis']['model'] ?? '']; }
+/* ruční zveřejnění ze Studia: opsaný text zdroje se pozná podle odkazu v kanálech a platí pro něj stejná pravidla; vlastní text redakce zůstává */
+function px_ze_studia($url, $title, $text) { global $VS; if ($url === '') return null; require_once __DIR__ . '/pravidla.php'; $ns = 'https://freecztv.online/ns/ntv';
+  $ciste = function ($t) { return vs_clean(html_entity_decode((string)$t, ENT_QUOTES | ENT_HTML5, 'UTF-8'), 1200); };
+  foreach (glob("$VS/../channels/*.xml.php") ?: [] as $f) { $x = vs_rd($f); if (!$x || strpos($x, htmlspecialchars($url, ENT_XML1 | ENT_QUOTES, 'UTF-8')) === false) continue; $d = new DOMDocument(); if (!@$d->loadXML($x)) continue;
+    foreach ($d->getElementsByTagName('item') as $n) { $g = function ($t) use ($n) { $e = $n->getElementsByTagName($t)->item(0); return $e ? trim($e->textContent) : ''; }; if ($g('link') !== $url) continue;
+      $zx = $ciste($g('description')); if (px_usek(px_slova($text), px_slova($zx)) < 8) return null;
+      $s = $n->getElementsByTagNameNS($ns, 'source')->item(0); $sid = $s ? $s->getAttribute('id') : ''; $ow = $s ? $s->getAttribute('owner') : ''; $k = $n->getElementsByTagNameNS($ns, 'confirmed')->item(0);
+      $u = px_rozhodni($sid, ['owner' => $ow, 'cat' => strpos($ow, 'firma') === 0 ? 'firmy' : ''], $k ? (int)$k->textContent : 1, $n->getElementsByTagNameNS($ns, 'official')->length > 0, $ciste($g('title')), $zx, $url, (bool)pr_classify($title, $text)['citliva']);
+      if ($u['uziti'] === 'nepouzivat') $u['uziti'] = 'odkaz'; $fi = $u['trida'] === 'firma' ? trim(preg_replace('/\(.*\)/u', '', $g('source'))) : '';
+      return ['stav' => $u['uziti'] === 'prepis' ? 'ceka' : '', 'puv' => ['title' => $title, 'text' => $text, 'lang' => 'cs', 'src' => $g('source'), 'firma' => $fi, 'trida' => $u['trida']]] + $u + ($fi ? ['jen' => 1] : []); } }
+  return null; }

@@ -91,6 +91,8 @@ def zadani(z):
         s += "Zpráva je v cizím jazyce. Napiš ji česky.\n"
     if z.get("firma"):
         s += f"Jde o vlastní sdělení firmy {z['firma']}. V textu musí být, že to uvádí firma {z['firma']}. Vynech reklamní chválu.\n"
+    if z.get("trida") == "media":
+        s += "Napiš jen krátké shrnutí hlavní události: nejvýš 3 věty a 50 slov. Podrobnosti nech zdroji.\n"
     if not z["text"].strip():
         s += 'Zdroj má jen nadpis. Přepiš jen nadpis, "text" nech prázdný.\n'
     return s + "\nNADPIS: " + z["title"] + "\nTEXT: " + z["text"]
