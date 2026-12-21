@@ -16,7 +16,7 @@
    Videa se zveřejní až souborem data/vysilani/video_verejne (vytváří jen majitel); do té doby je seznam neukazuje.
    2.51 výroba videí na přání majitele:
    ?a=vyroba_seznam     studio – položky posledních 7 dní se stavem videa a fronty
-   ?a=k_vyrobe   POST   studio + X-NTV-Token – {id, host: tereza|adela|vera|simona|lucie} → fronta výroby (moderátorka se nastaví i na webu)
+   ?a=k_vyrobe   POST   studio + X-NTV-Token – {id, host: kdo má v assets/moderatori.json vyroba:true} → fronta výroby (moderátorka se nastaví i na webu)
    ?a=k_vyrobe_zrusit POST studio + X-NTV-Token – {id}
    ?a=vyroba_fronta     výrobna (X-NTV-Key) – položky čekající ve frontě (celý text, i starší než 48 h)
 */
@@ -51,6 +51,7 @@ function with_index($fn){global $D;$lock=fopen("$D/index.lock",'c');flock($lock,
   flock($lock,LOCK_UN);fclose($lock);return $r;}
 function read_index(){global $D;$idx=json_decode((string)rd("$D/index.json.php"),true);return is_array($idx)?$idx:['items'=>[],'vyrobna'=>null];}
 
+require_once __DIR__.'/moderatori.php';
 $a=(string)($_GET['a']??'seznam');
 
 /* ---------- veřejné ---------- */
@@ -58,7 +59,7 @@ if($a==='seznam'){
   vs_kick_if_due();
   $idx=read_index();$cut=time()-PUBLIC_HOURS*3600;$L=[];
   foreach($idx['items'] as $it){if($it['ts']<$cut)continue;
-    $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>$it['host']];
+    $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>moderator_zpravy($it)];
     if(!empty($it['url']))$o['url']=$it['url'];
     if(!empty($it['reg']))$o['reg']=$it['reg'];
     if(!empty($it['brk']))$o['brk']=1;if(!empty($it['mt']))$o['mt']=$it['mt'];
@@ -122,7 +123,6 @@ if($a==='schvalit'){
 $key=(string)($_SERVER['HTTP_X_NTV_KEY']??'');
 $vyr=$key!==''&&hash_equals(VYR_KEY_HASH,hash('sha256',$key));
 $studio=false;$stoken='';if(!$vyr){session_start();$studio=!empty($_SESSION['ntv_ok']);$stoken=(string)($_SESSION['il_token']??'');session_write_close();}
-const VIDEO_HOSTS=['tereza','adela','vera','simona','lucie'];
 function studio_post($studio,$stoken){
   if(!$studio)fail('Jen pro přihlášené studio.');
   if($_SERVER['REQUEST_METHOD']!=='POST')fail('Jen POST.');
@@ -155,13 +155,13 @@ if($a==='vyroba_seznam'){
   $idx=read_index();$cut=time()-7*86400;$L=[];
   foreach($idx['items'] as $it){if($it['ts']<$cut)continue;
     $L[]=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'title'=>$it['title'],'text'=>mb_substr($it['text'],0,240,'UTF-8'),'znaky'=>mb_strlen($it['title'].$it['text'],'UTF-8'),
-      'host'=>$it['host'],'video'=>!empty($it['video']),'vyroba'=>$it['vyroba']??null,'umi'=>in_array($it['host'],VIDEO_HOSTS,true)];}
+      'host'=>moderator_zpravy($it),'video'=>!empty($it['video']),'vyroba'=>$it['vyroba']??null,'umi'=>in_array(moderator_zpravy($it),video_hosts(),true)];}
   usort($L,function($x,$y){return $y['ts']<=>$x['ts'];});
-  out(['ok'=>true,'verejne'=>video_verejne(),'moderatorky'=>VIDEO_HOSTS,'items'=>array_slice($L,0,300)]);
+  out(['ok'=>true,'verejne'=>video_verejne(),'moderatorky'=>video_hosts(),'items'=>array_slice($L,0,300)]);
 }
 if($a==='k_vyrobe'){
   studio_post($studio,$stoken);$in=body();$id=slug($in['id']??'');$host=(string)($in['host']??'');
-  if(!in_array($host,VIDEO_HOSTS,true))fail('Moderátorka musí být jedna z: '.implode(', ',VIDEO_HOSTS).'.');
+  if(!in_array($host,video_hosts(),true))fail('Moderátorka musí být jedna z: '.implode(', ',video_hosts()).'.');
   $res=null;
   with_index(function(&$idx)use($id,$host,&$res){global $D;$it=$idx['items'][$id]??null;if(!$it){$res='nic';return false;}
     if($it['host']!==$host){   /* jiná moderátorka: starý hlas i video patří původní, smazat (výrobna namluví znovu) */
@@ -258,7 +258,8 @@ if($a==='video_nahraj'){
   if($got<1000||$got>MAX_MP4||$sig!=='ftyp'){@unlink($tmp);fail('Není to MP4.');}
   $v=substr(md5_file($tmp),0,8);
   $ok=with_index(function(&$idx)use($id,$tmp,$dur,$v){global $D;if(!isset($idx['items'][$id]))return false;
-    rename($tmp,"$D/video/$id.mp4.php");$idx['items'][$id]['video']=['v'=>$v,'dur'=>$dur];
+    rename($tmp,"$D/video/$id.mp4.php");$idx['items'][$id]['host']=moderator_zpravy($idx['items'][$id]);   /* podepsat toho, kdo ve videu mluví */
+    $idx['items'][$id]['video']=['v'=>$v,'dur'=>$dur];
     if(!empty($idx['items'][$id]['vyroba'])){$idx['items'][$id]['vyroba']['stav']='hotovo';$idx['items'][$id]['vyroba']['hotovo']=time();}
     return true;});
   if(!$ok)@unlink($tmp);

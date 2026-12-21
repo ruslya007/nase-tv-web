@@ -11,12 +11,20 @@ import hlasy_moderatorek as hl
 VYCHOZI={'adela':{'tempo':1.02,'vyska':-0.65},'tereza':{'tempo':.965,'vyska':-1.45},
          'vera':{'tempo':.99,'vyska':-.95},'simona':{'tempo':.98,'vyska':-1.2},'lucie':{'tempo':1.0,'vyska':-0.8}}
 
+def pripraveni():
+    """2.68: moderátor ve výrobě = složka moderatorky/<id>/ (portret.png, tvar.json) a hlas (hlasy.json, nebo "hlas":{tempo,vyska} v tvar.json)."""
+    return {k for k in profily() if all((root/'moderatorky'/k/f).is_file() for f in ('portret.png','tvar.json'))}
+
 def profily():
     p=here/'hlasy.json'
     data={k:dict(v) for k,v in VYCHOZI.items()}
     if p.exists():
         for k,v in json.loads(p.read_text(encoding='utf8')).get('moderatorky',{}).items():
             data.setdefault(k,{}).update({a:float(v[a]) for a in ('tempo','vyska') if a in v})
+    for t in sorted((root/'moderatorky').glob('*/tvar.json')):
+        try:h=json.loads(t.read_text(encoding='utf8')).get('hlas')
+        except ValueError:continue
+        if h and t.parent.name not in data:data[t.parent.name]={'tempo':float(h.get('tempo',1.0)),'vyska':float(h.get('vyska',0.0))}
     return data
 
 def text_zpravy(item):

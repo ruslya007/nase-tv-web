@@ -60,8 +60,12 @@ def denik():
    except ValueError:pass
  except OSError:pass
  return d
+def moderatori():
+ # 2.68: žádný seznam v programu – kdo má složku moderatorky/<id>/ a hlas, ten se vyrábí
+ import hlas27
+ return hlas27.pripraveni()
 def duvod(x):
- if x['host'] not in ('tereza','adela','vera','simona','lucie'):return 'moderátor '+x['host']
+ if x['host'] not in moderatori():return 'moderátor '+x['host']+' nemá portrét nebo hlas'
 
  if not x['text'].strip():return 'prázdný text'
  if not re.fullmatch('[a-z0-9]{16}',x['id']):return 'neplatné ID'
@@ -154,7 +158,7 @@ def fronta_studia():
  if not d.get('ok'):raise ValueError(d.get('error') or 'server odmítl frontu')
  out=[]
  for x in d['items']:
-  if x.get('host') in ('tereza','adela','vera','simona','lucie') and re.fullmatch('[a-z0-9]{16}',str(x.get('id',''))):out.append(dict(x,_fronta=True))
+  if x.get('host') in moderatori() and re.fullmatch('[a-z0-9]{16}',str(x.get('id',''))):out.append(dict(x,_fronta=True))
  return out
 def moderator_sachu():
  """2.61: nastaveni.ini [sachy] moderator = vaclav → šachové pořady uvádí moderátor šachů. Použije se jen, když je

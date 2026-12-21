@@ -1,0 +1,15 @@
+JAK PŘIDAT MODERÁTORA (od verze 2.68 bez zásahu do programu)
+
+Schéma: zpráva -> přidělený moderátor -> stejné ovládání (ústa, oči, pohyb) -> vlastní vzhled
+
+WEB (animovaná verze):
+1. Do assets/foto/ dejte výřez postavy s průhledným pozadím (webp) a hloubkovou mapu (png).
+2. Do assets/moderatori.json přidejte jeden záznam (zkopírujte "lucie" a změňte údaje):
+   eyes, mouth  body očí a úst jako podíl šířky a výšky obrázku
+   prebira      které rubriky převezme a po kom, např. {"kultura": ["vera"]}
+   vyroba       true = umí i hotové video (musí mít i složku ve výrobě)
+
+VÝROBA VIDEÍ:
+1. Složka moderatorky/<id>/ s portret.png, maska.png a tvar.json.
+2. Hlas: do tvar.json přidejte "hlas": {"tempo": 1.0, "vyska": -0.8}
+Kdo nemá portrét nebo hlas, toho výroba přeskočí a napíše proč.

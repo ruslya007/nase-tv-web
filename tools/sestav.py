@@ -5,7 +5,7 @@ src/studio/index.php    -> studio/index.php
 src/assets/svgplayer.js -> assets/svgplayer.js (+ ?v=otisk do obou stránek)
 Použití: python3 tools/sestav.py   (potřebuje Node: npm i terser v adresáři tools/ nebo globálně)
 Volba --zdroj vytvoří src/ zpětně z nasazených souborů (formátování přes prettier)."""
-import re,sys,os,subprocess,hashlib,pathlib
+import json,re,sys,os,subprocess,hashlib,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent
 BIN=pathlib.Path(os.environ.get('NTV_NODE_BIN',R/'tools/node_modules/.bin'))
 def tool(n):
@@ -28,7 +28,8 @@ def zdroj():
     o=R/'src/assets/svgplayer.js';o.parent.mkdir(parents=True,exist_ok=True)
     o.write_text(pretty((R/'assets/svgplayer.js').read_text(encoding='utf-8')),encoding='utf-8');print('src/assets/svgplayer.js')
 def sestav():
-    sp=mini((R/'src/assets/svgplayer.js').read_text(encoding='utf-8'))
+    mod=json.dumps(json.loads((R/'assets/moderatori.json').read_text(encoding='utf-8'))['moderatori'],ensure_ascii=False)
+    sp=mini((R/'src/assets/svgplayer.js').read_text(encoding='utf-8').replace('__MODERATORI__',mod))
     (R/'assets/svgplayer.js').write_text(sp,encoding='utf-8');hv=hashlib.md5(sp.encode()).hexdigest()[:8]
     for p in PAGES:
         s=each_script((R/'src'/p).read_text(encoding='utf-8'),mini)
