@@ -6,6 +6,8 @@ WEB (animovaná verze):
 1. Do assets/foto/ dejte výřez postavy s průhledným pozadím (webp) a hloubkovou mapu (png).
 2. Do assets/moderatori.json přidejte jeden záznam (zkopírujte "lucie" a změňte údaje):
    eyes, mouth  body očí a úst jako podíl šířky a výšky obrázku
+                mouth = [střed x, střed linie rtů y, půlšířka úst, sklon, prohnutí (o kolik jsou koutky výš)]
+                Ústa podle hlásek a mrkání pak fungují samy – stejný pohon mají všichni moderátoři (NTV_USTA).
    prebira      které rubriky převezme a po kom, např. {"kultura": ["vera"]}
    vyroba       true = umí i hotové video (musí mít i složku ve výrobě)
 

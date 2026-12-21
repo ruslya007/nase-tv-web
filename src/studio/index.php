@@ -2595,7 +2595,7 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
           ),
         c = r.map(function (e) {
           return (function (e) {
-            var t = e.length + 1.5;
+            var t = NTV_USTA.vyslov(e).length + 1.5;
             return (/[.!?…]$/.test(e) ? (t += 5) : /[,;:–]$/.test(e) && (t += 2.5), t);
           })(e[0]);
         }),
@@ -2818,7 +2818,7 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
       speechSynthesis.cancel();
     } catch (e) {}
   }
-  function ke(e) {
+  function ke(e, klip) {
     if (ne && e && e.segments) {
       var t = e.persona,
         n = e.segments
@@ -2834,7 +2834,7 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
             }),
             { language: p || "cs", voice: de[t && t.id] || "buttery", rate: (t && t.rate) || 1 },
           ).catch(function (t) {
-            !t || ("not_granted" !== t.code && "unavailable" !== t.code) || ((ce = null), pe(), ke(e));
+            !t || ("not_granted" !== t.code && "unavailable" !== t.code) || ((ce = null), pe(), ke(e, klip));
           });
         else if ("speechSynthesis" in window)
           try {
@@ -2843,12 +2843,19 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
               r = speechSynthesis.getVoices().filter(function (e) {
                 return e.lang && 0 === e.lang.toLowerCase().indexOf(p);
               })[0];
+            var vety = [];
             (n.join(" ").match(/[^.!?…]+[.!?…]*/g) || [n.join(" ")]).forEach(function (e) {
               var n = new SpeechSynthesisUtterance(e.trim());
               ((n.lang = a),
                 t && ((n.pitch = t.pitch || 1), (n.rate = t.rate || 1)),
                 r && (n.voice = r),
-                speechSynthesis.speak(n));
+                vety.push(n));
+            });
+            try {
+              NTV_USTA.hlas(klip, e.segments, vety);
+            } catch (x) {}
+            vety.forEach(function (v) {
+              speechSynthesis.speak(v);
             });
           } catch (e) {}
     }
@@ -2886,7 +2893,7 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
         });
       },
     });
-    return (a.start(0), ke(t), a);
+    return (a.start(0), ke(t, a), a);
   }
   function ye(e) {
     if (
@@ -2900,7 +2907,7 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
     ) {
       if ((he(), ae && te && te.time)) {
         for (var t = te.time(), n = 0; n < ae.segments.length - 1 && t >= ae.segments[n].end;) n++;
-        (ve(), ke({ persona: ae.persona, segments: ae.segments.slice(n) }));
+        (ve(), ke({ persona: ae.persona, segments: ae.segments.slice(n) }, te));
       }
     } else ve();
   }
