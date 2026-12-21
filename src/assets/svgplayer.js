@@ -2135,6 +2135,30 @@
         motto: "Počasí vysvětlené tak, aby se podle něj dalo jednat.",
       },
       {
+        id: "daniel",
+        name: "Daniel Horák",
+        g: "m",
+        age: 40,
+        skin: "#e8b48f",
+        hair: "#5a3a22",
+        hs: "side",
+        eye: "#4f78a8",
+        role: "Sport",
+        blocks: ["Sport"],
+        pitch: 0.9,
+        rate: 1.02,
+        bio: "Sportovní moderátor ve studiu Naše TV. Výsledky, přestupy a souvislosti – věcně a s nadhledem. Vymyšlená postava vytvořená AI.",
+        motto: "Sport je příběh, ne jen výsledek.",
+        foto: {
+          cut: "foto/daniel-cut.webp",
+          depth: "foto/daniel-hloubka.png",
+          eyes: [[0.483, 0.3096, 0.0657, 0.0195], [0.72, 0.3096, 0.0657, 0.0195]],
+          mouth: [0.603, 0.4795, 0.117, 0],
+          focus: [0.5, 0],
+          pomer: "700/1024",
+        },
+      },
+      {
         id: "marek",
         name: "Marek Ještědský",
         g: "m",
@@ -2171,6 +2195,30 @@
         rate: 0.96,
         bio: "Ekonomický komentátor a průvodce šachovým deníkem. Vysvětluje inflaci, rozpočty i zahájení partií na příkladech.",
         motto: "Složité věci jednoduše, ale ne zjednodušeně.",
+      },
+      {
+        id: "lucie",
+        name: "Lucie Kramperová",
+        g: "f",
+        age: 33,
+        skin: "#f1c7a6",
+        hair: "#151213",
+        hs: "bob",
+        eye: "#4f78a8",
+        role: "Zdraví, pohyb a sport",
+        blocks: ["Zdraví"],
+        pitch: 1.08,
+        rate: 1.02,
+        bio: "Moderátorka pořadů o zdraví a pohybu. Vysvětluje srozumitelně a vždy řekne, odkud informace pochází. Vymyšlená postava vytvořená AI.",
+        motto: "Zdraví začíná pohybem a dobrou informací.",
+        foto: {
+          cut: "foto/lucie-cut.webp",
+          depth: "foto/lucie-hloubka.png",
+          eyes: [[0.4338, 0.3525, 0.0603, 0.0254], [0.6395, 0.3525, 0.0603, 0.0254]],
+          mouth: [0.5366, 0.5195, 0.0875, 0],
+          focus: [0.5, 0],
+          pomer: "846/1024",
+        },
       },
       {
         id: "vera",
@@ -4422,7 +4470,29 @@
         !c.avatar || n.klip || l.sceneOnly
           ? null
           : q(n.persona, { mode: "live", badge: !1, view: [0.12, 0, 0.9, 1.22], mood: n.mood || "neutral" });
-    if (T) {
+    // 2.65: postava s fotkou (persona.foto) – Portrait3D: výřez postavy, mrkání, ústa podle hlasu, dýchání
+    var FO = c.avatar && !n.klip && !l.sceneOnly && n.persona && n.persona.foto && t.Portrait3D ? n.persona.foto : null;
+    if (FO) {
+      T = null;
+      var L0 = ((document.querySelector('script[src*="svgplayer"]') || {}).src || "assets/").replace(/[^\/]*$/, "");
+      // celá postava do pasu: výška 92 % obrazu, poměr stran portrétu, dole vlevo (stejně jako video)
+      (E = a("", d)).style.cssText =
+        "position:absolute;left:3cqw;bottom:0;height:" + (FO.vyska || 92) + "%;aspect-ratio:" + (FO.pomer || "700/1024") + ";pointer-events:none";
+      var FR = t.Portrait3D(E, {
+          cut: L0 + FO.cut,
+          depth: L0 + FO.depth,
+          eyes: FO.eyes,
+          mouth: FO.mouth,
+          focus: FO.focus || [0.5, 0.2],
+          zoom: FO.zoom || 1,
+          live: !0,
+          blink: !0,
+          badge: !1,
+          alt: n.persona.name + " – postava vytvořená umělou inteligencí",
+        }),
+        FZ = { setAttribute: function () {} };
+      L = { head: FZ, eyes: FZ, setMouth: FR.setMouth, cx: 0, cy: 0, persona: n.persona };
+    } else if (T) {
       (E = a("", d)).style.cssText =
         "position:absolute;left:-2cqw;top:-2cqw;bottom:0;width:" +
         (68.1525 / 1.22).toFixed(2) +
