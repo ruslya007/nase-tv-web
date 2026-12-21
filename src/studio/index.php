@@ -9714,14 +9714,16 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
     }),
     (Nn = t("persGrid")) &&
       ((Nn.innerHTML = ""),
-      SvgClip.PERSONAS.forEach(function (t, n) {
+      SvgClip.PERSONAS.concat(SvgClip.NEAKTIVNI).forEach(function (t, n) {
         var a,
           r = document.createElement("div");
         ((r.className = "card pers"),
           (r.innerHTML =
             '<div class="pimg"></div><div><h2 style="margin:0">' +
             E(t.name) +
-            ' <span class="tag acc">virtuální postava · AI</span></h2><div class="mut">' +
+            ' <span class="tag acc">virtuální postava · AI</span>' +
+            (SvgClip.STAVY[t.stav] ? ' <span class="tag">' + SvgClip.STAVY[t.stav] + "</span>" : "") +
+            '</h2><div class="mut">' +
             E(t.role) +
             " · vzhled " +
             t.age +
@@ -9748,7 +9750,9 @@ if(empty($_SESSION['ntv_ok'])){ ?><!doctype html><html lang="cs"><head><meta cha
             ) +
             '</div><div class="mut">Odvysíláno v tomto prohlížeči: <b>' +
             (et[t.id] || 0) +
-            '</b> vstupů</div><div class="row" style="margin-top:8px"><button class="sm pri" data-pdemo="' +
+            '</b> vstupů</div><div class="row" style="margin-top:8px' +
+            (SvgClip.NEAKTIVNI.indexOf(t) >= 0 ? ";display:none" : "") +
+            '"><button class="sm pri" data-pdemo="' +
             t.id +
             '">▶ Představení</button><button class="sm" data-puse="' +
             t.id +

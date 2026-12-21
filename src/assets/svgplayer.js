@@ -2375,7 +2375,13 @@
     /* 2.68: moderátoři jsou data (assets/moderatori.json). Stránka je dostane čerstvé z api/moderatori.php,
        bez PHP platí kopie vložená při sestavení. Přidání postavy nevyžaduje zásah do přehrávače. */
     k = (Array.isArray(window.NTV_MODERATORI) && window.NTV_MODERATORI.length && window.NTV_MODERATORI) || __MODERATORI__,
+    mimo = k.filter(function (m) {
+      return "dovolena" === m.stav || "propusteni" === m.stav;
+    }),
     x = [];
+  k = k.filter(function (m) {
+    return mimo.indexOf(m) < 0;
+  });
   function w(t, e, a, r, o) {
     r = r || k[0];
     var n = t.querySelector("defs"),
@@ -5328,11 +5334,24 @@
     studio: "Televizní studio (pořady, úvod a závěr)",
   }),
     ($.PERSONAS = k),
+    /* na dovolené a propuštění: ve vysílání je nahradí zástup, karta zůstává */
+    ($.NEAKTIVNI = mimo),
+    ($.STAVY = { "specialni-projekty": "na speciálních projektech", dovolena: "na dovolené", propusteni: "už u nás nepracuje" }),
+    ($.karta = function (id) {
+      return (
+        mimo.filter(function (m) {
+          return m.id === id;
+        })[0] || $.persona(id)
+      );
+    }),
     ($.sound = X),
     ($.persona = function (t) {
       var e;
       for (e = 0; e < k.length; e++) if (k[e].id === t) return k[e];
       for (e = 0; e < x.length; e++) if (x[e].id === t) return x[e];
+      for (e = 0; e < mimo.length; e++)
+        if (mimo[e].id === t && mimo[e].zastup)
+          for (var z = 0; z < k.length; z++) if (k[z].id === mimo[e].zastup) return k[z];
       return k[0];
     }),
     ($.setGuests = function (t) {

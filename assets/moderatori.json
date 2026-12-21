@@ -1,5 +1,5 @@
 {
- "popis": "Jediný seznam moderátorů (web, API, Studio). Nová postava = nový záznam zde, program se nemění. foto = výřez + body očí a úst (podíl šířky/výšky obrázku). prebira = {rubrika:[koho nahradí]}. vyroba = umí hotové video.",
+ "popis": "Jediný seznam moderátorů (web, API, Studio). Nová postava = nový záznam zde, program se nemění. foto = výřez + body očí a úst (podíl šířky/výšky obrázku). prebira = {rubrika:[koho nahradí]}. vyroba = umí hotové video. Neaktivní postavy: složka assets/moderatori/neaktivni.",
  "moderatori": [
   {
    "id": "tereza",
@@ -54,26 +54,6 @@
    "prebira": {"sport": ["marek"]}
   },
   {
-   "id": "marek",
-   "name": "Marek Ještědský",
-   "g": "m",
-   "age": 38,
-   "skin": "#e8b48f",
-   "hair": "#4a2e1c",
-   "hs": "broccoli",
-   "beard": "stubble",
-   "eye": "#4b3a2a",
-   "faceW": 1.12,
-   "smile": true,
-   "outfit": "tee",
-   "role": "Sport a hokej",
-   "blocks": ["Sport"],
-   "pitch": 0.92,
-   "rate": 1.06,
-   "bio": "Sportovní zpravodaj se slabostí pro hokej – extraligu i NHL. Zarytý fanoušek Bílých Tygrů Liberec a Boston Bruins, proto ho nikdy neuvidíte v saku, jen ve fanouškovském tričku. Výsledky, souvislosti a statistiky – s úsměvem, ale bez křiku.",
-   "motto": "Čísla mluví, ale příběh je v nich."
-  },
-  {
    "id": "ondrej",
    "name": "Ondřej Sklenář",
    "g": "m",
@@ -109,24 +89,6 @@
    "foto": {"cut": "foto/lucie-cut.webp", "depth": "foto/lucie-hloubka.png", "eyes": [[0.4338, 0.3525, 0.0603, 0.0254], [0.6395, 0.3525, 0.0603, 0.0254]], "mouth": [0.5366, 0.5222, 0.0885, 0, 0.0136], "focus": [0.5, 0], "pomer": "846/1024"},
    "vyroba": true,
    "prebira": {"zdravi": ["vera"]}
-  },
-  {
-   "id": "vera",
-   "name": "Věra Lipenská",
-   "g": "f",
-   "age": 61,
-   "skin": "#f0c9ad",
-   "hair": "#b9b2ab",
-   "hs": "updo",
-   "glasses": true,
-   "eye": "#4f6d8a",
-   "role": "Kultura, historie a pořady pro seniory",
-   "blocks": ["Kultura", "Zdraví"],
-   "pitch": 1,
-   "rate": 0.92,
-   "bio": "Uvádí kulturní souhrn a pořad V tento den. Mluví pomaleji a zřetelně, ráda připomene souvislosti z historie.",
-   "motto": "Kdo zná minulost, lépe rozumí dnešku.",
-   "vyroba": true
   },
   {
    "id": "krystof",

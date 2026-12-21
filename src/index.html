@@ -15838,7 +15838,11 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         );
       });
     }),
-    (o("hosts").innerHTML = SvgClip.PERSONAS.map(function (t) {
+    (o("hosts").innerHTML = SvgClip.PERSONAS.concat(
+      SvgClip.NEAKTIVNI.filter(function (t) {
+        return "dovolena" === t.stav;
+      }),
+    ).map(function (t) {
       return (
         '<div class="hostc" data-host="' +
         t.id +
@@ -15848,16 +15852,18 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         a(t.name) +
         "</b><span>" +
         a(t.role) +
-        "</span></div>"
+        "</span>" +
+        (SvgClip.STAVY[t.stav] ? '<span class="nlbl" style="background:#2F7BE0;color:#fff">' + SvgClip.STAVY[t.stav] + "</span>" : "") +
+        "</div>"
       );
     }).join("")),
     [].forEach.call(document.querySelectorAll("[data-pp]"), function (t, e) {
-      lo(t, SvgClip.persona(t.getAttribute("data-pp")), 977 * e + 13);
+      lo(t, SvgClip.karta(t.getAttribute("data-pp")), 977 * e + 13);
     }),
     o("hosts").addEventListener("click", function (t) {
       var e = t.target.closest("[data-host]");
       if (e) {
-        var n = SvgClip.persona(e.getAttribute("data-host")),
+        var n = SvgClip.karta(e.getAttribute("data-host")),
           r = on.filter(function (t) {
             return t[2] === n.id;
           });

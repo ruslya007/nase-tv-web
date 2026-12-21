@@ -1,0 +1,10 @@
+Neaktivní moderátoři – nikdo se nemaže, jen se přesune jeho soubor. Stav určuje SLOŽKA:
+
+ specialni-projekty  běžné zprávy čte zástup; postava dál uvádí své pořady a rubriky z pole "vlastni"
+                     a v Týmu má štítek „na speciálních projektech“
+ dovolena            všude ji nahradí "zastup"; v Týmu zůstává se štítkem „na dovolené“
+ propusteni          všude ji nahradí "zastup"; na webu není vidět, kartu má jen Studio
+
+Změna stavu = přesunout soubor do jiné složky.
+Návrat do vysílání = přesunout záznam zpět do assets/moderatori.json.
+Pole: zastup = id náhrady, vlastni = rubriky, které si nechává, od = datum změny.
