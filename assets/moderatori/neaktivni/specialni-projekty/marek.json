@@ -1,0 +1,25 @@
+{
+ "id": "marek",
+ "name": "Marek Ještědský",
+ "g": "m",
+ "age": 38,
+ "skin": "#e8b48f",
+ "hair": "#4a2e1c",
+ "hs": "broccoli",
+ "beard": "stubble",
+ "eye": "#4b3a2a",
+ "faceW": 1.12,
+ "smile": true,
+ "outfit": "tee",
+ "role": "Sport a hokej",
+ "blocks": [
+  "Sport"
+ ],
+ "pitch": 0.92,
+ "rate": 1.06,
+ "bio": "Sportovní zpravodaj se slabostí pro hokej – extraligu i NHL. Zarytý fanoušek Bílých Tygrů Liberec a Boston Bruins, proto ho nikdy neuvidíte v saku, jen ve fanouškovském tričku. Výsledky, souvislosti a statistiky – s úsměvem, ale bez křiku.",
+ "motto": "Čísla mluví, ale příběh je v nich.",
+ "od": "2026-12-21",
+ "zastup": "daniel",
+ "vlastni": []
+}

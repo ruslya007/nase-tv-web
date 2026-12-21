@@ -1,3 +1,274 @@
+/* ===== NTV_USTA 2.69 – ústa podle hlásek a mrkání, společné pro všechny moderátory =====
+   Text zprávy → hlásky → tvar úst v čase. Postava jen kreslí hodnoty (každá po svém):
+   o otevření 0–1 · w šířka −1 (kulaté „u“) až +1 (roztažené „i“) · p sevřené rty (m, b, p)
+   f spodní ret pod horními zuby (f, v) · z viditelné zuby · j jazyk */
+(function (t) {
+  "use strict";
+  var K = ["o", "w", "p", "f", "z", "j"],
+    KLID = [0, 0, 0, 0, 0, 0],
+    /* [o, w, p, f, z, j, váha trvání, vlastní šířka? (0 = přebírá od samohlásky)] */
+    TVAR = {
+      A: [1, 0.12, 0, 0, 0.55, 0.25, 1, 1],
+      E: [0.62, 0.55, 0, 0, 0.75, 0.3, 1, 1],
+      I: [0.32, 0.95, 0, 0, 0.95, 0.2, 1, 1],
+      O: [0.64, -0.68, 0, 0, 0.15, 0.1, 1, 1],
+      U: [0.3, -1, 0, 0, 0, 0, 1, 1],
+      M: [0, 0, 1, 0, 0, 0, 0.8, 0],
+      F: [0.14, 0.12, 0, 1, 1, 0, 0.75, 1],
+      S: [0.13, 0.5, 0, 0, 1, 0, 0.85, 1],
+      Z: [0.24, -0.55, 0, 0, 1, 0, 0.85, 1],
+      T: [0.24, 0.1, 0, 0, 0.7, 0.55, 0.6, 0],
+      L: [0.36, 0.1, 0, 0, 0.6, 1, 0.6, 0],
+      R: [0.28, 0.05, 0, 0, 0.6, 0.6, 0.55, 0],
+      J: [0.22, 0.7, 0, 0, 0.8, 0.2, 0.5, 1],
+      K: [0.32, 0, 0, 0, 0.35, 0.1, 0.6, 0],
+    },
+    PISMENA = {
+      a: "A", á: "Aa", ä: "E", à: "A", â: "A", ą: "O", e: "E", é: "Ee", è: "E", ê: "E", ë: "E", ę: "E", ě: "E",
+      i: "I", í: "Ii", y: "I", ý: "Ii", î: "I", ï: "I", o: "O", ó: "Oo", ö: "O", ő: "Oo", ô: "O", u: "U", ú: "Uu",
+      ů: "Uu", ü: "U", ű: "Uu", ù: "U", m: "M", b: "M", p: "M", f: "F", v: "F", w: "F", s: "S", z: "S", c: "S",
+      ß: "S", ś: "Z", ź: "Z", ż: "Z", ć: "Z", š: "Z", ž: "Z", č: "Z", ř: "Z", t: "T", d: "T", n: "T", ť: "T",
+      ď: "T", ň: "T", ñ: "T", ń: "T", l: "L", ľ: "L", ĺ: "L", ł: "L", r: "R", ŕ: "R", j: "J", k: "K", g: "K",
+      h: "K", q: "K", x: "KS",
+      а: "A", е: "E", є: "JE", э: "E", и: "I", і: "I", ї: "JI", ы: "I", о: "O", у: "U", ю: "JU", я: "JA", ё: "JO",
+      м: "M", б: "M", п: "M", ф: "F", в: "F", с: "S", з: "S", ц: "S", ш: "Z", щ: "ZT", ж: "Z", ч: "Z", т: "T",
+      д: "T", н: "T", л: "L", р: "R", й: "J", к: "K", г: "K", ґ: "K", х: "K",
+    },
+    HLASKUJ = {
+      B: "bé", C: "cé", Č: "čé", D: "dé", F: "ef", G: "gé", H: "há", J: "jé", K: "ká", L: "el", M: "em", N: "en",
+      P: "pé", Q: "kvé", R: "er", Ř: "eř", S: "es", Š: "eš", T: "té", V: "vé", W: "dvojité vé", X: "iks", Z: "zet",
+      Ž: "žet", A: "á", E: "é", I: "í", O: "ó", U: "ú", Y: "ypsilon",
+    },
+    ZKRATKY = { EU: 1, USA: 1, OSN: 1, ODS: 1, UK: 1, AI: 1, OECD: 1, EKG: 1, IOC: 1, EHK: 1, UVN: 1 },
+    J1 = "nula jedna dva tři čtyři pět šest sedm osm devět deset jedenáct dvanáct třináct čtrnáct patnáct šestnáct sedmnáct osmnáct devatenáct".split(" "),
+    J10 = "  dvacet třicet čtyřicet padesát šedesát sedmdesát osmdesát devadesát".split(" "),
+    J100 = " sto dvěstě třista čtyřista pětset šestset sedmset osmset devětset".split(" ");
+  function cislo(n) {
+    if (n < 20) return J1[n];
+    if (n < 100) return J10[Math.floor(n / 10)] + (n % 10 ? " " + J1[n % 10] : "");
+    if (n < 1e3) return J100[Math.floor(n / 100)] + (n % 100 ? " " + cislo(n % 100) : "");
+    if (n < 1e6) {
+      var k = Math.floor(n / 1e3);
+      return (k > 1 ? cislo(k) + " " : "") + (k > 1 && k < 5 ? "tisíce" : "tisíc") + (n % 1e3 ? " " + cislo(n % 1e3) : "");
+    }
+    if (n < 1e9) return cislo(Math.floor(n / 1e6)) + " milionů" + (n % 1e6 ? " " + cislo(n % 1e6) : "");
+    return String(n).split("").map(function (c) { return J1[+c]; }).join(" ");
+  }
+  /* jak se slovo opravdu vysloví: čísla, zkratky a značky rozepsané slovy */
+  function vyslov(slovo) {
+    var s = String(slovo),
+      jadro = s.replace(/[^A-Za-zÀ-ž]/g, "");
+    if (!/\d/.test(s) && /^[A-ZÀ-Ž]{2,5}$/.test(jadro) && jadro === jadro.toUpperCase() && (ZKRATKY[jadro] || !/[AEIOUYÁÉÍÓÚŮÝĚ]/.test(jadro)))
+      return jadro.split("").map(function (c) { return HLASKUJ[c] || c; }).join(" ");
+    return s
+      .replace(/(\d)[\u00a0 ](?=\d{3})/g, "$1")
+      .replace(/(\d),(?=\d)/g, "$1 celá ")
+      .replace(/\d+/g, function (c) { return " " + cislo(parseInt(c, 10)) + " "; })
+      .replace(/%/g, " procent ").replace(/°C?/g, " stupňů ").replace(/&/g, " a ").replace(/\+/g, " plus ")
+      .replace(/€/g, " eur ").replace(/\$/g, " dolarů ").replace(/Kč/g, " korun ")
+      .toLowerCase().replace(/\s+/g, " ").trim();
+  }
+  function hlasky(slovo) {
+    var s = vyslov(slovo), out = [];
+    for (var i = 0; i < s.length; i++) {
+      var c = s[i], d = s[i + 1] || "";
+      if (c === "c" && d === "h") { out.push(["K", 0.65]); i++; continue; }
+      if ((c === "o" || c === "a" || c === "e") && d === "u") {
+        out.push([c === "o" ? "O" : c === "a" ? "A" : "E", 0.95], ["U", 0.75]); i++; continue;
+      }
+      if (c === "ě" && /[bpvfm]/.test(s[i - 1] || "")) out.push(["J", 0.4]);
+      var p = PISMENA[c];
+      if (!p) continue;
+      if (p.length === 2 && p[1] === p[0].toLowerCase()) { out.push([p[0], 1.7]); continue; }
+      for (var q = 0; q < p.length; q++) out.push([p[q], TVAR[p[q]][6] * (p.length > 1 ? 0.8 : 1)]);
+    }
+    return out;
+  }
+  function vaha(slovo) {
+    return hlasky(slovo).reduce(function (a, h) { return a + h[1]; }, 0);
+  }
+  /* slova celého klipu s časem začátku, konce a mluvčím – včetně čteného titulku, který není v titulcích */
+  function slova(n) {
+    var out = [], i, j;
+    if (n.audio && n.audio.words && n.audio.words.length) {
+      var w = n.audio.words;
+      for (i = 0; i < w.length; i++) out.push([w[i][0], w[i][1], i + 1 < w.length ? w[i + 1][1] : n.audio.dur || n.duration, 0]);
+      return out;
+    }
+    for (i = 0; i < n.segments.length; i++) {
+      var g = n.segments[i],
+        v = g.words || [],
+        kdo = 0 | g.who,
+        uvod = String(g.speak || "").split(/\s+/).filter(Boolean),
+        od = g.start + 0.05,
+        po = v.length ? v[0][1] : g.end - 0.5;
+      if (uvod.length && po - od > 0.2) {
+        var vah = uvod.map(function (x) { return vaha(x) + 0.6; }),
+          sum = vah.reduce(function (a, b) { return a + b; }, 0) + 2, cas = od;
+        for (j = 0; j < uvod.length; j++) {
+          var dal = cas + ((po - od) * vah[j]) / sum;
+          out.push([uvod[j] + (j === uvod.length - 1 ? "." : ""), cas, dal, kdo]);
+          cas = dal;
+        }
+      }
+      for (j = 0; j < v.length; j++) out.push([v[j][0], v[j][1], j + 1 < v.length ? v[j + 1][1] : g.end - 0.45, kdo]);
+    }
+    return out;
+  }
+  function planuj(n) {
+    var W = slova(n), T = [], H = [], pauzy = [], konec = -1;
+    function klic(cas, hod) {
+      if (T.length && cas <= T[T.length - 1]) cas = T[T.length - 1] + 0.004;
+      (T.push(cas), H.push(hod));
+    }
+    klic(-1, KLID);
+    W.forEach(function (s, idx) {
+      var hl = hlasky(s[0]);
+      if (!hl.length) return;
+      var sum = hl.reduce(function (a, h) { return a + h[1]; }, 0),
+        tecka = /[.!?,;:…–]["“”']?$/.test(s[0]),
+        od = s[1],
+        dl = Math.min(Math.max(0.06, s[2] - od), sum * (tecka ? 0.1 : 0.17) + 0.07),
+        c = od, prizvuk = !0;
+      if (od - konec > 0.13) {
+        if (konec >= 0) (klic(konec + 0.07, KLID), pauzy.push([konec + 0.05, /[.!?…]/.test((W[idx - 1] || [""])[0].slice(-2))]));
+        klic(Math.max(konec + 0.075, od - 0.09), KLID);
+      }
+      hl.forEach(function (h, k) {
+        var z = TVAR[h[0]], d = (dl * h[1]) / sum, sam = "AEIOU".indexOf(h[0]) >= 0, x = z.slice(0, 6), m;
+        if (!z[7]) {
+          /* souhláska bez vlastní šířky rtů se připraví na sousední samohlásku (tu – ti – ta) */
+          for (m = k + 1; m < hl.length && !TVAR[hl[m][0]][7]; m++);
+          if (m >= hl.length) for (m = k - 1; m > 0 && !TVAR[hl[m][0]][7]; m--);
+          var so = hl[m] && TVAR[hl[m][0]];
+          so && (x[1] = 0.7 * so[1] + 0.3 * x[1]);
+        }
+        if (sam) {
+          x[0] *= Math.max(0.72, Math.min(1, d / 0.085)) * (prizvuk ? 1.08 : 0.9);
+          x[0] = Math.min(1, x[0]);
+          prizvuk = !1;
+          d > 0.09 ? (klic(c + 0.35 * d, x), klic(c + 0.72 * d, x)) : klic(c + 0.5 * d, x);
+        } else if (h[0] === "M" || h[0] === "F") (klic(c + 0.12 * d, x), klic(c + 0.82 * d, x));
+        else klic(c + 0.5 * d, x);
+        c += d;
+      });
+      konec = od + dl;
+    });
+    (konec >= 0 && (klic(konec + 0.08, KLID), pauzy.push([konec + 0.06, !0])), klic(1e9, KLID));
+    return { t: T, h: H, slova: W, pauzy: pauzy, i: 0 };
+  }
+  /* tvar úst v čase e; ústa předbíhají zvuk o 40 ms jako u skutečné řeči */
+  function tvar(P, e) {
+    e += 0.04;
+    var T = P.t, lo = 0, hi = T.length - 1, m;
+    if (P.i + 1 < T.length && T[P.i] <= e && e < T[P.i + 1]) lo = P.i;
+    else for (; hi - lo > 1;) ((m = (lo + hi) >> 1), T[m] <= e ? (lo = m) : (hi = m));
+    P.i = lo;
+    var a = P.h[lo], b = P.h[lo + 1] || KLID, u = Math.max(0, Math.min(1, (e - T[lo]) / ((T[lo + 1] || 1e9) - T[lo])));
+    u = u * u * (3 - 2 * u);
+    var v = {};
+    for (m = 0; m < 6; m++) v[K[m]] = a[m] + (b[m] - a[m]) * u;
+    return v;
+  }
+  /* index slova, které zní v čase e (pro ladění a testy) */
+  function slovoV(P, e) {
+    for (var i = P.slova.length - 1; i >= 0; i--) if (P.slova[i][1] <= e) return i;
+    return -1;
+  }
+  /* Mrkání: rychlé zavření, krátká výdrž, pomalejší otevření; nepravidelné mezery, občas dvojité nebo jen
+     přivření, častěji na konci věty. Vrací zavření víček 0–1. Každá postava má vlastní rytmus. */
+  function mrkani() {
+    var od = -9, dalsi = null, sila = 1, dvoj = !1, tempo = 1, posl = 0, pi = 0;
+    function mezera() {
+      var r = Math.random();
+      return r < 0.18 ? 1.3 + 0.8 * Math.random() : r < 0.85 ? 2.2 + 2.4 * Math.random() : 4.6 + 1.6 * Math.random();
+    }
+    function start(e) {
+      ((od = e), (tempo = 0.88 + 0.3 * Math.random()), (sila = Math.random() < 0.14 ? 0.55 + 0.2 * Math.random() : 1), (dvoj = Math.random() < 0.13));
+      dalsi = null;
+    }
+    return function (e, pauzy) {
+      if (null === dalsi && od < -8) dalsi = e + 0.7 + 1.8 * Math.random();
+      if (e < posl - 0.8 || e > posl + 3) ((od = -8), (dalsi = e + 0.5 + 1.5 * Math.random()), (pi = 0));
+      if (pauzy) {
+        for (; pi < pauzy.length && pauzy[pi][0] < e - 0.1;) pi++;
+        /* konec věty nebo čárka přitáhne mrknutí, pokud poslední není čerstvé */
+        if (pi < pauzy.length && pauzy[pi][0] <= e && e - od > 1.5) {
+          if (Math.random() < (pauzy[pi][1] ? 0.7 : 0.3)) start(e);
+          pi++;
+        }
+      }
+      posl = e;
+      if (null !== dalsi && e >= dalsi) start(e);
+      var x = (e - od) / tempo;
+      if (x < 0) return 0;
+      if (x < 0.07) return sila * Math.sin((x / 0.07) * Math.PI * 0.5);
+      if (x < 0.105) return sila;
+      if (x < 0.29) {
+        var y = 1 - (x - 0.105) / 0.185;
+        return sila * y * y * (3 - 2 * y);
+      }
+      if (null === dalsi) (dvoj ? ((dalsi = e + 0.07), (dvoj = !1)) : (dalsi = e + mezera()));
+      return 0;
+    };
+  }
+  /* Jednotný pohon tváře: libovolná postava s RIG rozhraním + čas = ústa a oči. */
+  function tvarPostavy(n) {
+    var P = planuj(n), M = {};
+    return {
+      plan: P,
+      hraj: function (rig, kdo, e, mluvi, usta) {
+        var v = tvar(P, e), w;
+        if (usta && mluvi && "0" !== usta && P.slova.length === 0) v = { o: 0.09 * +usta, w: 0.1, p: 0, f: 0, z: 0.5, j: 0.2 };
+        if (!mluvi) v = { o: 0, w: 0, p: 0, f: 0, z: 0, j: 0 };
+        (rig.setViseme(v), (w = M[kdo] || (M[kdo] = mrkani())), rig.setBlink(w(e, mluvi ? P.pauzy : null)));
+        return v;
+      },
+    };
+  }
+  /* Hlas prohlížeče neběží přesně podle odhadu: začátky vět a slov (onstart, onboundary) dolaďují hodiny klipu.
+     klip = SvgClip, segmenty = právě čtené části, vety = SpeechSynthesisUtterance v pořadí čtení. */
+  var TEMPA = {};
+  function delka(s) { return String(s).replace(/\s+/g, "").length; }
+  function hlas(klip, segmenty, vety) {
+    if (!klip || !klip.sladit || !vety.length) return;
+    var W = slova({ segments: segmenty, duration: 0 }), kde = [], n = 0, celkem = 0, hlidka = 0;
+    W.forEach(function (w) { (kde.push(n), (n += delka(w[0]))); });
+    var zac = vety.map(function (v) { var z = celkem; celkem += delka(v.text); return z; }), mer = celkem ? n / celkem : 1;
+    if (!n) return;
+    function cas(poz) {
+      poz *= mer;
+      if (poz >= n - 0.5) return W[W.length - 1][2];
+      for (var i = W.length - 1; i > 0 && kde[i] > poz + 0.5; i--);
+      var d = delka(W[i][0]) || 1;
+      return W[i][1] + (W[i][2] - W[i][1]) * Math.max(0, Math.min(1, (poz - kde[i]) / d));
+    }
+    function hlidej(ms) {
+      (clearTimeout(hlidka), (hlidka = setTimeout(function () { klip.uvolni(); }, ms)));
+    }
+    vety.forEach(function (v, i) {
+      var a = cas(zac[i]), b = cas(zac[i] + delka(v.text)), t0 = 0, jm = (v.voice && v.voice.name) || "-";
+      function tempo() { return TEMPA[jm] || 1; }
+      function zmer(do_) {
+        var skut = (performance.now() - t0) / 1e3;
+        if (t0 && skut > 0.7 && do_ > a) TEMPA[jm] = Math.max(0.5, Math.min(2, 0.5 * tempo() + (0.5 * (do_ - a)) / skut));
+      }
+      v.addEventListener("start", function () {
+        ((t0 = performance.now()), klip.sladit(a, b, tempo()), hlidej(((b - a) / tempo()) * 2200 + 4e3));
+      });
+      v.addEventListener("boundary", function (e) {
+        if (e.name && "word" !== e.name) return;
+        var c = cas(zac[i] + delka(v.text.slice(0, e.charIndex)));
+        (zmer(c), klip.sladit(c, b, tempo()));
+      });
+      v.addEventListener("end", function () {
+        (zmer(b), i === vety.length - 1 ? (clearTimeout(hlidka), klip.sladit(b, null, 1)) : hlidej(1500));
+      });
+      v.addEventListener("error", function () { (clearTimeout(hlidka), klip.uvolni()); });
+    });
+  }
+  t.NTV_USTA = { hlas: hlas, vyslov: vyslov, hlasky: hlasky, vaha: vaha, planuj: planuj, tvar: tvar, slovoV: slovoV, mrkani: mrkani, tvarPostavy: tvarPostavy };
+})(window);
 (!(function (t) {
   "use strict";
   function e() {
@@ -2104,7 +2375,13 @@
     /* 2.68: moderátoři jsou data (assets/moderatori.json). Stránka je dostane čerstvé z api/moderatori.php,
        bez PHP platí kopie vložená při sestavení. Přidání postavy nevyžaduje zásah do přehrávače. */
     k = (Array.isArray(window.NTV_MODERATORI) && window.NTV_MODERATORI.length && window.NTV_MODERATORI) || __MODERATORI__,
+    mimo = k.filter(function (m) {
+      return "dovolena" === m.stav || "propusteni" === m.stav;
+    }),
     x = [];
+  k = k.filter(function (m) {
+    return mimo.indexOf(m) < 0;
+  });
   function w(t, e, a, r, o) {
     r = r || k[0];
     var n = t.querySelector("defs"),
@@ -2605,6 +2882,7 @@
     }
     var X = G.childNodes.length,
       Y = i("g", {}, G),
+      VICKA = [],
       K = r.eye || "#5b3a29";
     ([-1, 1].forEach(function (t) {
       var a = s + 48 * t,
@@ -2648,7 +2926,12 @@
             },
             c,
           ));
-      else {
+      if ("anime" === e.eye || "cartoon" === e.eye) {
+        var zaklad = c.getAttribute("transform");
+        VICKA.push(function (b) {
+          c.setAttribute("transform", zaklad + " translate(0 " + (o + 8) * 0.94 * b + ") scale(1 " + (1 - 0.94 * b).toFixed(3) + ")");
+        });
+      } else {
         var f = h ? 1.18 : 1.32;
         c.setAttribute(
           "transform",
@@ -2689,7 +2972,7 @@
             c,
           ),
           i("path", { d: d, fill: "#fbfbfb" }, c));
-        var v = i("g", { "clip-path": "url(#" + p + ")" }, c),
+        var VK, VR, VL = null, v = i("g", { "clip-path": "url(#" + p + ")" }, c),
           y = i("radialGradient", { id: p + "i" }, n);
         if (
           (i("stop", { offset: 0.35, "stop-color": K }, y),
@@ -2722,7 +3005,8 @@
             },
             c,
           ),
-          i(
+          (VK = i("path", { d: "", fill: x, "clip-path": "url(#" + p + ")" }, c)),
+          (VR = i(
             "path",
             {
               d:
@@ -2744,7 +3028,7 @@
               "stroke-linecap": "round",
             },
             c,
-          ),
+          )),
           i(
             "path",
             {
@@ -2759,6 +3043,7 @@
           !h)
         ) {
           var b = a + 26 * t;
+          VL = i("g", {}, c);
           [0, 1, 2].forEach(function (e) {
             i(
               "path",
@@ -2768,7 +3053,7 @@
                 "stroke-width": 2.5,
                 "stroke-linecap": "round",
               },
-              c,
+              VL,
             );
           });
         }
@@ -2783,6 +3068,14 @@
           },
           c,
         );
+        VICKA.push(function (b) {
+          /* víčko sjíždí po oku, řasy s ním; dole se potká se spodním víčkem */
+          var y = (389 + 31 * b).toFixed(1),
+            hr = "C" + (a - 14) + " " + y + " " + (a + 14) + " " + y + " " + (a + 27) + " " + o;
+          (VL && VL.setAttribute("transform", b ? "translate(0 " + (11 * b).toFixed(1) + ") rotate(" + (24 * b * t).toFixed(1) + " " + (a + 26 * t) + " " + o + ")" : ""),
+            VK.setAttribute("d", b < 0.02 ? "" : "M" + (a - 27) + " " + o + " " + hr + " L" + (a + 30) + " 376 L" + (a - 30) + " 376Z"),
+            VR.setAttribute("d", "M" + (a - 27) + " " + o + " " + hr));
+        });
       }
       var m = r.gray && !h ? "#8f8a85" : h ? w : "#3a2620";
       i(
@@ -3313,7 +3606,81 @@
       Et.appendChild(t);
     }),
       G.insertBefore(Et, G.childNodes[X] || null));
-    var Tt = { y: 0, p: 0 };
+    var Tt = { y: 0, p: 0, b: 0 },
+      USTA = null;
+    /* Ústa podle hlásek: horní a dolní ret, dutina, zuby a jazyk se přepočítají z hodnot tvaru (viz NTV_USTA). */
+    function novaUsta() {
+      (J.setAttribute("display", "none"), J.smile && J.smile.setAttribute("display", "none"));
+      var q = i("g", {}, J.parentNode);
+      J.parentNode.insertBefore(q, J.nextSibling);
+      var id = l + "ust",
+        cp = i("path", {}, i("clipPath", { id: id }, n)),
+        dut = i("path", { fill: "#4a1820" }, q),
+        vn = i("g", { "clip-path": "url(#" + id + ")" }, q),
+        jaz = i("ellipse", { cx: s, cy: 530, rx: 16, ry: 8, fill: "#c4606c" }, vn),
+        zub = i("path", { fill: "#fbf8f3" }, vn),
+        zub2 = i("path", { fill: "#efe9e0" }, vn),
+        dol = i("path", L({ fill: W }, 2.5), q),
+        lesk = i("ellipse", { cx: s + 5, cy: 522, rx: 8, ry: 1.8, fill: "#fff", opacity: 0.25 }, q),
+        hor = i("path", L({ fill: W }, 2.5), q),
+        tlH = h ? 5.5 : 8,
+        tlD = h ? 8 : 11.5,
+        us = r.smile ? 1 : 0.35;
+      function N(t) {
+        return t.toFixed(1);
+      }
+      return function (V) {
+        var kul = Math.max(0, -V.w),
+          sir = Math.max(0, V.w),
+          w = (r.smile ? 34 : 31) * (1 + 0.16 * sir - 0.44 * kul - 0.05 * V.o),
+          y = 511,
+          ry = y - 3.5 * us * (1 - kul) - 1.5 * sir,
+          k = 0.55 + 0.3 * kul,
+          nah = 1.5 * V.z * (1 - V.p) + 3 * V.o + 2.2 * V.f,
+          dolu = 23 * V.o * (1 - 0.8 * V.f) + (V.f ? 1.5 * V.f : 0),
+          st = 1 - 0.42 * V.p,
+          tH = tlH * st * (1 + 0.25 * kul),
+          tD = tlD * st * (1 + 0.2 * kul) * (1 - 0.5 * V.f),
+          iw = w - 3,
+          a = y - 1.33 * nah,
+          b = y + 1.33 * dolu + (1 - V.o) * 2.2 * us;
+        nah + dolu < 0.8 && (a = b);
+        var vnitrH = "C" + N(s - iw * k) + " " + N(a) + " " + N(s + iw * k) + " " + N(a) + " " + N(s + iw) + " " + N(ry),
+          otvor = "M" + N(s - iw) + " " + N(ry) + " " + vnitrH + " C" + N(s + iw * k) + " " + N(b) + " " + N(s - iw * k) + " " + N(b) + " " + N(s - iw) + " " + N(ry) + "Z",
+          hr = y - nah,
+          dr = y + dolu;
+        (dut.setAttribute("d", otvor),
+          cp.setAttribute("d", otvor),
+          zub.setAttribute(
+            "d",
+            V.z > 0.05
+              ? "M" + N(s - w) + " 480 L" + N(s + w) + " 480 L" + N(s + w * 0.8) + " " + N(hr + 2 + 6.5 * V.z) + " Q" + s + " " + N(hr + 4 + 7 * V.z) + " " + N(s - w * 0.8) + " " + N(hr + 2 + 6.5 * V.z) + "Z"
+              : "",
+          ),
+          /* dolní zuby jen u roztažených hlásek (i, s, e) */
+          zub2.setAttribute("d", V.z > 0.8 && !V.f && V.o > 0.05 ? "M" + N(s - w * 0.62) + " " + N(dr - 3) + " Q" + s + " " + N(dr - 1) + " " + N(s + w * 0.62) + " " + N(dr - 3) + " L" + N(s + w * 0.62) + " 560 L" + N(s - w * 0.62) + " 560Z" : ""),
+          jaz.setAttribute("rx", N(w * 0.6)),
+          jaz.setAttribute("cy", N(dr + 5 - 9 * V.j * V.o)),
+          jaz.setAttribute("ry", N(4 + 5 * V.o + 3 * V.j)),
+          hor.setAttribute(
+            "d",
+            "M" + N(s - w) + " " + N(ry) +
+              " C" + N(s - w * 0.62) + " " + N(a - tH * 0.9) + " " + N(s - w * 0.32) + " " + N(hr - tH * 1.35) + " " + s + " " + N(hr - tH * 0.85) +
+              " C" + N(s + w * 0.32) + " " + N(hr - tH * 1.35) + " " + N(s + w * 0.62) + " " + N(a - tH * 0.9) + " " + N(s + w) + " " + N(ry) +
+              " L" + N(s + iw) + " " + N(ry) +
+              " C" + N(s + iw * k) + " " + N(a) + " " + N(s - iw * k) + " " + N(a) + " " + N(s - iw) + " " + N(ry) + "Z",
+          ),
+          dol.setAttribute(
+            "d",
+            "M" + N(s - w + 1) + " " + N(ry) +
+              " C" + N(s - w * 0.66) + " " + N(b + tD * 1.33) + " " + N(s + w * 0.66) + " " + N(b + tD * 1.33) + " " + N(s + w - 1) + " " + N(ry) +
+              " L" + N(s + iw) + " " + N(ry) +
+              " C" + N(s + iw * k) + " " + N(b) + " " + N(s - iw * k) + " " + N(b) + " " + N(s - iw) + " " + N(ry) + "Z",
+          ),
+          lesk.setAttribute("cy", N(dr + tD * 0.55)),
+          lesk.setAttribute("rx", N(w * 0.26)));
+      };
+    }
     return {
       head: G,
       eyes: Y,
@@ -3335,6 +3702,18 @@
                 -s +
                 " 0)",
             )));
+      },
+      setBlink: function (b) {
+        ((b = b < 0.01 ? 0 : b),
+          b !== Tt.b &&
+            ((Tt.b = b),
+            VICKA.forEach(function (f) {
+              f(b);
+            })));
+      },
+      setViseme: function (V) {
+        USTA || (USTA = novaUsta());
+        USTA(V);
       },
       setMouth: function (t) {
         var e = 15 * t;
@@ -4273,6 +4652,8 @@
       eyes: o.eyes || uzel,
       look: o.look || nic,
       setMouth: o.setMouth || nic,
+      setViseme: o.setViseme || function (v) { (o.setMouth || nic)(v.o); },
+      setBlink: o.setBlink || nic,
       setMood: o.setMood || nic,
       cx: o.cx || 0,
       cy: o.cy || 0,
@@ -4750,9 +5131,17 @@
       gt = -1,
       kt = [],
       xt = -1,
-      wt = 2 + 2 * Math.random();
+      U69 = t.NTV_USTA.tvarPostavy(n),
+      TEMPO = 1,
+      MEZ = 1e9;
+    /* Hodiny klipu: 1) vlastní zvuk, 2) zvuk stránky (l.hodiny), 3) hlas prohlížeče přes sladit() – tempo a mez podle řeči */
     function Mt() {
-      return mt && ht && !ht.paused ? ht.currentTime : yt + (performance.now() - vt) / 1e3;
+      if (mt && ht && !ht.paused) return ht.currentTime;
+      if (bt && l.hodiny) {
+        var z = l.hodiny();
+        if (null !== z && z >= 0) return ((yt = z), (vt = performance.now()), z);
+      }
+      return Math.min(MEZ, yt + (TEMPO * (performance.now() - vt)) / 1e3);
     }
     function Lt(e) {
       var i = Math.min(1, e / Math.max(1, n.duration));
@@ -4795,11 +5184,11 @@
         }
       }
       if (((B.style.width = Math.min(100, (e / n.duration) * 100) + "%"), x && x.update(e), M)) {
-        var f = bt ? (parseInt(n.env.charAt(Math.floor(e * n.fps)), 10) || 0) / 9 : 0,
+        var f = n.env.charAt(Math.floor(e * n.fps)) || "0",
           d = 0 | n.segments[a].who;
         (M.forEach(function (t, i) {
           var a = i === d;
-          (t.setMouth(a ? f : 0),
+          (U69.hraj(t, i, e, a && bt, f),
             t.head.setAttribute(
               "transform",
               "translate(0 " +
@@ -4817,13 +5206,9 @@
             o = a ? 0.35 * Math.sign((r - 1) / 2 - i) : 0.7 * Math.sign(d - i);
           ((t.ly = (t.ly || 0) + 0.08 * (o - (t.ly || 0))),
             t.look(t.ly + 0.08 * Math.sin(0.5 * e + i), a ? 0 : 0.1));
-          var n = e > wt + 0.9 * i && e < wt + 0.9 * i + 0.14;
-          t.eyes.setAttribute("transform", n ? "translate(0 " + 0.9 * (t.cy + 6) + ") scale(1 0.1)" : "");
-        }),
-          e > wt + 4 && (wt = e + 2.5 + 2.5 * Math.random()));
+        }));
       } else if (L) {
-        var h = bt ? (parseInt(n.env.charAt(Math.floor(e * n.fps)), 10) || 0) / 9 : 0;
-        (L.setMouth(h),
+        (U69.hraj(L, 0, e, bt, n.env.charAt(Math.floor(e * n.fps)) || "0"),
           L.look(0.4 * Math.sin(0.45 * e) + 0.1 * Math.sin(1.3 * e), 0.25 * Math.sin(0.6 * e)),
           L.head.setAttribute(
             "transform",
@@ -4837,9 +5222,6 @@
               (L.cy + 150) +
               ")",
           ));
-        var p = e > wt && e < wt + 0.14;
-        ((e > wt + 0.14 || e < wt - 6) && (wt = e + 2.5 + 2.5 * Math.random()),
-          L.eyes.setAttribute("transform", p ? "translate(0 " + 0.9 * (L.cy + 6) + ") scale(1 0.1)" : ""));
       }
     }
     function qt() {
@@ -4872,11 +5254,26 @@
       }
     }
     ((this.duration = n.duration),
+      (this.usta = U69.plan),
+      /* hlas právě vyslovuje místo s časem cas; mez = kam nejdál smí ústa a titulky, než se hlas ozve znovu */
+      (this.sladit = function (cas, mez, tempo) {
+        if (!bt) return;
+        var ted = Mt(), rozdil = cas - ted;
+        ((MEZ = 1e9), (vt = performance.now()));
+        if (Math.abs(rozdil) > 0.35) ((yt = Math.max(0, cas)), (TEMPO = tempo || 1));
+        else ((yt = ted), (TEMPO = Math.max(0.4, Math.min(2.2, (tempo || 1) * (1 + 1.6 * rozdil)))));
+        MEZ = null == mez ? 1e9 : Math.max(mez, yt);
+      }),
+      (this.uvolni = function () {
+        if (bt) ((yt = Mt()), (vt = performance.now()), (MEZ = 1e9), (TEMPO = 1));
+      }),
       (this.dress = L ? L.dress : ""),
       (this.time = Mt),
       (this.start = function (t) {
         ((yt = Math.max(0, t || 0)),
           (vt = performance.now()),
+          (TEMPO = 1),
+          (MEZ = 1e9),
           (bt = !0),
           (gt = -1),
           cancelAnimationFrame(ut),
@@ -4937,11 +5334,24 @@
     studio: "Televizní studio (pořady, úvod a závěr)",
   }),
     ($.PERSONAS = k),
+    /* na dovolené a propuštění: ve vysílání je nahradí zástup, karta zůstává */
+    ($.NEAKTIVNI = mimo),
+    ($.STAVY = { "specialni-projekty": "na speciálních projektech", dovolena: "na dovolené", propusteni: "už u nás nepracuje" }),
+    ($.karta = function (id) {
+      return (
+        mimo.filter(function (m) {
+          return m.id === id;
+        })[0] || $.persona(id)
+      );
+    }),
     ($.sound = X),
     ($.persona = function (t) {
       var e;
       for (e = 0; e < k.length; e++) if (k[e].id === t) return k[e];
       for (e = 0; e < x.length; e++) if (x[e].id === t) return x[e];
+      for (e = 0; e < mimo.length; e++)
+        if (mimo[e].id === t && mimo[e].zastup)
+          for (var z = 0; z < k.length; z++) if (k[z].id === mimo[e].zastup) return k[z];
       return k[0];
     }),
     ($.setGuests = function (t) {
@@ -4970,7 +5380,7 @@
           (fi.alt = o.name + " – postava vytvořená umělou inteligencí"),
           (fi.style.cssText = "width:100%;height:100%;display:block;object-fit:cover;object-position:50% 0;background:linear-gradient(#dfe7f3,#b9c7dc)"),
           a.appendChild(fi));
-        return { stop: function () {}, setMouth: function () {}, setMood: function () {} };
+        return { stop: function () {}, setMouth: function () {}, setMood: function () {}, setViseme: function () {}, setBlink: function () {} };
       }
       (e(), (a.innerHTML = ""), (n = n || { eye: "normal", bg1: "#dfe7f3", bg2: "#b9c7dc" }));
       var s = i(
@@ -4991,7 +5401,8 @@
         i("circle", { cx: 300, cy: 300, r: 190, fill: "#fff", opacity: 0.25 }, s));
       var p = w(s, n, null == l ? r(o.id) : l, o),
         u = performance.now(),
-        v = 2,
+        v = t.NTV_USTA.mrkani(),
+        VEN = !1,
         y = !0;
       return (
         requestAnimationFrame(function t() {
@@ -5009,14 +5420,16 @@
                 (p.cy + 150) +
                 ")",
             );
-            var i = e > v && e < v + 0.14;
-            (e > v + 0.14 && (v = e + 2.5 + 3 * Math.random()),
-              p.eyes.setAttribute("transform", i ? "translate(0 " + 0.9 * (p.cy + 6) + ") scale(1 0.1)" : ""),
-              requestAnimationFrame(t));
+            (VEN || p.setBlink(v(e)), requestAnimationFrame(t));
           }
         }),
         {
           avatar: p,
+          setMouth: p.setMouth,
+          setViseme: p.setViseme,
+          setBlink: function (b) {
+            ((VEN = !0), p.setBlink(b));
+          },
           stop: function () {
             y = !1;
           },
@@ -5352,8 +5765,10 @@
         M = 0,
         L = 0,
         q = performance.now(),
-        A = 1.2,
-        E = -1,
+        VIS = !1,
+        BL = null,
+        MR = t.NTV_USTA.mrkani(),
+        V0 = { o: 0, w: 0, p: 0, f: 0, z: 0, j: 0 },
         T = 3,
         C = 4,
         z = {};
@@ -5379,14 +5794,13 @@
           var s = c ? k + Math.sin(0.9 * r) * (v ? 0.3 : 0.1) + (v ? 0.22 * Math.sin(0.37 * r + 2) : 0) : 0,
             h = c ? x + Math.sin(0.7 * r + 1) * (v ? 0.16 : 0.06) + 0.25 * u : 0;
           ((u += 0.38 * (p - u)),
-            d.uniform1f(z.mopen, 0.0115 * u),
+            VIS || (V0.o = u),
+            d.uniform4f(z.mv, V0.o, V0.w, V0.p, V0.z),
+            d.uniform3f(z.mw, V0.f, V0.j, 0),
             (w += 0.085 * (s - w)),
             (M += 0.085 * (h - M)));
           var F = 0;
-          if (c && a.blink && (E < 0 && r > A && (E = r), E >= 0)) {
-            var R = (r - E) / 0.16;
-            R >= 1 ? ((E = -1), (A = r + 2.2 + 3.2 * Math.random())) : (F = Math.sin(R * Math.PI));
-          }
+          null !== BL ? (F = BL) : c && a.blink && (F = MR(r));
           (!(function () {
             var e = i.getBoundingClientRect(),
               a = Math.min(2, t.devicePixelRatio || 1),
@@ -5430,7 +5844,7 @@
                   r,
                   F(
                     d.FRAGMENT_SHADER,
-                    "precision mediump float;varying vec2 v;uniform sampler2D img,dep;uniform vec2 off;uniform vec4 crop;uniform float blink,breath;uniform vec4 e1,e2,mth;uniform float mopen;float eyeY(vec2 p,vec4 e){float w=1.0-smoothstep(0.8,1.3,abs(p.x-e.x)/e.z);float A=e.y-2.3*e.w,B=e.y+0.75*e.w;if(p.y<A||p.y>B)return p.y;float k=smoothstep(B,B-0.25*e.w,p.y);return mix(p.y,A+(p.y-A)*0.42,blink*w*k);}void main(){vec2 uv=crop.xy+v*crop.zw;vec2 p=uv;for(int i=0;i<4;i++){float d=texture2D(dep,p).r;p=uv-off*(d-0.34);}float d=texture2D(dep,p).r;p.y+=breath*0.0035*smoothstep(0.42,0.95,uv.y)*smoothstep(0.2,0.6,d);p.y=eyeY(vec2(p.x,eyeY(p,e1)),e2);float q=(p.x-mth.x)/mth.z;float g=mopen*pow(max(0.0,1.0-q*q),1.5);float dy=p.y-(mth.y+mth.w*(p.x-mth.x));float inside=0.0;if(g>0.0002&&dy>0.0){inside=1.0-smoothstep(g*0.72,g,dy);inside*=smoothstep(0.0,g*0.22,dy);p.y-=g*(1.0-smoothstep(0.03,0.12,dy));}vec4 c=texture2D(img,clamp(p,0.001,0.999));gl_FragColor=vec4(mix(c.rgb,vec3(0.17,0.045,0.055),inside*0.93),c.a);}",
+                    "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\nvarying vec2 v;uniform sampler2D img,dep;uniform vec2 off;uniform vec4 crop;uniform float blink,breath;\nuniform vec4 e1,e2,mth,mv;uniform vec3 mw;uniform vec2 mk;\n/* víčko: hrana sjede z horního okraje oka T k dolnímu B; pod ní je kůže odebraná zpod oka a linka řas */\nvec3 vicko(vec3 k,vec2 p,vec4 e){\n float n=(p.x-e.x)/(e.z*0.94);if(abs(n)>=1.0||blink<0.005)return k;\n float c=pow(1.0-n*n,0.75),T=e.y+e.w*(0.12-1.07*c),B=e.y+e.w*(0.14+0.64*c),h=mix(T,B,blink),y=(h-p.y)/e.w;\n if(y<-0.12||p.y<T-0.35*e.w)return k;\n vec3 ku=texture2D(img,vec2(p.x,B+e.w*(0.5+0.65*max(y,0.0)))).rgb*(0.97-0.10*smoothstep(0.7,1.7,y));\n float u=smoothstep(T-0.3*e.w,T+0.1*e.w,p.y)*smoothstep(-0.03,0.05,y)*smoothstep(0.0,0.12,blink);\n k=mix(k,ku,u);\n float r=(0.10+0.12*c);\n return mix(k,vec3(0.11,0.065,0.055),0.85*smoothstep(0.0,0.15,blink)*smoothstep(-0.10,-0.02,y)*(1.0-smoothstep(r*0.5,r,y))*smoothstep(0.0,0.25,c));}\nvoid main(){\n vec2 uv=crop.xy+v*crop.zw;vec2 p=uv;\n for(int i=0;i<4;i++){float d=texture2D(dep,p).r;p=uv-off*(d-0.34);}\n float d=texture2D(dep,p).r;p.y+=breath*0.0035*smoothstep(0.42,0.95,uv.y)*smoothstep(0.2,0.6,d);\n vec2 po=p;\n /* ústa: mv = otevření, šířka, sevření, zuby; mw = f/v, jazyk, –; mk = prohnutí rtů, poměr stran */\n float hw=mth.z,s=mk.y/hw;\n float kul=max(0.0,-mv.y),sir=max(0.0,mv.y);\n vec2 r=vec2((p.x-mth.x)/hw,(p.y-mth.y)*s);\n /* šířka: koutky se posunou na k·půlšířky, od nich se posun rozplyne do R – líce zůstanou na místě */\n float k=1.0+(0.10*sir-0.40*kul)*exp(-1.5*r.y*r.y),R=2.0,ax=abs(r.x);\n float bx=ax<k?ax/k:ax<R?1.0+(ax-k)*(R-1.0)/(R-k):ax;\n bx=mix(bx,ax,smoothstep(k,R,ax)*0.5);\n p.x=mth.x+sign(r.x)*bx*hw;\n float q=(p.x-mth.x)/hw,q2=min(q*q,1.6);\n float lx=mth.y+mth.w*(p.x-mth.x)-mk.x*q2,ly=lx+mk.x*q2*min(0.8,0.75*kul+0.45*mv.x);\n float dy=(p.y-ly)*s;\n float pr=pow(max(0.0,1.0-q2/0.92),0.75+0.35*(1.0-kul));\n float gu=pr*(0.10*mv.x+0.035*mv.w*(1.0-mv.z)+0.07*mw.x),gd=pr*(0.50*mv.x*(1.0-0.8*mw.x)+0.02*mw.x);\n float vn=0.0;vec3 uv3=vec3(0.0);\n if(gu+gd>0.012&&dy>-gu&&dy<gd){\n  float m=0.018;vn=smoothstep(-gu,-gu+m,dy)*(1.0-smoothstep(gd-m,gd,dy));\n  float h=dy+gu;uv3=vec3(0.16,0.045,0.055);\n  float ja=smoothstep(gd-(0.10+0.16*mw.y)*(0.4+mv.x),gd,dy)*(1.0-0.5*q2);\n  uv3=mix(uv3,vec3(0.62,0.27,0.28),ja*0.85*step(0.08,mv.x));\n  float vz=(0.10+0.13*mv.w)*(1.0-0.35*q2);\n  float zu=(1.0-smoothstep(vz-0.03,vz,h))*smoothstep(0.03,0.3,mv.w)*(1.0-smoothstep(0.62,0.86,abs(q)));\n  float mez=0.84+0.16*smoothstep(0.0,0.12,abs(fract(q*4.2+0.5)-0.5)*1.0);\n  uv3=mix(uv3,vec3(0.84,0.80,0.76)*(1.0-0.55*q2)*mez*(0.74+0.26*smoothstep(0.0,0.07,h)),zu);\n }\n float sy;\n if(dy<0.0){sy=min(0.0,dy+gu*(1.0-smoothstep(0.0,0.75,-dy-gu)));}\n else{sy=max(0.0,dy-gd*(1.0-smoothstep(0.0,1.9,dy-gd)));}\n float okoli=(1.0-smoothstep(0.85,1.25,abs(q)));\n sy*=1.0+okoli*(0.55*mv.z*exp(-9.0*sy*sy)-0.16*kul*exp(-7.0*sy*sy)+0.6*mw.x*step(0.0,sy)*exp(-9.0*sy*sy));\n p.y=mix(ly,lx,exp(-1.2*sy*sy))+sy/s;\n vec4 c=texture2D(img,clamp(p,0.001,0.999));\n c.rgb*=1.0-0.22*mv.z*okoli*exp(-900.0*sy*sy);\n c.rgb=vicko(vicko(c.rgb,po,e1),po,e2);\n gl_FragColor=vec4(mix(c.rgb,uv3,vn),c.a);}",
                   ),
                 ),
                 d.linkProgram(r),
@@ -5447,7 +5861,7 @@
                 var n = d.getAttribLocation(r, "a");
                 (d.enableVertexAttribArray(n),
                   d.vertexAttribPointer(n, 2, d.FLOAT, !1, 0, 0),
-                  ["off", "crop", "blink", "breath", "e1", "e2", "img", "dep", "mth", "mopen"].forEach(
+                  ["off", "crop", "blink", "breath", "e1", "e2", "img", "dep", "mth", "mv", "mw", "mk"].forEach(
                     function (t) {
                       z[t] = d.getUniformLocation(r, t);
                     },
@@ -5465,6 +5879,7 @@
                 var c = a.mouth || [0, 0, 0.001, 0];
                 if (
                   (d.uniform4f(z.mth, c[0], c[1], c[2], c[3]),
+                  d.uniform2f(z.mk, c[4] || 0, C / T),
                   (f.style.cssText = "position:absolute;inset:0;width:100%;height:100%;display:block"),
                   i.insertBefore(f, s),
                   Z(),
@@ -5499,6 +5914,12 @@
         {
           setMouth: function (t) {
             p = Math.max(0, Math.min(1, t));
+          },
+          setViseme: function (v) {
+            ((VIS = !0), (V0 = v), (p = v.o));
+          },
+          setBlink: function (b) {
+            BL = b;
           },
           stop: function () {
             ((y = !1), b && cancelAnimationFrame(b));

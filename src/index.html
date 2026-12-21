@@ -1455,7 +1455,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     );
   }
   function X(t) {
-    var e = t.length + 1.5;
+    var e = NTV_USTA.vyslov(t).length + 1.5;
     return (/[.!?…]$/.test(t) ? (e += 5) : /[,;:–]$/.test(t) && (e += 2.5), e);
   }
   var $ = 0;
@@ -2362,6 +2362,15 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       !0
     );
   }
+  /* řeč prohlížeče: nejdřív napojit věty na hodiny klipu (ústa, titulky), pak mluvit */
+  function ntvMluv(t, vety) {
+    try {
+      wt && wt.segments && wt.segments.indexOf(t.segments[0]) >= 0 && NTV_USTA.hlas(zt, t.segments, vety);
+    } catch (e) {}
+    vety.forEach(function (v) {
+      speechSynthesis.speak(v);
+    });
+  }
   function oe(t) {
     if (t.video && ntvVideo(t)) return;
     if (St && (!t.audio || !Gt(t, 0))) {
@@ -2395,6 +2404,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
           }
           if (!("speechSynthesis" in window)) return;
           try {
+            var vety = [];
             (speechSynthesis.cancel(),
               a.forEach(function (o) {
                 var a = t.cast[o.who] || n,
@@ -2405,9 +2415,10 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
                     (n.pitch = Math.max(0.1, Math.min(2, (a.pitch || 1) * r[1]))),
                     (n.rate = a.rate || 1),
                     r[0] && (n.voice = r[0]),
-                    speechSynthesis.speak(n));
+                    vety.push(n));
                 });
-              }));
+              }),
+              ntvMluv(t, vety));
           } catch (t) {}
         } else if (Ht)
           Ht.speak(
@@ -2425,6 +2436,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
               s = i[0],
               l = !1,
               c = !0,
+              vety = [],
               u = (t._tk = (t._tk || 0) + 1),
               d = function (e) {
                 if (
@@ -2465,8 +2477,9 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
                     (o.pitch = Math.max(0.1, Math.min(2, ((n && n.pitch) || 1) * i[1]))),
                     (o.rate = (n && n.rate) || 1),
                     s && (o.voice = s),
-                    speechSynthesis.speak(o));
-                }));
+                    vety.push(o));
+                }),
+              ntvMluv(t, vety));
           } catch (t) {}
     }
   }
@@ -2618,6 +2631,12 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         (zt = new (t.hk ? Fe : SvgClip)(o("stage"), r, {
           onend: function () {
             ae(e);
+          },
+          /* hotový hlas (Kasandra): titulky i ústa jdou přesně podle přehrávaného zvuku */
+          hodiny: function () {
+            return r.audio && Vt.dataset.u === r.audio.url && !Vt.paused && !Vt.ended && Vt.currentTime > 0
+              ? Vt.currentTime
+              : null;
           },
           onsegment: function (t, e) {
             ce((e && e.text) || "", r.persona && r.persona.name);
@@ -10563,9 +10582,12 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
             var Xn = Yn[Wn] && null != Yn[Wn].who ? Yn[Wn].who : 0;
             Et.forEach(function (e, n) {
               e &&
-                e.setMouth &&
-                e.setMouth(
-                  n === Xn && t < (Yn[Wn] ? Yn[Wn].end : 0) - 0.3 ? (Math.sin(14 * t) > 0 ? 6 : 2) : 0,
+                e.setViseme &&
+                (m.__usta || (m.__usta = NTV_USTA.tvarPostavy(m))).hraj(
+                  e,
+                  n,
+                  t,
+                  n === Xn && t < (Yn[Wn] ? Yn[Wn].end : 0) - 0.3,
                 );
             });
           }
@@ -15816,7 +15838,11 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         );
       });
     }),
-    (o("hosts").innerHTML = SvgClip.PERSONAS.map(function (t) {
+    (o("hosts").innerHTML = SvgClip.PERSONAS.concat(
+      SvgClip.NEAKTIVNI.filter(function (t) {
+        return "dovolena" === t.stav;
+      }),
+    ).map(function (t) {
       return (
         '<div class="hostc" data-host="' +
         t.id +
@@ -15826,16 +15852,18 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         a(t.name) +
         "</b><span>" +
         a(t.role) +
-        "</span></div>"
+        "</span>" +
+        (SvgClip.STAVY[t.stav] ? '<span class="nlbl" style="display:inline-block;margin:6px auto 8px;padding:3px 9px;border-radius:6px;background:#2F7BE0;color:#fff">' + SvgClip.STAVY[t.stav] + "</span>" : "") +
+        "</div>"
       );
     }).join("")),
     [].forEach.call(document.querySelectorAll("[data-pp]"), function (t, e) {
-      lo(t, SvgClip.persona(t.getAttribute("data-pp")), 977 * e + 13);
+      lo(t, SvgClip.karta(t.getAttribute("data-pp")), 977 * e + 13);
     }),
     o("hosts").addEventListener("click", function (t) {
       var e = t.target.closest("[data-host]");
       if (e) {
-        var n = SvgClip.persona(e.getAttribute("data-host")),
+        var n = SvgClip.karta(e.getAttribute("data-host")),
           r = on.filter(function (t) {
             return t[2] === n.id;
           });

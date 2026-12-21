@@ -1,0 +1,27 @@
+{
+ "id": "vera",
+ "name": "Věra Lipenská",
+ "g": "f",
+ "age": 61,
+ "skin": "#f0c9ad",
+ "hair": "#b9b2ab",
+ "hs": "updo",
+ "glasses": true,
+ "eye": "#4f6d8a",
+ "role": "Kultura, historie a pořady pro seniory",
+ "blocks": [
+  "Kultura",
+  "Zdraví"
+ ],
+ "pitch": 1,
+ "rate": 0.92,
+ "bio": "Uvádí kulturní souhrn a pořad V tento den. Mluví pomaleji a zřetelně, ráda připomene souvislosti z historie.",
+ "motto": "Kdo zná minulost, lépe rozumí dnešku.",
+ "vyroba": true,
+ "od": "2026-12-21",
+ "zastup": "simona",
+ "vlastni": [
+  "kultura",
+  "historie"
+ ]
+}

@@ -28,7 +28,10 @@ def zdroj():
     o=R/'src/assets/svgplayer.js';o.parent.mkdir(parents=True,exist_ok=True)
     o.write_text(pretty((R/'assets/svgplayer.js').read_text(encoding='utf-8')),encoding='utf-8');print('src/assets/svgplayer.js')
 def sestav():
-    mod=json.dumps(json.loads((R/'assets/moderatori.json').read_text(encoding='utf-8'))['moderatori'],ensure_ascii=False)
+    M=json.loads((R/'assets/moderatori.json').read_text(encoding='utf-8'))['moderatori']
+    for s in('specialni-projekty','dovolena','propusteni'):   # neaktivní: stav určuje složka
+        for f in sorted((R/'assets/moderatori/neaktivni'/s).glob('*.json')):M.append({**json.loads(f.read_text(encoding='utf-8')),'stav':s})
+    mod=json.dumps(M,ensure_ascii=False)
     sp=mini((R/'src/assets/svgplayer.js').read_text(encoding='utf-8').replace('__MODERATORI__',mod))
     (R/'assets/svgplayer.js').write_text(sp,encoding='utf-8');hv=hashlib.md5(sp.encode()).hexdigest()[:8]
     for p in PAGES:
