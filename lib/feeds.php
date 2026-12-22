@@ -126,7 +126,7 @@ function fetch_one($id,$force=false){
   $meta['fetched']=time();$meta['http']=$code;
   if($code==304&&is_file($xf)){wr($mf,json_encode($meta));
     return ['ok'=>true,'id'=>$id,'status'=>'unchanged','http'=>304,'fetched'=>gmdate('c'),'lastModified'=>$meta['lastmod']??null,'xml'=>rd($xf)];}
-  if($body===false||$code<200||$code>=300){$meta['err']=$err?:('HTTP '.$code);wr($mf,json_encode($meta));
+  if($body===false||$code<200||$code>=300){$meta['err']=$err?:('HTTP '.$code);$meta['chyb']=min(9,($meta['chyb']??0)+1);wr($mf,json_encode($meta));
     $o=['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];
     if(is_file($xf)){$o['ok']=true;$o['status']='cache';$o['stale']=true;$o['xml']=rd($xf);$o['lastModified']=$meta['lastmod']??null;}
     return $o;}
@@ -134,7 +134,7 @@ function fetch_one($id,$force=false){
   if($typ==='web'){$body=web_na_rss($body,$final?:$url,$meta);if($body===''){$meta['err']='na stránce není seznam aktualit';wr($mf,json_encode($meta));return ['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];}}
   if(!preg_match('/<([a-z0-9]+:)?(rss|feed|RDF|alert)[\s>]/i',substr($body,0,4000))){$meta['err']='odpověď není RSS/Atom';wr($mf,json_encode($meta));return ['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];}
   if($auto)aktivita_zmer($meta,$typ,$html,$body,$final?:$url);
-  unset($meta['err']);$meta['etag']=$resp['etag']??null;$meta['lastmod']=$resp['last-modified']??null;
+  unset($meta['err'],$meta['chyb']);$meta['etag']=$resp['etag']??null;$meta['lastmod']=$resp['last-modified']??null;
   wr($xf,$body);wr($mf,json_encode($meta));
   return ['ok'=>true,'id'=>$id,'status'=>'new','http'=>$code,'fetched'=>gmdate('c'),'lastModified'=>$meta['lastmod'],'xml'=>$body];
 }
@@ -167,7 +167,8 @@ function zdroj_stav($id,$meta){global $REG;$A=$meta['akt']??null;if(($REG[$id]['
   $n=max((int)($A['n']??0),(int)($A['nov']??0));if(!$n)return [$now-(int)$A['od']>$lim?'spi':'sleduje',0];
   if($now-$n>$lim)return ['spi',$n];if(isset($A['r'])&&empty($A['clanky'])&&empty($A['nov'])&&$A['r']<(int)$P['min_za_rok'])return ['spi',$n];return ['zivy',$n];}
 /* jak často zdroj číst: spící jednou týdně, nefunkční dvakrát denně */
-function zdroj_every($id,$meta){global $REG;$e=(int)$REG[$id]['every'];if(($REG[$id]['typ']??'')!=='auto')return $e;if(!empty($meta['err'])&&empty($meta['nalezeno']))return max($e,720);
+function zdroj_every($id,$meta){global $REG;$e=(int)$REG[$id]['every'];if(($meta['chyb']??0)>2)$e=max($e,min(360,15*2**min(5,$meta['chyb']-2)));   /* kdo opakovaně neodpovídá, čeká 30 minut až 6 hodin, ať nezdržuje ostatní */
+  if(($REG[$id]['typ']??'')!=='auto')return $e;if(!empty($meta['err'])&&empty($meta['nalezeno']))return max($e,720);
   return zdroj_stav($id,$meta)[0]==='spi'?max($e,1440*(int)(aktivita_pravidla()['spici_za_dni']??7)):$e;}
 /* stránka se seznamem aktualit bez RSS → RSS. Nové = odkaz, který tu minule nebyl; první načtení jen zapamatuje, co už tu visí. */
 function web_get($u,&$k=0,&$kam=''){$c=curl_init($u);curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>true,CURLOPT_MAXREDIRS=>2,CURLOPT_TIMEOUT=>6,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_ENCODING=>'',
@@ -242,7 +243,7 @@ function refresh_stale($budget=15){global $REG,$DATA;$t0=microtime(true);$n=0;
   /* zavedené zdroje podle toho, jak moc jsou po termínu; ještě nenačtené (nové v seznamu) dostanou zbytek času, aby nebrzdily zprávy */
   $age=[];$nove=[];foreach($REG as $id=>$r){$m=json_decode((string)rd("$DATA/feedcache/$id.meta.php"),true)?:[];if(empty($m['fetched'])||($r['typ']??'')==='auto'&&($m['hv']??0)!==HLEDANI_VERZE){$nove[]=$id;continue;}
     $p=(time()-$m['fetched'])/max(1,zdroj_every($id,$m)*60);if($p>=1)$age[$id]=-$p;}asort($age);shuffle($nove);
-  foreach([[array_keys($age),$nove?0.5:1],[$nove,1],[array_keys($age),1]] as [$ids,$dil])foreach($ids as $id){if(microtime(true)-$t0>$budget*$dil)break;$o=fetch_one($id);if(($o['status']??'')==='new'||($o['status']??'')==='unchanged')$n++;}return $n;}
+  foreach([[array_keys($age),$nove?0.4:1],[$nove,1],[array_keys($age),1]] as [$ids,$dil])foreach($ids as $id){if(microtime(true)-$t0>$budget*$dil)break;$o=fetch_one($id);if(($o['status']??'')==='new'||($o['status']??'')==='unchanged')$n++;}return $n;}
 
 /* ---------- rozbor RSS / Atom / RDF ---------- */
 function clean_text($s,$max=320){$s=html_entity_decode(strip_tags(html_entity_decode((string)$s,ENT_QUOTES|ENT_HTML5,'UTF-8')),ENT_QUOTES|ENT_HTML5,'UTF-8'); /* některé zdroje kódují entity dvakrát */$s=trim(preg_replace('/\s+/u',' ',$s));
@@ -277,7 +278,7 @@ function kw_hit($text,$list){$t=mb_strtolower($text,'UTF-8');foreach($list as $k
 function build_channels($refreshBudget=15){
   global $REG,$CHANNELS,$KW,$DATA;
   $lock=fopen("$DATA/channels/.lock",'c');if(!flock($lock,LOCK_EX|LOCK_NB)){return false;} /* právě staví jiný požadavek */
-  @set_time_limit(60);ignore_user_abort(true);
+  @set_time_limit(120);ignore_user_abort(true);
   $refreshed=$refreshBudget>0?refresh_stale($refreshBudget):0;
   $now=time();$min=$now-KEEP_HOURS*3600;$items=[];$srcStat=[];
   foreach($REG as $id=>$r){$xml=rd("$DATA/feedcache/$id.xml.php");$meta=json_decode((string)rd("$DATA/feedcache/$id.meta.php"),true)?:[];
@@ -340,7 +341,7 @@ $NTV_LATE=false;
 function channels_index_fast(){global $DATA,$NTV_LATE;$j=json_decode((string)rd("$DATA/channels/index.json.php"),true);
   if(!$j)return channels_index(CHANNEL_TTL,8);
   $ceka=0;foreach($j['sources']??[] as $q)if(empty($q['fetched']))$ceka++;   /* dokud čekají nové zdroje, přestavujeme častěji */
-  if(time()-($j['built']??0)>($ceka?120:CHANNEL_TTL))$NTV_LATE=true;return $j;}
+  if(time()-($j['built']??0)>($ceka?120:CHANNEL_TTL))$NTV_LATE=$ceka?50:25;return $j;}
 function finish_and_rebuild(){global $NTV_LATE;if(!$NTV_LATE)return;
   if(function_exists('fastcgi_finish_request'))fastcgi_finish_request();elseif(function_exists('litespeed_finish_request'))litespeed_finish_request();else{@ob_end_flush();flush();}
-  ignore_user_abort(true);build_channels(25);}
+  ignore_user_abort(true);build_channels((int)$NTV_LATE);}   /* návštěvník už odpověď má; dokud čekají nové zdroje, načítáme déle */
