@@ -12878,7 +12878,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         ["18:30", "ekonomika", "Ekonomický souhrn", "ondrej", 8, "ekonomika"],
         ["19:00", "zpravy", "Hlavní zprávy", "tereza", 20, ""],
         ["19:45", "pocasi", "Počasí", "adela", 5, "pocasi"],
-        ["20:00", "sport", "Sport a hokej", "marek", 12, "sport"],
+        ["20:00", "sport", "Sport a hokej", "sindre", 12, "sport"],
         ["21:00", "kultura", "Kulturní souhrn", "vera", 10, "kultura"],
         ["22:00", "zpravy", "Noční zprávy", "tereza", 8, ""],
         ["23:00", "kulnoc", "Noc: kultura a umění", "vera", 25, "kultura"],
@@ -12898,7 +12898,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         ["11:00", "sachy", "Šachový deník", "ondrej", 15, ""],
         ["13:00", "vtentoden", "V tento den", "vera", 8, ""],
         ["15:00", "hrac", "Hráč reprezentace", "marek", 10, "sport"],
-        ["16:00", "sport", "Sportovní odpoledne", "marek", 20, "sport"],
+        ["16:00", "sport", "Sportovní odpoledne", "zuzana", 20, "sport"],
         ["18:00", "kultura", "Kultura o víkendu", "simona", 15, "kultura"],
         ["19:00", "souhrn", "Souhrn týdne", "tereza", 20, ""],
         ["20:00", "pocasi", "Počasí na příští týden", "adela", 6, "pocasi"],
@@ -14681,8 +14681,8 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         n: "Sportovní zprávy",
         ico: "⚽",
         bg: "linear-gradient(135deg,#b91c1c,#7f1d1d)",
-        host: "marek",
-        d: "Výsledky a souvislosti.",
+        host: "sindre",
+        d: "Výsledky a souvislosti. Uvádějí Sindre a Zuzana.",
       },
       {
         id: "sachy",
@@ -15139,23 +15139,41 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         (o = { id: "sport" }),
         (a = "Naše hokejová liga (vymyšlená, generovaná počítačem)"));
     } else {
+      /* 2.75: sportovní zprávy uvádějí Sindre a Zuzana spolu – střídají se po jedné zprávě */
       var M = U.filter(function (t) {
-        return "sport" === t.c;
-      });
+          return "sport" === t.c;
+        })
+          .sort(function (t, e) {
+            return t.h - e.h;
+          })
+          .slice(0, 8),
+        W0 = new Date().getHours();
       ((n = [
         {
           title: "Sportovní zprávy",
-          text:
-            ((s = new Date().getHours()),
-            (s < 10 ? "Dobré ráno" : s < 18 ? "Dobrý den" : "Dobrý večer") +
-              ", u mikrofonu Marek Ještědský se sportovními zprávami."),
+          kdo: "sindre",
+          text: (W0 < 10 ? "Dobré ráno" : W0 < 18 ? "Dobrý den" : "Dobrý večer") + ", sportovními zprávami vás provedou Zuzana a Sindre.",
         },
       ].concat(
-        M.map(function (t) {
-          return { title: t.title, text: t.text };
-        }),
-      )).push({ title: "Konec", text: "To je ze sportu vše." }),
-        (e = "marek"),
+        /* kdo má téma (biatlon → Sindre, tenis → Zuzana), ten čte; ostatní sporty se střídají. Slovo předává ten, kdo končí. */
+        (function () {
+          var t = "sindre",
+            e = M.map(function (e) {
+              return (t = "sindre" === e.host || "zuzana" === e.host ? e.host : "sindre" === t ? "zuzana" : "sindre");
+            });
+          return M.map(function (t, n) {
+            var o = n + 1 < e.length && e[n + 1] !== e[n];
+            return {
+              title: t.title,
+              text: t.title + ". " + t.text + (o ? ("sindre" === e[n] ? " Zuzano, co máš dál?" : " Sindre, slovo máš ty.") : ""),
+              kdo: e[n],
+              src: t.src,
+            };
+          });
+        })(),
+      )).push({ title: "Konec", kdo: M.length % 2 ? "sindre" : "zuzana", text: "To je ze sportu vše. Na shledanou." }),
+        (n[n.length - 1].kdo = n[n.length - 2].kdo),
+        (e = "sindre"),
         (i = "sport"),
         (r = "Sportovní zprávy"),
         (o = { id: "sport" }),
@@ -15165,10 +15183,11 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       C = [{ kind: "bumper", type: i, title: r, btitle: r, ticker: r }];
     return (
       n.forEach(function (t) {
+        var S1 = t.kdo ? SvgClip.persona(t.kdo) : S;
         C.push({
           kind: "show",
           title: t.title,
-          host: S,
+          host: S1,
           m: function () {
             var e = [{ text: r.toUpperCase(), color: "#1f4fbf" }];
             return (
@@ -15176,8 +15195,8 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
               tt({
                 title: t.title,
                 text: t.text,
-                src: a,
-                persona: S,
+                src: t.src || a,
+                persona: S1,
                 scene: t.scene || o || { id: "ulice" },
                 labels: e,
                 board: t.board,

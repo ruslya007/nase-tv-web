@@ -9,7 +9,7 @@ root=here.parent
 sys.path.insert(0,str(root/'hlasy-moderatorek'))
 import hlasy_moderatorek as hl
 VYCHOZI={'adela':{'tempo':1.02,'vyska':-0.65},'tereza':{'tempo':.965,'vyska':-1.45},
-         'vera':{'tempo':.99,'vyska':-.95},'simona':{'tempo':.98,'vyska':-1.2},'lucie':{'tempo':1.0,'vyska':-0.8}}
+         'vera':{'tempo':.99,'vyska':-.95},'simona':{'tempo':.98,'vyska':-1.2},'lucie':{'tempo':1.0,'vyska':-0.8},'zuzana':{'tempo':.99,'vyska':-.35}}
 
 def pripraveni():
     """2.68: moderátor ve výrobě = složka moderatorky/<id>/ (portret.png, tvar.json) a hlas (hlasy.json, nebo "hlas":{tempo,vyska} v tvar.json)."""
