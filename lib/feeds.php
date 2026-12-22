@@ -166,8 +166,8 @@ function cap_zprava($v){ksort($v['kr']);$k=[];foreach(CAP_KRAJE as $c=>$n)if(iss
   foreach(preg_split('/(?<=[.!?])\s+(?=\p{Lu})/u',$v['popis'])?:[] as $veta){if($veta===''||!preg_match('/[.!?]$/u',$veta)||mb_strlen($x.' '.$veta)>310)break;$x.=' '.$veta;}return [$t,$x];}   /* jen celé věty, znění ústavu se nemění */
 function cap_nacti($url,&$meta,&$chyba){$chyba='';if(!robots_ok($url)){$chyba='web automatické čtení zakazuje (robots.txt)';return '';}
   $f=cap_nejnovejsi(web_get($url,$kod));if($f===''){$chyba='seznam výstrah neodpovídá'.($kod?" (HTTP $kod)":'');return '';}
-  if(($meta['cap']['soubor']??'')!==$f){$V=cap_rozbor(web_get($url.$f,$kod),$chyba);if($chyba!=='')return '';
-    $st=$meta['cap']['platne']??[];$P=[];foreach($V as $v){[$t,$x]=cap_zprava($v);$P[$t]=['do'=>$v['nk']?0:$v['do'],'od'=>$st[$t]['od']??time(),'x'=>$x];}$meta['cap']=['soubor'=>$f,'platne'=>$P];}
+  if(($meta['cap']['soubor']??'')!==$f||($meta['cap']['v']??0)!==2){$V=cap_rozbor(web_get($url.$f,$kod),$chyba);if($chyba!=='')return '';
+    $st=$meta['cap']['platne']??[];$P=[];foreach($V as $v){[$t,$x]=cap_zprava($v);$P[$t]=['do'=>$v['nk']?0:$v['do'],'od'=>$st[$t]['od']??time(),'x'=>$x,'st'=>$v['st'],'jev'=>$v['jev'],'zac'=>$v['od'],'kr'=>array_map('strval',array_keys($v['kr']))];}$meta['cap']=['v'=>2,'soubor'=>$f,'platne'=>$P];}
   $meta['cap']['kdy']=time();
   $s='<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>ČHMÚ</title>';
   foreach($meta['cap']['platne'] as $t=>$p)if(!$p['do']||$p['do']>time())$s.='<item><title>'.x($t).'</title><link>https://www.chmi.cz/</link><description>'.x($p['x']).'</description><pubDate>'.gmdate(DATE_RSS,$p['od']).'</pubDate></item>';
@@ -281,7 +281,7 @@ function web_na_rss($html,$base,&$meta){$L=web_seznam($html,$base);if(count($L)<
 function refresh_stale($budget=15,$faze='vse'){global $REG,$DATA;$t0=microtime(true);$n=0;
   /* zavedené zdroje podle toho, jak moc jsou po termínu; ještě nenačtené (nové v seznamu) dostanou zbytek času, aby nebrzdily zprávy */
   $age=[];$nove=[];foreach($REG as $id=>$r){$m=json_decode((string)rd("$DATA/feedcache/$id.meta.php"),true)?:[];if(empty($m['fetched'])||($r['typ']??'')==='auto'&&($m['hv']??0)!==HLEDANI_VERZE){$nove[]=$id;continue;}
-    $p=(time()-$m['fetched'])/max(1,zdroj_every($id,$m)*60);if($p>=1)$age[$id]=-$p;}asort($age);shuffle($nove);
+    $p=(time()-$m['fetched'])/max(1,zdroj_every($id,$m)*60);if($p>=1)$age[$id]=($r['typ']??'')==='cap'?-1e9:-$p;}asort($age);   /* výstrahy vždy první */shuffle($nove);
   $poradi=$faze==='zavedene'?[[array_keys($age),1]]:($faze==='nove'?[[$nove,1]]:[[array_keys($age),$nove?0.4:1],[$nove,1],[array_keys($age),1]]);
   foreach($poradi as [$ids,$dil])foreach($ids as $id){if(microtime(true)-$t0>$budget*$dil)break;$o=fetch_one($id);if(($o['status']??'')==='new'||($o['status']??'')==='unchanged')$n++;}return $n;}
 

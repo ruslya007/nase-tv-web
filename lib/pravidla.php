@@ -243,7 +243,7 @@ function pr_varovani($title, $text = '') { $t = ' ' . mb_strtolower((string)$tit
   $kdo = 'polici|hasič|hygien|úřad|inspekc|čoi|szpi|súkl|chmú|čhmú|meteorolog|ministerstv|lékař|záchran|energeti|vodár|horsk|veterin|núkib|bank|řsd|dopravc|dopravní';
   if (preg_match("/{$L}výstrah/u", $t) && !preg_match("/{$L}(falešn|planá|bez výstrah)/u", $t)) return true;
   if (preg_match("/{$L}(varuj|varoval|varování)/u", $t) && preg_match("/{$L}($kdo)/u", $t)) return true;
-  if (preg_match("/{$L}(smogov(á|é|ou) situac|smogov(á|é) regulac|stav (sucha|ohrožení|nebezpečí)|povodňov(ý|é|á) (stup|poh)|kalamitní stav|evakuac)/u", $t)) return true;
+  if (preg_match("/{$L}(smogov(á|é|ou) situac|smogov(á|é) regulac|stav (sucha|ohrožení|nebezpečí)|povodňov(ý|é|á|ého|ém|ým) (stup|poh)|kalamitní stav|evakuac)/u", $t)) return true;
   if (preg_match("/{$L}(náledí|ledovk|vichřic|povodn|povodeň|sněhov|sněžen|silný vítr|silné bouřk|mrazy|silný mráz)/u", $t) && preg_match("/{$L}(hrozí|pozor|čeká|čekejte|očekáv|přijde|přijdou|dorazí|zasáhne|zasáhnou|komplikuj|zítra|dnes|v noci|platí)/u", $t)) return true;
   $co = 'silnic|dálnic|tunel|most|ulic|doprav|vlak|trať|trat(i|ě)|metro|tramvaj|autobus|linky|provoz|nádraž|letišt|škol|vod(a|y|u|ovod)|elektř|elektřin|proud|plyn|tepl|průjezd|přejezd|křižovat|sjezd|d\d{1,2}(?!\p{L})|i\/\d+';
   if (preg_match("/{$L}(uzavír|uzavře(?!l[aoi]? (smlouv|dohod|memorand|partner|obchod))|zavře|neprůjezdn|objížď|objízdn|omezen|výluk|výpad(ek|k)|odstáv|přeruš|nepojed|nejezd|nepoteče|bez (proudu|elektřiny|vody|tepla|plynu))/u", $t) && preg_match("/{$L}($co)/u", $t)) return true;
