@@ -89,6 +89,7 @@ je(count($kraje) === 14 && !array_filter($kraje, function ($k) { return empty($k
 foreach ($CHANNELS as $k => $c) foreach ($c['regions'] ?? [] as $rg) $maKanal[$rg] = 1; je(!array_diff(array_keys($kraje), array_keys($maKanal)), 'každý kraj má kanál');
 $Fi = $REG['lbk-crytur'];
 foreach (['Výzkum s technologií CRYTUR uspěl v mezinárodní soutěži' => 'prepis', 'Vánoční otevírací doba prodejen' => 'nepouzivat', 'Black Friday s Leander: nakupování se slevou 30 %' => 'nepouzivat', 'Celozávodní dovolená 2026' => 'nepouzivat', 'Litovelský pivovar vstupuje do nové éry' => 'nepouzivat', 'Dcera zakladatele převzala rodinnou sklárnu' => 'prepis'] as $ti => $ma) je($roz('lbk-crytur', $Fi, 1, $ti) === $ma, "firma: $ti");
+je(px_firma_body('Crytur otevřel novou halu', 'Stála 120 milionů korun a přinese 30 pracovních míst.') >= 2 && px_firma_body('Dcera zakladatele vypráví o porcelánu', 'Povídání o barvách.') === 0 && px_firma_body('BRM AERO is the Czech Company of the Year', '') === 1 && px_firma_body('Zahoření interní trafostanice', 'Požár omezil výrobu.') >= 1, 'důležitost firemní zprávy');
 $fk = []; $ob = 0; foreach ($REG as $r) if (($r['druh'] ?? '') === 'firma') { $fk[$r['region']] = ($fk[$r['region']] ?? 0) + 1; if (empty($r['obor'])) $ob++; } je(count($fk) === 14 && min($fk) >= 6 && !$ob, 'každý kraj má aspoň 6 firem s oborem');
 je($roz('ulk-most', $Ur, 1, 'Výběrové řízení na úředníka odboru dopravy') === 'nepouzivat', 'provozní oznámení úřadu');
 exec('rm -rf ' . escapeshellarg($T)); echo "Přepis a zdroje v pořádku ($n kontrol)\n";

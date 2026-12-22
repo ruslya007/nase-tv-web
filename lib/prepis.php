@@ -24,6 +24,8 @@ function px_rozhodni($sid, $r, $potvrdilo, $urad, $title, $text, $link, $citliva
   if ($potvrdilo < (int)($P['media_prepis_od_vydavatelu'] ?? 2) && !$urad) return ['trida' => $trida, 'uziti' => 'odkaz', 'proc' => 'zprávu má jen jeden vydavatel – je to jeho práce'];
   if (trim($text) === '') return ['trida' => $trida, 'uziti' => 'odkaz', 'proc' => 'zdroj uvádí jen titulek'];
   return ['trida' => $trida, 'uziti' => 'prepis', 'proc' => 'událost potvrzují nejméně dva zdroje']; }
+/* 2.72: kolik má firemní zpráva důvodů, aby šla do vysílání i nad běžné množství (skupiny slov v lib/prevzeti.json) */
+function px_firma_body($title, $text) { $n = 0; foreach ((array)(px_pravidla()['firma_dulezite']['skupiny'] ?? []) as $slova) if (px_slovo($title . ' ' . $text, $slova)) $n++; return $n; }
 /* údaje o převzetí; starší zprávy ze zdrojů bez rozhodnutí = jen titulek a odkaz (už namluvené se nemění) */
 function px_info($it) { if (!empty($it['prepis'])) return $it['prepis'] + ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media'];
   if (empty($it['url']) || empty($it['auto']) || !empty($it['audio']) || !empty($it['video'])) return null; return ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media']; }
