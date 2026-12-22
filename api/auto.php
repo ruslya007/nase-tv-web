@@ -53,18 +53,20 @@ function dup_of($tok, $have) { foreach ($have as $h) { $sh = count(array_interse
 foreach ($PLAN as $ch => [$n, $cat]) {
   $xml = rd("$DATA/channels/$ch.xml.php"); if (!$xml) continue;
   $d = new DOMDocument(); if (!@$d->loadXML($xml)) continue;
-  $got = 0; $its = [];
+  $got = 0; $gotF = 0; $its = [];
   foreach ($d->getElementsByTagName('item') as $i0 => $it0) { $tx = ''; foreach (['title', 'description'] as $tg) { $e0 = $it0->getElementsByTagName($tg)->item(0); if ($e0) $tx .= ' ' . $e0->textContent; }
     $its[] = [$SEZ ? sz_score($tx, $SEZ) : 0, $i0, $it0]; }
   usort($its, function ($a, $b) { return $b[0] <=> $a[0] ?: $a[1] <=> $b[1]; });   /* stejně vhodné zůstávají ve starém pořadí */
   foreach (array_map(function ($x) { return $x[2]; }, $its) as $it) {
-    if ($got >= $n) break;
+    if ($got >= $n && ($gotF > 0 || !isset($REGCODE[$ch]))) break;
     $g = function ($t) use ($it) { $e = $it->getElementsByTagName($t)->item(0); return $e ? trim($e->textContent) : ''; };
     $title = clean_text($g('title'), 300); $guid = $g('guid');
     $src = $it->getElementsByTagNameNS(NTV_NS, 'source')->item(0); $lang = $src ? $src->getAttribute('lang') : 'cs';
     $sid = $src ? $src->getAttribute('id') : ''; $firma = ($REG[$sid]['cat'] ?? '') === 'firmy' ? $REG[$sid]['pub'] : ''; $jen = $firma !== '';
-    if ($title === '' || isset($used[$guid]) || ($jen && (!$PX || $ch !== 'firmy'))) continue;   /* firemní sdělení jen přepsané, označené a z vlastního kanálu */
-    $mistni = ($REG[$sid]['cat'] ?? '') === 'urady' && $REG[$sid]['region'] !== 'ČR'; if ($mistni && !isset($REGCODE[$ch])) continue;   /* místní úřad jen do kanálu svého kraje, i když zapadá do jiného tématu */
+    if ($title === '' || isset($used[$guid]) || ($jen && !$PX)) continue;   /* firemní sdělení jen přepsané a označené */
+    $doma = isset($REGCODE[$ch]) && in_array($REG[$sid]['region'] ?? '', $CHANNELS[$ch]['regions'] ?? [], true);
+    $mistF = $jen && $REG[$sid]['region'] !== 'ČR'; if ($jen && ($mistF ? !$doma || $gotF > 0 : $ch !== 'firmy')) continue; if (!$jen && $got >= $n) continue;   /* místní výrobce patří do svého kraje, nejvýš jeden na kraj */
+    $mistni = ($REG[$sid]['cat'] ?? '') === 'urady' && $REG[$sid]['region'] !== 'ČR'; if ($mistni && !$doma) continue;   /* místní úřad jen do kanálu svého kraje, i když zapadá do jiného tématu */
     if (!($jen && $lang === 'en') && ($lang !== 'cs' || foreign($title . ' ' . $g('description')))) continue;
     $text = news_text($title, clean_text($g('description'), 1200));
     $tok = norm_tokens($title . ' ' . $text); if (dup_of($tok, $have)) { $used[$guid] = 1; continue; } $have[] = $tok;
@@ -74,13 +76,13 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $all = $title . ' ' . $text;
     $cl = pr_classify($title, $text, $cat, ['vikend' => $weekend]);   /* rubrika, účel, citlivost a moderátor podle pravidel ze studia */
     $c = $cl['c']; $p = $cl['p']; $sens = $cl['citliva']; $title = pr_title($title);
-    if ($mistni) $c = 'region';   /* zpráva krajského nebo městského úřadu patří do svého kraje */
+    if ($mistni || $mistF) $c = 'region';   /* zpráva krajského nebo městského úřadu patří do svého kraje */
     /* 2.71: co smíme použít – přepis, jen odkaz, doslova, nebo nic (lib/prevzeti.json) */
     $kf = $it->getElementsByTagNameNS(NTV_NS, 'confirmed')->item(0); $potv = $kf ? (int)$kf->textContent : 1; $ur = $it->getElementsByTagNameNS(NTV_NS, 'official')->length > 0;
     $U = px_rozhodni($sid, $REG[$sid] ?? [], $potv, $ur, $title, $text, $g('link'), $sens); $used[$guid] = 1;
     if ($U['uziti'] === 'nepouzivat') continue;
     $vyd = $REG[$sid]['pub'] ?? $sid; if ($U['trida'] === 'media' && ($zVyd[$vyd] = ($zVyd[$vyd] ?? 0) + 1) > (int)(px_pravidla()['media_max_z_jednoho_vydavatele'] ?? 3)) continue;
-    $got++;
+    if ($mistF) $gotF++; else $got++;
     $cand[] = ['guid' => $guid, 'prio' => ($U['trida'] === 'urad' ? 3 : 0) + min(4, $potv) + ($U['uziti'] === 'odkaz' ? 0 : 2) + ($p === 'varovani' ? 3 : 0), 'sens' => $sens, 'why' => $sens ? implode(', ', $cl['citliva_slova']) : '',
       'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'url' => (preg_match('~^https?://~i', $g('link')) ? mb_substr(trim($g('link')), 0, 500) : ''), 'host' => $cl['host'], 'auto' => 1, 'ts' => (int)strtotime($g('pubDate')), 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']
       + ['prepis' => ['stav' => $U['uziti'] === 'prepis' ? 'ceka' : '', 'puv' => ['title' => $title, 'text' => $text, 'lang' => $lang, 'src' => $srcName, 'firma' => $firma, 'trida' => $U['trida']]] + $U + ($jen ? ['jen' => 1] : [])]];
@@ -96,20 +98,20 @@ foreach (glob("$DATA/channels/*.xml.php") ?: [] as $f) { $xml = rd($f); if (!$xm
 /* 3) zapsat: běžné do vysílání, citlivé do čekárny (každou zprávu jen jednou) */
 usort($cand, function ($a, $b) { return $b['prio'] <=> $a['prio']; });   /* raději méně a důležitější: potvrzené a úřední napřed, denní strop */
 $den = ($cfg['den']['d'] ?? '') === date('Y-m-d') ? (int)$cfg['den']['n'] : 0;
-$denK = ($cfg['den']['d'] ?? '') === date('Y-m-d') ? (array)($cfg['den']['kraje'] ?? []) : []; $naKraj = (int)(px_pravidla()['denne_na_kraj'] ?? 2); $pubK = 0;   /* kraje mají vlastní strop, aby nevytlačily celostátní zprávy */
+$denK = ($cfg['den']['d'] ?? '') === date('Y-m-d') ? (array)($cfg['den']['kraje'] ?? []) : []; $naKraj = (int)(px_pravidla()['denne_na_kraj'] ?? 2); $pubK = 0; $firKraj = (int)(px_pravidla()['denne_firem_na_kraj'] ?? 1);   /* kraje mají vlastní strop, aby nevytlačily celostátní zprávy */
 $cfgMax = max(0, min((int)($cfg['per_run'] ?? 14), (int)(px_pravidla()['denni_limit'] ?? 40) - $den)); $pub = 0; $wait = []; $skip = 0;
-vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $LINKS, &$denK, $naKraj, &$pubK) {
+vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $LINKS, &$denK, $naKraj, $firKraj, &$pubK) {
   foreach ($idx['items'] as $bid => $bit) { if (!empty($bit['url']) || !$LINKS) continue; $bt = norm_tokens($bit['title']); if (count($bt) < 3) continue;
     foreach ($LINKS as [$lt, $lu]) { $sh = count(array_intersect($bt, $lt)); $u = count(array_unique(array_merge($bt, $lt))); if ($u && $sh >= 3 && $sh / $u >= 0.6) { $idx['items'][$bid]['url'] = mb_substr($lu, 0, 500); break; } } }
   foreach ($cand as $k) {
     if (isset($pend['seen'][$k['guid']])) { $skip++; continue; }
-    $kr = $k['x']['reg'] ?? ''; $sebou = !$k['sens'];
-    if ($sebou && ($kr !== '' ? ($denK[$kr] ?? 0) >= $naKraj : $pub >= $cfgMax)) { $skip++; continue; }   /* na co se dnes nedostalo, může přijít příště */
+    $kr = $k['x']['reg'] ?? ''; $fk = $kr !== '' && ($k['x']['prepis']['trida'] ?? '') === 'firma'; $kc = $fk ? $kr . '-F' : $kr; $sebou = !$k['sens'];
+    if ($sebou && ($kr !== '' ? ($denK[$kc] ?? 0) >= ($fk ? $firKraj : $naKraj) : $pub >= $cfgMax)) { $skip++; continue; }   /* na co se dnes nedostalo, může přijít příště */
     $pend['seen'][$k['guid']] = time();
     [$id, $item] = vs_item($k['x'], null);
     if (isset($idx['items'][$id])) { $skip++; continue; }
     if ($k['sens']) { $pend['items'][$id] = ['id' => $id, 'ts' => time(), 'why' => $k['why'], 'x' => $k['x']]; $wait[] = $id; continue; }
-    $idx['items'][$id] = $item; if ($kr !== '') { $denK[$kr] = ($denK[$kr] ?? 0) + 1; $pubK++; } else $pub++;
+    $idx['items'][$id] = $item; if ($kr !== '') { $denK[$kc] = ($denK[$kc] ?? 0) + 1; $pubK++; } else $pub++;
   }
 });
 
