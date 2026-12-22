@@ -8,6 +8,7 @@
  "statistika": {"popis": "Statistiky jdou do vysílání, jen když obsahují zajímavé zjištění: slovo ze seznamu, nebo změnu aspoň o min_zmena procent. V textu zůstanou nejvýš max_cisel čísla.", "zdroje": ["csu", "csu-tz"], "vydavatel": "Český statistický úřad", "min_zmena": 10, "max_cisel": 4,
   "zajimave": ["rekord", "historick", "nejvyšší", "nejnižší", "nejvíce od", "nejméně od", "nejvíc za", "nejméně za", "poprvé", "dvojnásob", "zdvojnásob", "trojnásob", "ztrojnásob", "dvakrát", "třikrát", "čtyřikrát", "pětkrát", "prudce", "prudk", "propad", "skokov", "výrazně", "výrazný", "výrazného", "výraznému", "překvap", "nečekan", "zlom", "značný", "prohlubuje", "mimořádn", "zatímco o rok dříve"],
   "nezajimave": ["ročenk", "mobilní aplikac", "sběr dat", "jak funguje", "patří statistice", "den statistiky", "výstav", "kvíz", "zpracování výsledků", "metodik", "revize"]},
+ "denne_uradu_a_firem_celostatne": 12,
  "denne_na_kraj": 2,
  "denne_firem_na_kraj": 1,
  "denne_firem_na_kraj_dulezite": 4,

@@ -1175,6 +1175,10 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       show: "Show-byznys",
       sport: "Sport",
       pocasi: "Počasí",
+      bezpecnost: "Bezpečnost",
+      veda: "Věda a technologie",
+      priroda: "Příroda",
+      historie: "Historie",
     },
     U = [
       {
@@ -1563,7 +1567,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     return { viewers: it, have: at.have, need: at.need, delta: Date.now() - lt < 6e3 ? st : 0 };
   }
   function dt(t) {
-    return U.filter(function (e) {
+    return ntvZpravy().filter(function (e) {
       return e.title !== t && !e.brk;
     })
       .slice(0, 7)
@@ -1957,14 +1961,99 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     for (o = 0; o < e; o++) r.push(t[(a + o) % t.length]);
     return r;
   }
+  /* 2.73: „Zprávy dne“ = jen zpravodajská média a vlastní zprávy redakce, vydané dnes nebo včera.
+     Úřady, kraje, obce, firmy a statistiky jdou do tematických pořadů (ntvTema). Jediná výjimka: výstraha před počasím. */
+  function ntvDne(t) {
+    var e = t.druh || "media",
+      n = new Date();
+    if ("media" !== e && "redakce" !== e && !("urad" === e && "varovani" === t.p && "pocasi" === t.c)) return !1;
+    return (n.setHours(0, 0, 0, 0), n.setDate(n.getDate() - 1), (t.vyd || t.date) >= n);
+  }
+  function ntvZpravy() {
+    return U.filter(ntvDne);
+  }
+  /* tematické pořady: název, rubrika znělky, co do nich patří */
+  var ntvTemata = {
+    region: ["Region", "region", null],
+    ekonomika: ["Ekonomický souhrn", "ekonomika", function (t) {
+      return "ekonomika" === t.c || ("region" !== t.c && ("firma" === t.druh || "stat" === t.druh));
+    }],
+    politika: ["Politika a veřejná správa", "domaci", function (t) {
+      return (
+        ("domaci" === t.c && "urad" === t.druh) ||
+        (("domaci" === t.c || "zahranici" === t.c) &&
+          /(^|[^a-zá-ž])(vlád|premiér|ministr|ministerst|sněmovn|poslan|senát|senátor|prezident|ústavní|zákon|volb|volební|parlament|evropsk[áéouý]+ (?:unie|unii|komise|rada|parlament)|summit|hejtman|starost)/i.test(t.title))
+      );
+    }],
+    senior: ["Pro seniory: zdraví a kultura", "zdravi", function (t) {
+      return "zdravi" === t.c || "senior" === t.p || "kultura" === t.c;
+    }],
+    mladez: ["Mládež a média", "kultura", function (t) {
+      return "veda" === t.c || "priroda" === t.c || "mladez" === t.p;
+    }],
+    kultura: ["Kulturní souhrn", "kultura", function (t) {
+      return "kultura" === t.c || "historie" === t.c || "film" === t.c;
+    }],
+    charita: ["Dobré zprávy", "kultura", function (t) {
+      return "radost" === t.p && "sporne" !== t.t;
+    }],
+  };
+  function ntvTema(t, e) {
+    var n = ntvTemata[t],
+      o = {},
+      a;
+    if (!n) return null;
+    if ("region" === t) {
+      /* zvolený kraj: jeho zprávy; celé Česko nebo zahraničí: z každého kraje ta nejnovější */
+      var r = !!l[u] && "CZ" !== u;
+      a = (d || U)
+        .filter(function (t) {
+          return "region" === t.c && (!r || (t.reg || "LBK") === u);
+        })
+        .sort(function (t, e) {
+          return t.h - e.h;
+        })
+        .filter(function (t) {
+          var e = r ? "firma" === t.druh && "F" : t.reg || "LBK";
+          return !e || ((o[e] = (o[e] || 0) + 1) <= (r ? 3 : 1));
+        })
+        .slice(0, r ? 8 : 14);
+    } else
+      a = U.filter(n[2])
+        .sort(function (t, e) {
+          /* napřed to, co ve Zprávách dne není */
+          return ntvDne(t) - ntvDne(e) || t.h - e.h;
+        })
+        .slice(0, 8);
+    if (!a.length) return null;
+    var i = e || n[0];
+    return {
+      items: [Kt(n[1], i)].concat(
+        a.map(function (e, n) {
+          var o = Dt(e, n),
+            a = o.m;
+          return (
+            (o.brand = i),
+            (o.m = function () {
+              var n = a();
+              return ((n.brand = "region" === t && l[e.reg] ? "Region · " + l[e.reg][0] : i), n);
+            }),
+            o
+          );
+        }),
+      ),
+      name: i,
+    };
+  }
   function Bt() {
     var t = [Kt("zpravy")],
+      N = ntvZpravy(),
       e = SvgClip.persona("tereza"),
       n = Ot++,
-      o = U.filter(function (t) {
+      o = N.filter(function (t) {
         return "sad" !== Ft(t) && "sporne" !== t.t;
       }),
-      a = (o.length >= 2 ? o : U)
+      a = (o.length >= 2 ? o : N)
         .slice()
         .sort(function (t, e) {
           return t.h - e.h;
@@ -1983,13 +2072,16 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
             r +
             ", vítejte u zpráv Naší TV " +
             i +
-            ". Přinášíme: " +
-            a
-              .map(function (t) {
-                return t.title;
-              })
-              .join(". ") +
-            ".",
+            "." +
+            (a.length
+              ? " Přinášíme: " +
+                a
+                  .map(function (t) {
+                    return t.title;
+                  })
+                  .join(". ") +
+                "."
+              : ""),
           persona: e,
           scene: { id: "studio" },
         });
@@ -2006,21 +2098,29 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       kultura: "kultura",
       sport: "sport",
       pocasi: "pocasi",
+      bezpecnost: "domaci",
+      veda: "kultura",
+      priroda: "kultura",
+      historie: "kultura",
     };
     [
       "region",
       "domaci",
+      "bezpecnost",
       "zahranici",
       "zdravi",
       "ekonomika",
+      "veda",
+      "priroda",
       "kultura",
+      "historie",
       "film",
       "show",
       "sport",
       "pocasi",
     ].forEach(function (e) {
       var o = qt(
-        U.filter(function (t) {
+        N.filter(function (t) {
           return t.c === e;
         }),
         "region" === e ? 4 : 3,
@@ -2782,6 +2882,8 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
           }))
       )
         return Hn(s).items;
+      var h = ntvTema(r, t[1]);
+      if (h) return h.items;
     } catch (t) {}
     return Bt();
   }
@@ -12664,6 +12766,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       senior: { n: "Pro seniory", ico: "☕", c: "#d97706" },
       mladez: { n: "Mládež a média", ico: "🎓", c: "#0d9488" },
       region: { n: "Region", ico: "📍", c: "#15803d" },
+      politika: { n: "Politika", ico: "🏛", c: "#1e3a8a" },
       charita: { n: "Charita a dobré zprávy", ico: "🤝", c: "#db2777" },
       kulnoc: { n: "Noc: kultura", ico: "🌙", c: "#4c1d95" },
       film: { n: "Film a kino", ico: "🎬", c: "#9d174d" },
@@ -12683,6 +12786,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         ["13:00", "vtentoden", "V tento den", "vera", 8, ""],
         ["15:00", "sachy", "Šachová škola", "ondrej", 15, ""],
         ["16:00", "mladez", "Mládež a média", "krystof", 12, ""],
+        ["17:00", "politika", "Politika a veřejná správa", "ondrej", 10, "domaci,zahranici"],
         ["17:30", "region", "Region", "adela", 10, "region"],
         ["18:30", "ekonomika", "Ekonomický souhrn", "ondrej", 8, "ekonomika"],
         ["19:00", "zpravy", "Hlavní zprávy", "tereza", 20, ""],
@@ -14161,7 +14265,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   function xn() {
     wn();
     var t = U.filter(function (t) {
-        return !dn || t.c === dn;
+        return dn ? t.c === dn : ntvDne(t);
       }).sort(function (t, e) {
         return t.h - e.h;
       }),
@@ -14239,7 +14343,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       } catch (t) {}
     } else {
       o("newsGrid").innerHTML =
-        '<p class="mut">V této rubrice zatím nic není. Zkuste jinou nebo zvolte „Vše“.</p>';
+        '<p class="mut">V této rubrice zatím nic není. Zkuste jinou nebo zvolte „Zprávy dne“.</p>';
       try {
         zn();
       } catch (t) {}
@@ -14248,7 +14352,9 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   function zn() {
     var t = o("nCar");
     if (t) {
-      var e = U.slice()
+      var e = U.filter(function (t) {
+          return t.brk || ntvDne(t);
+        })
         .sort(function (t, e) {
           return (e.brk ? 1 : 0) - (t.brk ? 1 : 0) || t.h - e.h;
         })
@@ -14276,12 +14382,12 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     var t = {},
       e = 0;
     (U.forEach(function (n) {
-      ((t[n.c] = (t[n.c] || 0) + 1), e++);
+      ((t[n.c] = (t[n.c] || 0) + 1), ntvDne(n) && e++);
     }),
       (o("catChips").innerHTML =
         '<button data-c=""' +
         (dn ? "" : ' class="on"') +
-        '>Vše <span class="mut small">' +
+        '>Zprávy dne <span class="mut small">' +
         e +
         "</span></button>" +
         Object.keys(G)
@@ -14434,6 +14540,30 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         bg: "linear-gradient(135deg,#dc2626,#7f1d1d)",
         host: "tereza",
         d: "Pět hlavních zpráv za minutu.",
+      },
+      {
+        id: "region",
+        n: "Region",
+        ico: "📍",
+        bg: "linear-gradient(135deg,#1f6f8b,#1f4fbf)",
+        host: "adela",
+        d: "Zprávy krajů, měst a místních výrobců.",
+      },
+      {
+        id: "politika",
+        n: "Politika a veřejná správa",
+        ico: "🏛",
+        bg: "linear-gradient(135deg,#1f4fbf,#0d2f57)",
+        host: "ondrej",
+        d: "Vláda, ministerstva, úřady a Evropa.",
+      },
+      {
+        id: "ekonomika",
+        n: "Ekonomický souhrn",
+        ico: "📈",
+        bg: "linear-gradient(135deg,#1d4f91,#0d2f57)",
+        host: "ondrej",
+        d: "Trhy, firmy a zajímavá statistika.",
       },
       {
         id: "pocasi",
@@ -14733,6 +14863,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   function Hn(t) {
     var e, n, o, a, r, i, s;
     if (On[t] && window.SACHY_DB) return Bn(t);
+    if (ntvTemata[t]) return ntvTema(t) || { items: Bt(), name: "Zprávy" };
     if (0 === t.indexOf("dlg-")) {
       var l = Sn.filter(function (e) {
         return e.id === t;
@@ -14773,11 +14904,19 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
           ];
         return (
           n
-            .slice()
-            /* nejvýš pět událostí: napřed ověřené a kulatá výročí, ve vysílání pak podle roku */
+            /* války, neštěstí a popravy jen když by jinak zbyly méně než tři události */
+            .filter(function (t, e, n) {
+              return (
+                (t[3] || 0) >= 0 ||
+                n.filter(function (t) {
+                  return (t[3] || 0) >= 0;
+                }).length < 3
+              );
+            })
+            /* nejvýš pět událostí: napřed kultura, věda, objevy, vítězství a oslavy (váha z tools/sestav.py), pak ověřené a kulatá výročí */
             .sort(function (e, n) {
               var o = function (e) {
-                return (e[2] ? 2 : 0) + ((t.getFullYear() - e[0]) % 10 == 0 ? 2 : (t.getFullYear() - e[0]) % 5 == 0 ? 1 : 0);
+                return 2 * (e[3] || 0) + (e[2] ? 1 : 0) + ((t.getFullYear() - e[0]) % 10 == 0 ? 2 : (t.getFullYear() - e[0]) % 5 == 0 ? 1 : 0);
               };
               return o(n) - o(e);
             })
@@ -14810,7 +14949,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         (i = "kultura"),
         (r = "sachy" === t ? "Šachová škola" : "Slavná partie"));
     } else if ("souhrn" === t || "titulky" === t) {
-      var h = U.slice().sort(function (t, e) {
+      var h = ntvZpravy().sort(function (t, e) {
           return t.h - e.h;
         }),
         p = {},
@@ -14965,7 +15104,9 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     );
   }
   function Rn() {
-    ((o("shows").innerHTML = Sn.map(function (t) {
+    ((o("shows").innerHTML = Sn.filter(function (t) {
+      return !ntvTemata[t.id] || ntvTema(t.id);   /* pořad bez dnešního obsahu se nenabízí */
+    }).map(function (t) {
       var e = SvgClip.persona(t.host);
       return (
         '<div class="show"><div class="art">' +
@@ -14978,6 +15119,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
             titulky: "domaci",
             hokej: "sport",
             ulice: "region",
+            politika: "domaci",
           }[t.id] || t.id,
           t.n,
           320,
@@ -15013,12 +15155,17 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
                 if (r && r[0])
                   return "Liberecký kraj: dnes " + Math.round(r[0].max) + "°, " + M(r[0].code) + ".";
               }
-              if ("souhrn" === t.id && U.length)
+              if (ntvTemata[t.id]) {
+                var q = ntvTema(t.id);
+                return q ? "Zpráv: " + (q.items.length - 1) + ". Na začátku: " + q.items[1].title : t.d;
+              }
+              if ("souhrn" === t.id && ntvZpravy().length)
                 return (
-                  U.length +
-                  " zpráv; nejnovější " +
+                  "Zpráv dne: " +
+                  ntvZpravy().length +
+                  "; nejnovější " +
                   hn(
-                    U.slice().sort(function (t, e) {
+                    ntvZpravy().sort(function (t, e) {
                       return t.h - e.h;
                     })[0].date,
                   ) +
@@ -15071,7 +15218,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     t.setHours(0, 0, 0, 0);
     var e = t.getTime() - 864e5 * Vn,
       n = e + 864e5;
-    return U.filter(function (t) {
+    return ntvZpravy().filter(function (t) {
       var o = t.date.getTime();
       return o >= e && o < n;
     }).sort(function (t, e) {
@@ -16196,6 +16343,8 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
                     src: n.src + (n.ai ? " · text přepsala AI podle zdroje" : n.odkaz ? " · titulek zdroje" : ""),
                     url: n.url || "",
                     host: n.host,
+                    druh: n.druh || "",
+                    vyd: n.vyd ? new Date(Date.now() - 1e3 * (t.now - n.vyd)) : null,
                     brk: n.brk,
                     reg: n.reg || "",
                     mt: n.mt ? "originálu" : "",
@@ -16255,7 +16404,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
               Rn();
             } catch (t) {}
             if (!Lt) {
-              var c = U[0];
+              var c = ntvZpravy()[0] || U[0];
               (zt && zt.stop(), (zt = new SvgClip(o("stage"), Dt(c).m(), {})).seek(0.5), re(Tt(c), c.title));
             }
           }
@@ -16353,7 +16502,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     setInterval(function () {
       Ct || Mo();
     }, 3e5),
-    (ho = U[0]),
+    (ho = ntvZpravy()[0] || U[0]),
     (zt = new SvgClip(
       o("stage"),
       tt({

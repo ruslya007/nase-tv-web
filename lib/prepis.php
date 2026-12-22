@@ -38,6 +38,10 @@ function px_firma_body($title, $text) { $n = 0; foreach ((array)(px_pravidla()['
 /* údaje o převzetí; starší zprávy ze zdrojů bez rozhodnutí = jen titulek a odkaz (už namluvené se nemění) */
 function px_info($it) { if (!empty($it['prepis'])) return $it['prepis'] + ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media'];
   if (empty($it['url']) || empty($it['auto']) || !empty($it['audio']) || !empty($it['video'])) return null; return ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media']; }
+/* 2.73: druh zdroje pro skladbu vysílání. „Zprávy dne“ berou jen media (redakce = vlastní zpráva ze studia); urad, firma a stat jdou do tematických pořadů.
+   Událost, o které vedle úřadu informuje i zpravodajské médium, je běžná zpráva. */
+function px_druh($it) { $src = (string)($it['src'] ?? ''); if (empty($it['auto'])) return 'redakce'; if (px_stat_zdroj('', $src)) return 'stat'; $t = $it['prepis']['trida'] ?? '';
+  if ($t === '' || $t === 'media') return $t === '' && preg_match('/^(Ministerstv|Úřad |ČHMÚ|Český hydromet|Krajský úřad|Magistrát)/u', $src) ? 'urad' : 'media'; return $t === 'urad' && !empty($it['prepis']['media']) ? 'media' : $t; }
 /* smí zpráva ven? */
 function px_ven($it, $idx, $rezim = null) { if (px_stat_zdroj('', (string)($it['src'] ?? '')) && !empty($it['auto'])) {   /* i starší statistiky, zařazené před tímto pravidlem */
     if (preg_match('/^(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)\s/u', (string)$it['title'], $m) && mktime(0, 0, 0, (int)$m[2], (int)$m[1], (int)$m[3]) < time() - 7 * 86400) return false; if (px_stat($it['prepis']['puv']['title'] ?? $it['title'], $it['prepis']['puv']['text'] ?? $it['text']) === '') return false; }

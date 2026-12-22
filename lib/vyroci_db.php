@@ -15,18 +15,27 @@ function vy_kmeny($t, $jen = false) { $o = []; preg_match_all('/[\p{L}]+/u', $t,
 function vy_shoda($text, $wiki) { $j = vy_kmeny($text, true); $w = vy_kmeny($wiki); if ($j) return (bool)array_intersect_key($j, $w); return count(array_intersect_key(vy_kmeny($text), $w)) >= 2; }
 /* řádky „1890 – událost“ ze stránky dne */
 function vy_radky($html) { $d = web_dom($html); $o = []; if (!$d) return $o; foreach ($d->getElementsByTagName('li') as $li) { $t = trim(preg_replace(['/\[\d+\]/u', '/\s+/u'], ['', ' '], $li->textContent)); if (preg_match('/^(\d{1,4})\s*[–—-]\s*(.{8,400})/u', $t, $m)) $o[] = [(int)$m[1], $m[2]]; } return $o; }
-function vy_over($md, $html = null) {
+/* „se narodil režisér Quentin Tarantino.“ → jméno osoby (jen v prvním pádě, tedy u narození) */
+function vy_osoba($t) { if (!preg_match('/narodil[ai]?\s+(.+)$/u', $t, $m)) return ''; $c = preg_replace('/(,|;|\s–).*$/u', '', rtrim($m[1], '.'));
+  return preg_match("/((?:\p{Lu}[\p{L}'’.-]*)(?: (?:\p{Lu}[\p{L}'’.-]*|de|von|van|da|di))+)$/u", $c, $m) && mb_strpos($c, ' a ') === false ? $m[1] : ''; }
+/* narození: 1 = datum souhlasí s heslem osoby, -1 = heslo uvádí jiné datum narození, 0 = nevíme */
+function vy_narozen($t, $r, $m, $d, $get) { $j = vy_osoba($t); if ($j === '') return 0; $u = 'https://cs.wikipedia.org/wiki/' . rawurlencode(str_replace(' ', '_', $j)); $h = (string)$get($u); if ($h === '') return 0;
+  $x = preg_replace('/(?:\s|&nbsp;|&#160;|\x{00A0})+/u', ' ', html_entity_decode(strip_tags($h), ENT_QUOTES, 'UTF-8')); if (mb_strpos($x, "$d. " . VY_MESICE[$m - 1] . " $r") !== false) return 1;
+  if (preg_match('/rozcestník|může být:/u', $x)) return 0;
+  return preg_match('/\((?:\*|narozen[aý]?)? ?\d{1,2}\. (?:' . implode('|', VY_MESICE) . ') \d{3,4}/u', mb_substr($x, 0, 6000)) ? -1 : 0; }
+function vy_over($md, $html = null, $get = null) { $cizi = $html !== null;
   [$m, $d] = array_map('intval', explode('-', $md)); if (!checkdate($m, $d, 2024)) return null;
   $u = 'https://cs.wikipedia.org/wiki/' . $d . '._' . rawurlencode(VY_MESIC_WIKI[$m - 1]);
   if ($html === null) { if (!robots_ok($u)) return null; $html = web_get($u); }
   $R = vy_radky($html); $f = vy_soubor($md);
   if (count($R) < 20) { $j = ['kdy' => time() - VY_PLATNOST + 86400, 'chyba' => 'stránku dne se nepodařilo přečíst']; wr($f, json_encode($j, JSON_UNESCAPED_UNICODE)); return $j; }   /* zítra znovu */
+  $get = $get ?? ($cizi ? function () { return ''; } : function ($a) { return robots_ok($a) ? web_get($a) : ''; }); $spatne = []; $do = microtime(true) + 6;   /* hesla osob jen v krátkém čase, hosting končí po 60 s */
   $rok = []; foreach ($R as [$r, $t]) $rok[$r][] = $t; $ano = []; $ne = []; $mame = [];
-  foreach (vy_den($md) as [$r, $t, $k]) { $ok = false; foreach ($rok[$r] ?? [] as $x) if (vy_shoda($t, $x)) { $ok = true; break; } $mame[$r] = 1; $kl = $r . '|' . mb_substr($t, 0, 25); if ($ok || $k) $ano[] = $kl; else $ne[] = $kl; }
+  foreach (vy_den($md) as [$r, $t, $k]) { $ok = false; foreach ($rok[$r] ?? [] as $x) if (vy_shoda($t, $x)) { $ok = true; break; } $mame[$r] = 1; $kl = $r . '|' . mb_substr($t, 0, 25); $v = $ok || $k || microtime(true) > $do ? 0 : vy_narozen($t, $r, $m, $d, $get); if ($ok || $k || $v === 1) $ano[] = $kl; elseif ($v === -1) $spatne[] = $kl; else $ne[] = $kl; }
   $nav = []; foreach ($R as [$r, $t]) if (!isset($mame[$r]) && count($nav) < 60) $nav[] = "$r – " . mb_substr($t, 0, 200);
-  $j = ['kdy' => time(), 'ano' => $ano, 'ne' => $ne, 'navrhy' => $nav]; wr($f, json_encode($j, JSON_UNESCAPED_UNICODE)); return $j; }
+  $j = ['kdy' => time(), 'ano' => $ano, 'ne' => $ne, 'spatne' => $spatne, 'navrhy' => $nav]; wr($f, json_encode($j, JSON_UNESCAPED_UNICODE)); return $j; }
 function vy_stav($md) { return json_decode((string)rd(vy_soubor($md)), true) ?: null; }
-/* co dnes nevysílat: neověřené, pokud zbudou aspoň tři ověřené */
-function vy_skryt($md) { $j = vy_stav($md); return $j && count($j['ano'] ?? []) >= 3 ? ($j['ne'] ?? []) : []; }
+/* co dnes nevysílat: vždy to, čemu zdroj odporuje; neověřené jen když zbude aspoň pět ověřených (chybí-li událost na stránce dne, neznamená to, že je špatně) */
+function vy_skryt($md) { $j = vy_stav($md); return $j ? array_merge($j['spatne'] ?? [], count($j['ano'] ?? []) >= 5 ? ($j['ne'] ?? []) : []) : []; }
 /* několik nejbližších neověřených dnů – volá autopilot */
 function vy_prubezne($kolik = 2) { $n = 0; for ($i = 0; $i < 366 && $n < $kolik; $i++) { $md = date('m-d', strtotime("+$i day 12:00")); $j = vy_stav($md); if ($j && time() - (int)$j['kdy'] < VY_PLATNOST) continue; vy_over($md); $n++; } return $n; }
