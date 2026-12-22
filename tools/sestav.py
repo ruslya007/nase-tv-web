@@ -2,6 +2,7 @@
 """Sestavení webu Naše TV ze zdrojů v src/ (čitelný kód) do nasazovaných souborů.
 src/index.html          -> index.html          (vložené <script> se minifikují)
 src/studio/index.php    -> studio/index.php
+src/panel/index.html    -> panel/index.html   (panel výstrah; mapu vytváří tools/mapa.py)
 src/assets/svgplayer.js -> assets/svgplayer.js (+ ?v=otisk do obou stránek)
 Použití: python3 tools/sestav.py   (potřebuje Node: npm i terser v adresáři tools/ nebo globálně)
 Volba --zdroj vytvoří src/ zpětně z nasazených souborů (formátování přes prettier)."""
@@ -20,7 +21,7 @@ def pretty(js):return run([tool('prettier'),'--parser','babel','--print-width','
 def mini(js):return run([tool('terser'),'-c','-m'],js).rstrip(';\n')+';' if js.strip() else js
 def each_script(html,fn):
     return SCRIPT.sub(lambda m:m[1]+(fn(m[2]) if m[2].strip() else m[2])+m[3],html)
-PAGES=['index.html','studio/index.php']
+PAGES=['index.html','studio/index.php','panel/index.html']
 def zdroj():
     for p in PAGES:
         s=(R/p).read_text(encoding='utf-8');o=R/'src'/p;o.parent.mkdir(parents=True,exist_ok=True)
@@ -71,6 +72,7 @@ def sestav():
     for p in PAGES:
         s=each_script((R/'src'/p).read_text(encoding='utf-8'),mini)
         s=re.sub(r'svgplayer\.js\?v=[0-9a-f]+','svgplayer.js?v='+hv,s);s=re.sub(r'vyroci\.js\?v=[0-9a-f]+','vyroci.js?v='+vy,s)
-        (R/p).write_text(s,encoding='utf-8');print(p,len(s.encode()),'B')
+        s=re.sub(r'mapa\.js\?v=[0-9a-f]+','mapa.js?v='+hashlib.md5((R/'assets/mapa.js').read_bytes()).hexdigest()[:8],s)
+        (R/p).parent.mkdir(exist_ok=True);(R/p).write_text(s,encoding='utf-8');print(p,len(s.encode()),'B')
     print('assets/svgplayer.js',len(sp.encode()),'B, v='+hv)
 if __name__=='__main__':zdroj() if '--zdroj' in sys.argv else sestav()
