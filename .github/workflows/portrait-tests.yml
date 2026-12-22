@@ -25,6 +25,7 @@ jobs:
       - run: python -m unittest discover -s vyroba/portal074-monitor -p test_historie262.py
 
       - run: node tools/test_usta.js
+      - run: node tools/test_zpravy.js
 
       - run: php tools/test_prepis.php
         if: runner.os == 'Linux'

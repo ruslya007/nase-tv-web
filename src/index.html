@@ -28,7 +28,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
 .svc .foot .lab,.svc .tk b{background:#2457B8!important;color:#fff!important}.svc .dots i.on{background:#2457B8!important}
 .svc .fs,.svc>button,.svc .badge.ai,.svc .aitag,.svc .live span,.svc .rkcap,.svc .cbcap{background:rgba(36,87,184,.82)!important;color:#fff!important}.svc .fs:hover,.svc>button:hover{background:#2457B8!important}
 .svc .bmp-tick{background:rgba(36,87,184,.55)!important}
-</style></head><body><div class="land" id="land" aria-hidden="true"></div><header class="site-top"><div class="wrap"><a class="site-brand" href="#zive"><span id="logo"></span><span id="stName">Naše TV</span></a><nav class="nav" id="nav"><a href="#zive" class="on">Živě</a><a href="#zpravy">Zprávy</a><a href="#porady">Pořady</a><a href="#zabava">Zábava</a><a href="#program">Program</a><a href="#tyden">Týden</a><a href="#pocasi">Počasí</a><a href="#moderatori">Moderátoři</a><a href="#podpora">Podpořte nás</a><a href="#charta">O nás a charta</a></nav><div class="tools"><button id="bBig" title="Větší písmo">A+</button> <button id="bDark" title="Světlý / modrý režim">◐</button> <button id="bT70" title="Přepnout vzhled: současný / retro-futuristický (70. léta)">🎛 Retro</button> <button class="donate" data-donate>♥ Přispět</button></div></div></header><div class="site-brk" id="brk" style="display:none"><div class="wrap"><b>MIMOŘÁDNĚ</b><span id="brkTxt"></span></div></div><div class="regbar"><div class="wrap"><button id="regBtn" type="button" aria-haspopup="dialog">📍 <span id="regName">Celé Česko</span> ▾</button><small id="regInfo">Zprávy a reklamy podle vašeho regionu.</small></div></div><div id="geoBar"><div class="wrap"><span id="geoTxt"></span><button class="pri" id="geoYes" type="button">Přepnout</button><button id="geoNo" type="button">Ne, nechat</button></div></div><main class="wrap"><div class="intro"><h1 id="introH">Dobrý den z Česka.</h1><p>Nezávislé zprávy, počasí a pořady z vašeho kraje i ze světa. Bez poplatků – vysílání platí diváci.</p><div class="mist" id="mist" aria-live="polite"></div></div><div id="regBanner" style="padding:8px 14px;border-radius:10px;color:#fff;margin:14px 0 -6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative;z-index:2"></div><section class="hero" id="zive"><div><div class="chsw" id="chSw" role="tablist" aria-label="Kanály"></div><div class="player"><div id="stage"></div><div id="capLine"><span id="capTxt"></span></div><div class="pctl" id="pctl"><button id="cPlay" type="button" title="Pauza / pokračovat" aria-label="Pauza nebo pokračovat">⏸</button><button id="cStop" type="button" title="Zastavit vysílání" aria-label="Zastavit">■</button><button id="cCC" type="button" title="Titulky" aria-pressed="false">CC</button><button id="cSnd" type="button" title="Komentář (hlas) – zapnout / vypnout" aria-label="Komentář">🎙</button><button id="cVid" type="button" title="Přepnout: hotové video / animovaná verze" aria-pressed="true" aria-label="Video nebo animace">🎬 Video</button><button id="cArena" type="button" title="Zvuky haly (píšťalka, siréna, diváci, puk) – zapnout / vypnout" aria-label="Zvuky haly">🏟</button><button id="cVox" type="button" title="Nastavení hlasu" aria-label="Nastavení hlasu">🗣</button><button id="cQuad" type="button" title="Režim 4 okna" aria-label="Čtyři okna">▦</button></div><div class="cover" id="cover"><div class="big">Naše TV – živé vysílání</div><div>Zprávy, počasí a pořady. Nezávisle, bez poplatků, z příspěvků diváků.</div><button id="bWatch">▶ Sledovat živě</button><div class="small" style="opacity:.85">Se zvukem – hlas moderátora a hudba znělek. Ztlumit jde tlačítkem 🔊 v obraze.</div></div></div><div class="livebar"><span class="pill" id="joinNote" style="display:none"></span><span class="pill"><span class="livedot"></span> ŽIVĚ · <span id="viewers">–</span> sleduje</span> <span class="pill" id="nowPill">Program se připravuje</span> <span style="flex:1"></span> <button class="btn" id="bVoice">🎙 Komentář zapnutý</button><button class="btn" id="bArena" title="Píšťalka, siréna gólu, diváci a zvuk puku – nezávisle na komentáři">🏟 Zvuky haly zapnuté</button><select class="btn" id="vLang" title="Jazyk zpráv (strojový překlad)" style="display:none"><option value="cs">Čeština</option></select> <label class="pill" style="cursor:pointer"><input type="checkbox" id="showLbl" checked="checked"> označení zpráv</label></div></div><aside class="side"><div class="card"><h3>Právě moderuje</h3><div class="now"><div class="ava" id="nowAva"></div><div><b id="nowHost">–</b><div class="small mut" id="nowRole"></div><div class="small mut">virtuální moderátor/ka · AI</div></div></div></div><div class="card sched"><h3>Dnes ve vysílání</h3><ul id="schedShort"></ul><a class="small" href="#program">Celý program →</a></div><div class="card"><h3>Stanici platí diváci</h3><div class="bar"><i id="budBar"></i></div><div class="small" style="margin-top:6px"><b id="budPct"></b> nákladů pokryto · <span id="budDon"></span> přispěvatelů</div><button class="btn acc" style="margin-top:8px;width:100%" data-donate>♥ Přispět na provoz</button></div></aside></section><div class="demo quiet">Ukázka veřejné stránky stanice. Zprávy a čísla jsou ukázková data; moderátoři jsou virtuální postavy vytvořené počítačem. Ve skutečném provozu stránka zobrazuje jen obsah schválený redakcí.</div><section id="zpravy"><div id="nCar" class="ncar" aria-label="Nejnovější zprávy"></div><div class="sh"><h2>Zprávy</h2><span class="sp"></span><div class="chips" id="catChips"></div></div><div class="grid" id="newsGrid"></div><p class="small mut" style="margin-top:10px">Každá zpráva má označení účelu a míry sporu podle <a href="charta/">charty</a>. U převzatých zpráv vždy uvádíme zdroj a odkaz na originál – <a href="charta/prevzate-zpravy.html">jak s nimi zacházíme</a>.</p></section><section id="porady"><div class="sh"><h2>Pořady na vyžádání</h2><span class="sp"></span><span class="mut small">Spustí se v přehrávači nahoře</span></div><div class="shows" id="shows"></div><div class="card" id="archDay" style="margin-top:14px"><div class="sh" style="margin:0 0 8px"><h3 style="font-size:1.3em;margin:0">Zpětný přehled zpráv</h3><span class="sp"></span><span class="chips"><button class="on" data-d="0" type="button">Dnes</button><button data-d="1" type="button">Včera</button></span></div><div class="small mut" id="archInfo"></div><ul class="wklist" id="archList"></ul><button class="btn pri" id="archPlay" type="button">▶ Přehrát celý přehled</button></div></section><section id="zabava"><div class="sh"><h2>Animace, filmy a zábava</h2><span class="sp"></span><span class="nlbl" style="background:#6d28d9">ukázková sekce · vymyšlené postavy · AI</span></div><p class="mut small" style="margin:0 0 10px">Animované postavy Miki a Pepa jsou původní, vymyšlené a vždy označené jako AI. Obsah je zatím ukázkový. Cizí filmy a seriály vysílat nebudeme bez licence – jen vlastní tvorbu, volná díla a díla s výslovným svolením.</p><h3 style="margin:10px 0 6px">Animace</h3><div class="shows" id="tAnim"></div><h3 style="margin:16px 0 6px">Filmy a seriály</h3><div class="shows" id="tFilm"></div><h3 style="margin:16px 0 6px">Zábava</h3><div class="shows" id="tFun"></div></section><div class="two"><section id="program" style="margin-top:0"><div class="card sched"><h3 style="font-size:1.3em">Program dne</h3><ul id="schedFull"></ul></div></section><section id="pocasi" style="margin-top:0"><div class="card"><div class="sh" style="margin:0"><h3 style="font-size:1.3em;margin:0">Počasí</h3><span class="sp"></span><select id="wxReg" class="btn" style="padding:6px"></select></div><div class="wx" id="wx"></div><div class="small mut" style="margin-top:8px" id="wxNote"></div><button class="btn pri" style="margin-top:10px" id="wxPlay">▶ Předpověď s moderátorkou</button></div></section></div><section id="tyden"><div class="sh"><h2>Týdenní program</h2><span class="sp"></span><span class="nlbl" style="background:#334155" title="Nástěnku zveřejňuje redakce podle charty">nástěnka · nejdřív pro registrované, později veřejně</span></div><div class="wdays" id="wkTabs"></div><div class="card"><div class="mut small" id="wkProf"></div><ul class="wklist" id="wkList"></ul></div></section><section id="moderatori"><div class="sh"><h2>Naši moderátoři</h2><span class="sp"></span><span class="mut small">Virtuální postavy – vždy označené, nikdy nepředstírají skutečné lidi</span></div><div class="hosts" id="hosts"></div></section><section id="podpora"><div class="two"><div class="card"><h3 style="font-size:1.3em">Stanici platí diváci, ne poplatky</h3><p>Naše TV nemá povinné poplatky ani majitele, který by rozhodoval o obsahu. Žijeme jen z dobrovolných příspěvků. Ukazujeme skutečné náklady provozu a kolik se od diváků vybralo. Zatím jsme na začátku.</p><div class="kp"><div><span class="small mut">Náklady / cíl</span><b id="kNeed"></b></div><div><span class="small mut">Vybráno</span><b id="kHave"></b></div><div><span class="small mut">Chybí</span><b id="kMiss"></b></div></div><div class="bar"><i id="budBar2"></i></div><p class="small mut">Jeden dárce může pokrýt nejvýše 5 % rozpočtu. Dárce nad 10 000 Kč měsíčně zveřejňujeme.</p><button class="btn acc" data-donate>♥ Přispět</button></div><div class="card"><h3>Na co jsme zatím vydali</h3><ul class="plain" id="costList"></ul><h3 style="margin-top:16px">Poslední příspěvky od diváků</h3><ul class="plain" id="donList"></ul><h3 style="margin-top:16px">Staňte se dobrovolným korespondentem</h3><p class="small">Posílejte zprávy a videa ze svého okolí. Každý příspěvek projde redakční kontrolou a vysílá se s vaším jménem.</p><button class="btn" id="bKor">Chci být korespondentem</button></div></div></section><section id="charta"><div class="card"><div class="sh" style="margin-bottom:6px"><h2>O nás a charta</h2></div><p>Naše TV je nezávislá veřejná stanice. Vysíláme zprávy z ověřených zdrojů, pořady pro všechny generace a vždy říkáme, odkud informace pochází a jak ji máte číst.</p><ol class="charter"><li><b>Pravdivost a zdroje.</b> Každá zpráva uvádí zdroj; tvrzení stran oddělujeme od faktů.</li><li><b>Označení obsahu.</b> Účel zprávy (informační, varování, propagační sdělení, názor…) a míru sporu vidíte vždy u zprávy i ve vysílání.</li><li><b>Umělá inteligence otevřeně.</b> Moderátoři i hlas jsou syntetické a vždy tak označené. Překlady ze zahraničí nesou štítek „strojový překlad“.</li><li><b>Státní média a cenzura.</b> Zprávy státních médií cizích vlád označujeme a uvádíme s druhou stranou. Média zakázaná v EU nepřebíráme.</li><li><b>Reklama.</b> Vždy označená, nikdy hned po tragické zprávě, bez hazardu, alkoholu, léků na předpis a politické reklamy.</li><li><b>Nezávislé financování.</b> Žádný dárce nesmí pokrýt víc než 5 % rozpočtu.</li></ol><p><a class="btn pri" href="charta/">Celá charta (samostatná stránka)</a> <a class="btn" href="charta/Charta-Nase-TV.pdf" download>Stáhnout PDF</a> <a class="btn" href="charta/Charta-Nase-TV.docx" download>Stáhnout Word</a></p><h3>Označení zpráv</h3><div id="legend"></div></div></section></main><footer><div class="wrap cols"><div><b style="color:#fff;font-size:1.1em" id="ftName">Naše TV</b><p>Nezávislé veřejné vysílání financované diváky.</p></div><div><b style="color:#fff">Transparentnost</b><p>Rozpočet a dárci · <a href="zdroje/" style="color:inherit">Registr zdrojů</a> · <a href="charta/" style="color:inherit">Charta</a> · <a href="svedomi/" style="color:inherit">Počítadlo svědomí</a> · <a href="reklama/" style="color:inherit">Reklama ve vysílání</a> · <a href="#" id="privLink" style="color:inherit">Cookies a soukromí</a></p></div><div><b style="color:#fff">Technologie</b><p>Hlas a obraz vznikají na vlastním serveru, bez cizích služeb. Moderátoři jsou virtuální postavy.</p></div><div><b style="color:#fff">Počítadlo</b><p id="counter" title="Anonymní vlastní počítadlo bez cookies a IP adres">Právě na webu <b id="cOn">–</b> · dnes <b id="cDay">–</b> návštěv · celkem <b id="cTot">–</b><br><span style="opacity:.75;font-size:.85em">Návštěva = načtení stránky. Počítáme anonymně, nic neukládáme do vašeho zařízení.</span></p></div><div><b style="color:#fff">Kontakt</b><p>Česko · <a href="reklama/" style="color:inherit">objednat reklamu</a></p></div></div></footer><div id="cBar" role="dialog" aria-label="Cookies a region"><div class="wrap"><p><b>Vysíláme podle vašeho regionu.</b> Se souhlasem si zapamatujeme volbu regionu a jazyka v cookie na vašem zařízení a započítáme anonymní statistiku (jen region, bez IP adresy a bez sledování). Region můžeme odhadnout z IP adresy a při další návštěvě (nejvýš jednou za 12 hodin) zkontrolovat, jestli jste jinde, a nabídnout přepnutí. IP se pošle jen službě ipwho.is a nikde se neukládá. Bez souhlasu vysíláme pro celé Česko a nic neukládáme. <a href="#" id="privLink2">Podrobnosti</a></p><button class="pri" id="cYesGeo" type="button">Souhlasím, hlídat region podle IP</button><button id="cYes" type="button">Souhlasím, vyberu sám</button><button id="cNo" type="button">Jen nezbytné</button></div></div><div id="quad" aria-label="Vysílání ve čtyřech oknech"><button id="qX" type="button">✕ Zavřít (Esc)</button><div class="qp q1" id="q1"></div><div class="qp q2"><div id="qHost"></div><div id="qTxt"></div></div><div class="qp q3"><h4>Právě a dál</h4><ol id="qList"></ol></div><div class="qp q4"><div id="qClock"></div><div id="qDate"></div><div id="qReg"></div><div class="mist" id="qMist"></div><div id="qAd" class="mut small" style="margin-top:8px"></div></div></div><div class="modal" id="mVox"><div class="box"><button class="x" data-close>×</button><h3 style="margin:0 0 6px">Hlas moderátorů</h3><p class="mut small" style="margin:0 0 8px">Hlasy v prohlížeči se liší podle zařízení. V Edge na počítači bývají nejlepší hlasy „Natural“ (Vlasta, Antonín). Na telefonu platí systémové hlasy.</p><label>Ženský hlas <select id="voxF"></select></label><br><label>Mužský hlas <select id="voxM"></select></label><p><button id="voxTest" type="button">▶ Vyzkoušet</button> <span id="voxInfo" class="mut small"></span></p></div></div><div class="modal" id="mReg"><div class="box" id="regBox"><button class="x" data-close>×</button><h3 style="margin:0 0 4px">Odkud sledujete?</h3><div id="regBody"></div></div></div><div class="modal" id="mPriv"><div class="box"><button class="x" data-close>×</button><h3>Cookies a soukromí</h3><p><b>Nezbytné:</b> stránka funguje i bez ukládání čehokoli. Bez souhlasu nic neukládáme a vysíláme pro celé Česko.</p><p><b>Se souhlasem</b> ukládáme do vašeho zařízení dvě cookie: <code>ntv_souhlas</code> (že jste souhlasili) a <code>ntv_region</code> (vámi zvolený region), na 180 dní, jen pro tuto stránku. Stejný souhlas platí pro uložení vašich voleb (jazyk, tmavý režim, velikost písma) v zařízení.</p><p><b>Statistika:</b> po souhlasu započítáme pouze to, který region jste zvolili (např. „Liberecký kraj“, „Čech ve Francii“). Neukládáme IP adresu, nesledujeme vás mezi stránkami a nepředáváme nic reklamním sítím.</p><p><b>Odhad polohy:</b> pokud zvolíte „hlídat region podle IP“, uložíme cookie <code>ntv_geo</code> a při návštěvě (nejvýš jednou za 12 hodin, čas drží cookie <code>ntv_geot</code>) odešleme vaši IP adresu službě ipwho.is, která vrátí zemi a kraj. Pokud se liší od vaší volby, nabídneme přepnutí. Odmítnutí nabídky si pamatuje cookie <code>ntv_geoign</code> (30 dní). U nás se IP neukládá. Zařízení nijak neidentifikujeme ani nesledujeme.</p><p>Při odmítnutí uložíme jen cookie <code>ntv_souhlas=ne</code>, aby se lišta neukazovala pořád.</p><p><b>Změna nebo zrušení:</b> souhlas můžete kdykoli odvolat tlačítkem níže – cookie se smažou.</p><p><button id="privOff" type="button">Odvolat souhlas a smazat cookie</button></p></div></div><div class="modal" id="mNews"><div class="box"><button class="x" data-close>×</button><div id="newsBody"></div></div></div><div class="modal" id="mHost"><div class="box"><button class="x" data-close>×</button><div id="hostBody"></div></div></div><div class="modal" id="mDon"><div class="box"><button class="x" data-close>×</button><h2>Přispět na provoz</h2><p class="mut">Příjem příspěvků se připravuje: platební brána zatím není napojená, proto se přes toto okno nic neodešle ani nestrhne.</p><div class="amts" id="amts"><button>100 Kč</button><button class="on">200 Kč</button><button>500 Kč</button><button>1 000 Kč</button></div><label><input type="radio" name="fr" checked="checked"> Měsíčně</label> &nbsp; <label><input type="radio" name="fr"> Jednorázově</label><div id="donMsg" class="demo" style="display:none;margin-top:10px"></div><div style="margin-top:14px"><button class="btn acc" id="donGo">Pokračovat k platbě</button></div></div></div><div class="modal" id="mKor"><div class="box"><button class="x" data-close>×</button><h2>Dobrovolný korespondent</h2><p>Registrace korespondentů je v přípravě. Budete moci posílat text, fotografie a video ze svého okolí; redakce vše ověří a ve vysílání uvede vaše jméno.</p><p class="mut small">V administraci stanice už funguje prototyp registrace a moderace příspěvků.</p></div></div><script src="api/moderatori.php"></script><script src="assets/svgplayer.js?v=af8d4971"></script><script>
+</style></head><body><div class="land" id="land" aria-hidden="true"></div><header class="site-top"><div class="wrap"><a class="site-brand" href="#zive"><span id="logo"></span><span id="stName">Naše TV</span></a><nav class="nav" id="nav"><a href="#zive" class="on">Živě</a><a href="#zpravy">Zprávy</a><a href="#porady">Pořady</a><a href="#zabava">Zábava</a><a href="#program">Program</a><a href="#tyden">Týden</a><a href="#pocasi">Počasí</a><a href="#moderatori">Moderátoři</a><a href="#podpora">Podpořte nás</a><a href="#charta">O nás a charta</a></nav><div class="tools"><button id="bBig" title="Větší písmo">A+</button> <button id="bDark" title="Světlý / modrý režim">◐</button> <button id="bT70" title="Přepnout vzhled: současný / retro-futuristický (70. léta)">🎛 Retro</button> <button class="donate" data-donate>♥ Přispět</button></div></div></header><div class="site-brk" id="brk" style="display:none"><div class="wrap"><b>MIMOŘÁDNĚ</b><span id="brkTxt"></span></div></div><div class="regbar"><div class="wrap"><button id="regBtn" type="button" aria-haspopup="dialog">📍 <span id="regName">Celé Česko</span> ▾</button><small id="regInfo">Zprávy a reklamy podle vašeho regionu.</small></div></div><div id="geoBar"><div class="wrap"><span id="geoTxt"></span><button class="pri" id="geoYes" type="button">Přepnout</button><button id="geoNo" type="button">Ne, nechat</button></div></div><main class="wrap"><div class="intro"><h1 id="introH">Dobrý den z Česka.</h1><p>Nezávislé zprávy, počasí a pořady z vašeho kraje i ze světa. Bez poplatků – vysílání platí diváci.</p><div class="mist" id="mist" aria-live="polite"></div></div><div id="regBanner" style="padding:8px 14px;border-radius:10px;color:#fff;margin:14px 0 -6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:relative;z-index:2"></div><section class="hero" id="zive"><div><div class="chsw" id="chSw" role="tablist" aria-label="Kanály"></div><div class="player"><div id="stage"></div><div id="capLine"><span id="capTxt"></span></div><div class="pctl" id="pctl"><button id="cPlay" type="button" title="Pauza / pokračovat" aria-label="Pauza nebo pokračovat">⏸</button><button id="cStop" type="button" title="Zastavit vysílání" aria-label="Zastavit">■</button><button id="cCC" type="button" title="Titulky" aria-pressed="false">CC</button><button id="cSnd" type="button" title="Komentář (hlas) – zapnout / vypnout" aria-label="Komentář">🎙</button><button id="cVid" type="button" title="Přepnout: hotové video / animovaná verze" aria-pressed="true" aria-label="Video nebo animace">🎬 Video</button><button id="cArena" type="button" title="Zvuky haly (píšťalka, siréna, diváci, puk) – zapnout / vypnout" aria-label="Zvuky haly">🏟</button><button id="cVox" type="button" title="Nastavení hlasu" aria-label="Nastavení hlasu">🗣</button><button id="cQuad" type="button" title="Režim 4 okna" aria-label="Čtyři okna">▦</button></div><div class="cover" id="cover"><div class="big">Naše TV – živé vysílání</div><div>Zprávy, počasí a pořady. Nezávisle, bez poplatků, z příspěvků diváků.</div><button id="bWatch">▶ Sledovat živě</button><div class="small" style="opacity:.85">Se zvukem – hlas moderátora a hudba znělek. Ztlumit jde tlačítkem 🔊 v obraze.</div></div></div><div class="livebar"><span class="pill" id="joinNote" style="display:none"></span><span class="pill"><span class="livedot"></span> ŽIVĚ · <span id="viewers">–</span> sleduje</span> <span class="pill" id="nowPill">Program se připravuje</span> <span style="flex:1"></span> <button class="btn" id="bVoice">🎙 Komentář zapnutý</button><button class="btn" id="bArena" title="Píšťalka, siréna gólu, diváci a zvuk puku – nezávisle na komentáři">🏟 Zvuky haly zapnuté</button><select class="btn" id="vLang" title="Jazyk zpráv (strojový překlad)" style="display:none"><option value="cs">Čeština</option></select> <label class="pill" style="cursor:pointer"><input type="checkbox" id="showLbl" checked="checked"> označení zpráv</label></div></div><aside class="side"><div class="card"><h3>Právě moderuje</h3><div class="now"><div class="ava" id="nowAva"></div><div><b id="nowHost">–</b><div class="small mut" id="nowRole"></div><div class="small mut">virtuální moderátor/ka · AI</div></div></div></div><div class="card sched"><h3>Dnes ve vysílání</h3><ul id="schedShort"></ul><a class="small" href="#program">Celý program →</a></div><div class="card"><h3>Stanici platí diváci</h3><div class="bar"><i id="budBar"></i></div><div class="small" style="margin-top:6px"><b id="budPct"></b> nákladů pokryto · <span id="budDon"></span> přispěvatelů</div><button class="btn acc" style="margin-top:8px;width:100%" data-donate>♥ Přispět na provoz</button></div></aside></section><div class="demo quiet">Ukázka veřejné stránky stanice. Zprávy a čísla jsou ukázková data; moderátoři jsou virtuální postavy vytvořené počítačem. Ve skutečném provozu stránka zobrazuje jen obsah schválený redakcí.</div><section id="zpravy"><div id="nCar" class="ncar" aria-label="Nejnovější zprávy"></div><div class="sh"><h2>Zprávy</h2><span class="sp"></span><div class="chips" id="catChips"></div></div><div class="grid" id="newsGrid"></div><p class="small mut" style="margin-top:10px">Každá zpráva má označení účelu a míry sporu podle <a href="charta/">charty</a>. U převzatých zpráv vždy uvádíme zdroj a odkaz na originál – <a href="charta/prevzate-zpravy.html">jak s nimi zacházíme</a>.</p></section><section id="porady"><div class="sh"><h2>Pořady na vyžádání</h2><span class="sp"></span><span class="mut small">Spustí se v přehrávači nahoře</span></div><div class="shows" id="shows"></div><div class="card" id="archDay" style="margin-top:14px"><div class="sh" style="margin:0 0 8px"><h3 style="font-size:1.3em;margin:0">Zpětný přehled zpráv</h3><span class="sp"></span><span class="chips"><button class="on" data-d="0" type="button">Dnes</button><button data-d="1" type="button">Včera</button></span></div><div class="small mut" id="archInfo"></div><ul class="wklist" id="archList"></ul><button class="btn pri" id="archPlay" type="button">▶ Přehrát celý přehled</button></div></section><section id="zabava"><div class="sh"><h2>Animace, filmy a zábava</h2><span class="sp"></span><span class="nlbl" style="background:#6d28d9">ukázková sekce · vymyšlené postavy · AI</span></div><p class="mut small" style="margin:0 0 10px">Animované postavy Miki a Pepa jsou původní, vymyšlené a vždy označené jako AI. Obsah je zatím ukázkový. Cizí filmy a seriály vysílat nebudeme bez licence – jen vlastní tvorbu, volná díla a díla s výslovným svolením.</p><h3 style="margin:10px 0 6px">Animace</h3><div class="shows" id="tAnim"></div><h3 style="margin:16px 0 6px">Filmy a seriály</h3><div class="shows" id="tFilm"></div><h3 style="margin:16px 0 6px">Zábava</h3><div class="shows" id="tFun"></div></section><div class="two"><section id="program" style="margin-top:0"><div class="card sched"><h3 style="font-size:1.3em">Program dne</h3><ul id="schedFull"></ul></div></section><section id="pocasi" style="margin-top:0"><div class="card"><div class="sh" style="margin:0"><h3 style="font-size:1.3em;margin:0">Počasí</h3><span class="sp"></span><select id="wxReg" class="btn" style="padding:6px"></select></div><div class="wx" id="wx"></div><div class="small mut" style="margin-top:8px" id="wxNote"></div><button class="btn pri" style="margin-top:10px" id="wxPlay">▶ Předpověď s moderátorkou</button></div></section></div><section id="tyden"><div class="sh"><h2>Týdenní program</h2><span class="sp"></span><span class="nlbl" style="background:#334155" title="Nástěnku zveřejňuje redakce podle charty">nástěnka · nejdřív pro registrované, později veřejně</span></div><div class="wdays" id="wkTabs"></div><div class="card"><div class="mut small" id="wkProf"></div><ul class="wklist" id="wkList"></ul></div></section><section id="moderatori"><div class="sh"><h2>Naši moderátoři</h2><span class="sp"></span><span class="mut small">Virtuální postavy – vždy označené, nikdy nepředstírají skutečné lidi</span></div><div class="hosts" id="hosts"></div></section><section id="podpora"><div class="two"><div class="card"><h3 style="font-size:1.3em">Stanici platí diváci, ne poplatky</h3><p>Naše TV nemá povinné poplatky ani majitele, který by rozhodoval o obsahu. Žijeme jen z dobrovolných příspěvků. Ukazujeme skutečné náklady provozu a kolik se od diváků vybralo. Zatím jsme na začátku.</p><div class="kp"><div><span class="small mut">Náklady / cíl</span><b id="kNeed"></b></div><div><span class="small mut">Vybráno</span><b id="kHave"></b></div><div><span class="small mut">Chybí</span><b id="kMiss"></b></div></div><div class="bar"><i id="budBar2"></i></div><p class="small mut">Jeden dárce může pokrýt nejvýše 5 % rozpočtu. Dárce nad 10 000 Kč měsíčně zveřejňujeme.</p><button class="btn acc" data-donate>♥ Přispět</button></div><div class="card"><h3>Na co jsme zatím vydali</h3><ul class="plain" id="costList"></ul><h3 style="margin-top:16px">Poslední příspěvky od diváků</h3><ul class="plain" id="donList"></ul><h3 style="margin-top:16px">Staňte se dobrovolným korespondentem</h3><p class="small">Posílejte zprávy a videa ze svého okolí. Každý příspěvek projde redakční kontrolou a vysílá se s vaším jménem.</p><button class="btn" id="bKor">Chci být korespondentem</button></div></div></section><section id="charta"><div class="card"><div class="sh" style="margin-bottom:6px"><h2>O nás a charta</h2></div><p>Naše TV je nezávislá veřejná stanice. Vysíláme zprávy z ověřených zdrojů, pořady pro všechny generace a vždy říkáme, odkud informace pochází a jak ji máte číst.</p><ol class="charter"><li><b>Pravdivost a zdroje.</b> Každá zpráva uvádí zdroj; tvrzení stran oddělujeme od faktů.</li><li><b>Označení obsahu.</b> Účel zprávy (informační, varování, propagační sdělení, názor…) a míru sporu vidíte vždy u zprávy i ve vysílání.</li><li><b>Umělá inteligence otevřeně.</b> Moderátoři i hlas jsou syntetické a vždy tak označené. Překlady ze zahraničí nesou štítek „strojový překlad“.</li><li><b>Státní média a cenzura.</b> Zprávy státních médií cizích vlád označujeme a uvádíme s druhou stranou. Média zakázaná v EU nepřebíráme.</li><li><b>Reklama.</b> Vždy označená, nikdy hned po tragické zprávě, bez hazardu, alkoholu, léků na předpis a politické reklamy.</li><li><b>Nezávislé financování.</b> Žádný dárce nesmí pokrýt víc než 5 % rozpočtu.</li></ol><p><a class="btn pri" href="charta/">Celá charta (samostatná stránka)</a> <a class="btn" href="charta/Charta-Nase-TV.pdf" download>Stáhnout PDF</a> <a class="btn" href="charta/Charta-Nase-TV.docx" download>Stáhnout Word</a></p><h3>Označení zpráv</h3><div id="legend"></div></div></section></main><footer><div class="wrap cols"><div><b style="color:#fff;font-size:1.1em" id="ftName">Naše TV</b><p>Nezávislé veřejné vysílání financované diváky.</p></div><div><b style="color:#fff">Transparentnost</b><p>Rozpočet a dárci · <a href="zdroje/" style="color:inherit">Registr zdrojů</a> · <a href="charta/" style="color:inherit">Charta</a> · <a href="svedomi/" style="color:inherit">Počítadlo svědomí</a> · <a href="reklama/" style="color:inherit">Reklama ve vysílání</a> · <a href="#" id="privLink" style="color:inherit">Cookies a soukromí</a></p></div><div><b style="color:#fff">Technologie</b><p>Hlas a obraz vznikají na vlastním serveru, bez cizích služeb. Moderátoři jsou virtuální postavy.</p></div><div><b style="color:#fff">Počítadlo</b><p id="counter" title="Anonymní vlastní počítadlo bez cookies a IP adres">Právě na webu <b id="cOn">–</b> · dnes <b id="cDay">–</b> návštěv · celkem <b id="cTot">–</b><br><span style="opacity:.75;font-size:.85em">Návštěva = načtení stránky. Počítáme anonymně, nic neukládáme do vašeho zařízení.</span></p></div><div><b style="color:#fff">Kontakt</b><p>Česko · <a href="reklama/" style="color:inherit">objednat reklamu</a></p></div></div></footer><div id="cBar" role="dialog" aria-label="Cookies a region"><div class="wrap"><p><b>Vysíláme podle vašeho regionu.</b> Se souhlasem si zapamatujeme volbu regionu a jazyka v cookie na vašem zařízení a započítáme anonymní statistiku (jen region, bez IP adresy a bez sledování). Region můžeme odhadnout z IP adresy a při další návštěvě (nejvýš jednou za 12 hodin) zkontrolovat, jestli jste jinde, a nabídnout přepnutí. IP se pošle jen službě ipwho.is a nikde se neukládá. Bez souhlasu vysíláme pro celé Česko a nic neukládáme. <a href="#" id="privLink2">Podrobnosti</a></p><button class="pri" id="cYesGeo" type="button">Souhlasím, hlídat region podle IP</button><button id="cYes" type="button">Souhlasím, vyberu sám</button><button id="cNo" type="button">Jen nezbytné</button></div></div><div id="quad" aria-label="Vysílání ve čtyřech oknech"><button id="qX" type="button">✕ Zavřít (Esc)</button><div class="qp q1" id="q1"></div><div class="qp q2"><div id="qHost"></div><div id="qTxt"></div></div><div class="qp q3"><h4>Právě a dál</h4><ol id="qList"></ol></div><div class="qp q4"><div id="qClock"></div><div id="qDate"></div><div id="qReg"></div><div class="mist" id="qMist"></div><div id="qAd" class="mut small" style="margin-top:8px"></div></div></div><div class="modal" id="mVox"><div class="box"><button class="x" data-close>×</button><h3 style="margin:0 0 6px">Hlas moderátorů</h3><p class="mut small" style="margin:0 0 8px">Hlasy v prohlížeči se liší podle zařízení. V Edge na počítači bývají nejlepší hlasy „Natural“ (Vlasta, Antonín). Na telefonu platí systémové hlasy.</p><label>Ženský hlas <select id="voxF"></select></label><br><label>Mužský hlas <select id="voxM"></select></label><p><button id="voxTest" type="button">▶ Vyzkoušet</button> <span id="voxInfo" class="mut small"></span></p></div></div><div class="modal" id="mReg"><div class="box" id="regBox"><button class="x" data-close>×</button><h3 style="margin:0 0 4px">Odkud sledujete?</h3><div id="regBody"></div></div></div><div class="modal" id="mPriv"><div class="box"><button class="x" data-close>×</button><h3>Cookies a soukromí</h3><p><b>Nezbytné:</b> stránka funguje i bez ukládání čehokoli. Bez souhlasu nic neukládáme a vysíláme pro celé Česko.</p><p><b>Se souhlasem</b> ukládáme do vašeho zařízení dvě cookie: <code>ntv_souhlas</code> (že jste souhlasili) a <code>ntv_region</code> (vámi zvolený region), na 180 dní, jen pro tuto stránku. Stejný souhlas platí pro uložení vašich voleb (jazyk, tmavý režim, velikost písma) v zařízení.</p><p><b>Statistika:</b> po souhlasu započítáme pouze to, který region jste zvolili (např. „Liberecký kraj“, „Čech ve Francii“). Neukládáme IP adresu, nesledujeme vás mezi stránkami a nepředáváme nic reklamním sítím.</p><p><b>Odhad polohy:</b> pokud zvolíte „hlídat region podle IP“, uložíme cookie <code>ntv_geo</code> a při návštěvě (nejvýš jednou za 12 hodin, čas drží cookie <code>ntv_geot</code>) odešleme vaši IP adresu službě ipwho.is, která vrátí zemi a kraj. Pokud se liší od vaší volby, nabídneme přepnutí. Odmítnutí nabídky si pamatuje cookie <code>ntv_geoign</code> (30 dní). U nás se IP neukládá. Zařízení nijak neidentifikujeme ani nesledujeme.</p><p>Při odmítnutí uložíme jen cookie <code>ntv_souhlas=ne</code>, aby se lišta neukazovala pořád.</p><p><b>Změna nebo zrušení:</b> souhlas můžete kdykoli odvolat tlačítkem níže – cookie se smažou.</p><p><button id="privOff" type="button">Odvolat souhlas a smazat cookie</button></p></div></div><div class="modal" id="mNews"><div class="box"><button class="x" data-close>×</button><div id="newsBody"></div></div></div><div class="modal" id="mHost"><div class="box"><button class="x" data-close>×</button><div id="hostBody"></div></div></div><div class="modal" id="mDon"><div class="box"><button class="x" data-close>×</button><h2>Přispět na provoz</h2><p class="mut">Příjem příspěvků se připravuje: platební brána zatím není napojená, proto se přes toto okno nic neodešle ani nestrhne.</p><div class="amts" id="amts"><button>100 Kč</button><button class="on">200 Kč</button><button>500 Kč</button><button>1 000 Kč</button></div><label><input type="radio" name="fr" checked="checked"> Měsíčně</label> &nbsp; <label><input type="radio" name="fr"> Jednorázově</label><div id="donMsg" class="demo" style="display:none;margin-top:10px"></div><div style="margin-top:14px"><button class="btn acc" id="donGo">Pokračovat k platbě</button></div></div></div><div class="modal" id="mKor"><div class="box"><button class="x" data-close>×</button><h2>Dobrovolný korespondent</h2><p>Registrace korespondentů je v přípravě. Budete moci posílat text, fotografie a video ze svého okolí; redakce vše ověří a ve vysílání uvede vaše jméno.</p><p class="mut small">V administraci stanice už funguje prototyp registrace a moderace příspěvků.</p></div></div><script src="api/moderatori.php"></script><script src="assets/vyroci.js?v=0"></script><script src="assets/svgplayer.js?v=af8d4971"></script><script>
 !(function () {
   "use strict";
   var t = {
@@ -483,140 +483,26 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       src: o ? "Open-Meteo.com (CC BY 4.0)" : "ukázková data",
     };
   }
-  var C = {
-    "01-01": [[1993, "vznikla samostatná Česká republika po rozdělení Československa."]],
-    "01-16": [
-      [
-        1969,
-        "se na Václavském náměstí upálil student Jan Palach na protest proti okupaci a rezignaci společnosti.",
-      ],
-    ],
-    "03-12": [[1999, "se Česká republika spolu s Polskem a Maďarskem stala členem NATO."]],
-    "05-01": [[2004, "vstoupila Česká republika do Evropské unie."]],
-    "05-05": [[1945, "vypuklo Pražské povstání proti německé okupaci."]],
-    "05-08": [[1945, "skončila v Evropě druhá světová válka."]],
-    "07-06": [[1415, "byl v Kostnici upálen kazatel a reformátor Jan Hus."]],
-    "08-21": [[1968, "vtrhla do Československa vojska Varšavské smlouvy a ukončila pražské jaro."]],
-    "09-28": [[1918, ""]],
-    "10-28": [[1918, "byl vyhlášen samostatný Československý stát."]],
-    "11-17": [
-      [1939, "nacisté uzavřeli české vysoké školy a popravili devět studentských představitelů."],
-      [
-        1989,
-        "zasáhla policie proti studentské demonstraci na Národní třídě v Praze; začala sametová revoluce.",
-      ],
-    ],
-    "11-19": [
-      [1863, "pronesl americký prezident Abraham Lincoln gettysburský projev o vládě lidu, lidem a pro lid."],
-      [1969, "přistál na Měsíci Apollo 12; astronauti Charles Conrad a Alan Bean vystoupili v Oceánu bouří."],
-    ],
-    "11-20": [
-      [1945, "začal v Norimberku proces s hlavními nacistickými válečnými zločinci."],
-      [1989, "se na Václavském náměstí sešly statisíce lidí; demonstrace pokračovaly každý den."],
-    ],
-    "11-21": [[1783, "se v Paříži poprvé vznesli lidé v horkovzdušném balonu bratří Montgolfierů."]],
-    "11-22": [[1963, "byl v Dallasu zastřelen americký prezident John F. Kennedy."]],
-    "11-24": [
-      [1859, "vyšla kniha Charlese Darwina O vzniku druhů."],
-      [1989, "odstoupilo vedení Komunistické strany Československa v čele s Milošem Jakešem."],
-    ],
-    "11-25": [[1915, "představil Albert Einstein Pruské akademii věd rovnice obecné teorie relativity."]],
-    "11-26": [[1922, "nahlédli Howard Carter a lord Carnarvon do hrobky faraona Tutanchamona."]],
-    "11-27": [[1989, "proběhla v Československu dvouhodinová generální stávka."]],
-    "11-29": [[1989, "zrušilo Federální shromáždění článek ústavy o vedoucí úloze KSČ."]],
-    "11-30": [[1872, "se v Glasgow hrál první mezinárodní fotbalový zápas – Skotsko proti Anglii."]],
-    "12-02": [[1805, "porazil Napoleon u Slavkova spojená vojska Rakouska a Ruska v bitvě tří císařů."]],
-    "01-05": [
-      [
-        1968,
-        "byl Alexander Dubček zvolen prvním tajemníkem ústředního výboru KSČ; začalo období pražského jara.",
-      ],
-    ],
-    "01-07": [[1610, "objevil Galileo Galilei čtyři největší měsíce Jupiteru."]],
-    "01-08": [[1642, "zemřel italský astronom a fyzik Galileo Galilei."]],
-    "01-15": [[2001, "byla spuštěna internetová encyklopedie Wikipedie."]],
-    "01-27": [[1945, "osvobodila Rudá armáda koncentrační a vyhlazovací tábor Osvětim."]],
-    "01-30": [[1933, "byl Adolf Hitler jmenován německým kancléřem."]],
-    "02-11": [[1990, "byl po 27 letech propuštěn z vězení Nelson Mandela."]],
-    "02-12": [[1809, "se narodil přírodovědec Charles Darwin, autor teorie vývoje druhů přírodním výběrem."]],
-    "02-14": [
-      [
-        1990,
-        "pořídila sonda Voyager 1 z vzdálenosti šesti miliard kilometrů snímek Země, známý jako Bledě modrá tečka.",
-      ],
-    ],
-    "02-20": [[1962, "obletěl jako první Američan Zemi astronaut John Glenn."]],
-    "02-25": [
-      [
-        1948,
-        "přijal prezident Edvard Beneš demisi nekomunistických ministrů a Klement Gottwald sestavil novou vládu; začala komunistická vláda.",
-      ],
-    ],
-    "03-07": [[1850, "se narodil Tomáš Garrigue Masaryk, první prezident Československa."]],
-    "03-10": [[1876, "uskutečnil Alexander Graham Bell první telefonní hovor."]],
-    "03-14": [[1879, "se v Ulmu narodil fyzik Albert Einstein."]],
-    "03-15": [[1939, "obsadila německá vojska zbytek českých zemí; vznikl Protektorát Čechy a Morava."]],
-    "03-28": [[1592, "se narodil Jan Amos Komenský, učitel národů."]],
-    "04-04": [[1949, "byla ve Washingtonu podepsána smlouva o založení Severoatlantické aliance NATO."]],
-    "04-12": [[1961, "obletěl jako první člověk Zemi Jurij Gagarin."]],
-    "04-15": [[1912, "se po srážce s ledovou horou potopil zaoceánský parník Titanic."]],
-    "04-26": [[1986, "explodoval reaktor v jaderné elektrárně v Černobylu."]],
-    "05-09": [
-      [
-        1950,
-        "představil francouzský ministr Robert Schuman plán společné správy uhlí a oceli, základ pozdější evropské integrace.",
-      ],
-    ],
-    "05-29": [[1953, "vystoupili jako první lidé na vrchol Mount Everestu Edmund Hillary a Tenzing Norgay."]],
-    "06-04": [
-      [1989, "se v Polsku konaly první částečně svobodné volby, které vedly k pádu komunistické vlády."],
-    ],
-    "06-06": [[1944, "vylodila se spojenecká vojska v Normandii; začala operace Overlord."]],
-    "06-10": [[1942, "nacisté vypálili a zničili obec Lidice."]],
-    "06-18": [[1815, "byl Napoleon poražen v bitvě u Waterloo."]],
-    "06-28": [
-      [
-        1914,
-        "byl v Sarajevu zavražděn rakousko-uherský následník trůnu František Ferdinand d'Este; začala cesta k první světové válce.",
-      ],
-    ],
-    "07-04": [[1776, "schválil Kontinentální kongres Deklaraci nezávislosti Spojených států."]],
-    "07-14": [[1789, "dobyli Pařížané Bastilu; začala Velká francouzská revoluce."]],
-    "07-16": [[1969, "odstartovala k Měsíci raketa Saturn V s lodí Apollo 11."]],
-    "07-20": [[1969, "vkročil na Měsíc Neil Armstrong, první člověk na jiném tělese."]],
-    "08-06": [[1945, "byla svržena první atomová bomba na japonské město Hirošima."]],
-    "08-29": [[1944, "začalo Slovenské národní povstání proti nacistické okupaci."]],
-    "08-31": [
-      [
-        1980,
-        "podepsaly polské úřady v Gdaňsku dohodu s hnutím Solidarita; vznikly první nezávislé odbory v sovětském bloku.",
-      ],
-    ],
-    "09-01": [[1939, "napadlo Německo Polsko; začala druhá světová válka."]],
-    "09-02": [[1666, "začal v Londýně Velký požár, který zničil většinu středověkého města."]],
-    "09-17": [[1787, "byla podepsána ústava Spojených států amerických."]],
-    "09-30": [
-      [1938, "byla v Mnichově bez účasti Československa podepsána dohoda o odstoupení pohraničí Německu."],
-    ],
-    "10-04": [[1957, "vypustil Sovětský svaz Sputnik 1, první umělou družici Země."]],
-    "10-12": [[1492, "dopluli Kolumbovi námořníci k ostrovu v Karibiku a objevili Ameriku pro Evropany."]],
-    "10-24": [[1945, "vstoupila v platnost Charta Organizace spojených národů."]],
-    "10-29": [[1929, "přišlo na newyorské burze černé úterý; začala světová hospodářská krize."]],
-    "10-31": [[1517, "zveřejnil podle tradice Martin Luther v německém Wittenbergu devadesát pět tezí."]],
-    "11-09": [[1989, "padla Berlínská zeď."]],
-    "11-11": [[1918, "skončila první světová válka příměřím v Compiègne."]],
-    "12-01": [
-      [
-        1955,
-        "odmítla v Montgomery Rosa Parksová uvolnit místo v autobuse bělochovi; začalo hnutí za občanská práva.",
-      ],
-    ],
-    "12-07": [[1941, "zaútočilo japonské letectvo na americkou základnu Pearl Harbor."]],
-    "12-14": [[1911, "dosáhl jako první člověk jižního pólu Roald Amundsen."]],
-    "12-17": [[1903, "uskutečnili bratři Wrightové první řízený let letadla s motorem."]],
-    "12-10": [[1901, "byly poprvé uděleny Nobelovy ceny."]],
-    "12-29": [[1989, "zvolilo Federální shromáždění Václava Havla prezidentem Československa."]],
-  };
+  /* události na každý den v roce: lib/vyroci.txt → assets/vyroci.js; co server neověřil a je čím nahradit, se neukáže */
+  var C = window.VYROCI || {};
+  try {
+    var vyD = new Date();
+    fetch("api/vyroci.php?d=" + P(vyD))
+      .then(function (t) {
+        return t.json();
+      })
+      .then(function (t) {
+        var e = P(vyD);
+        t &&
+          t.skryt &&
+          t.skryt.length &&
+          C[e] &&
+          (C[e] = C[e].filter(function (e) {
+            return t.skryt.indexOf(e[0] + "|" + e[1].slice(0, 25)) < 0;
+          }));
+      })
+      .catch(function () {});
+  } catch (t) {}
   function P(t) {
     return ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
   }
@@ -1289,6 +1175,10 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       show: "Show-byznys",
       sport: "Sport",
       pocasi: "Počasí",
+      bezpecnost: "Bezpečnost",
+      veda: "Věda a technologie",
+      priroda: "Příroda",
+      historie: "Historie",
     },
     U = [
       {
@@ -1677,7 +1567,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     return { viewers: it, have: at.have, need: at.need, delta: Date.now() - lt < 6e3 ? st : 0 };
   }
   function dt(t) {
-    return U.filter(function (e) {
+    return ntvZpravy().filter(function (e) {
       return e.title !== t && !e.brk;
     })
       .slice(0, 7)
@@ -2071,14 +1961,99 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     for (o = 0; o < e; o++) r.push(t[(a + o) % t.length]);
     return r;
   }
+  /* 2.73: „Zprávy dne“ = jen zpravodajská média a vlastní zprávy redakce, vydané dnes nebo včera.
+     Úřady, kraje, obce, firmy a statistiky jdou do tematických pořadů (ntvTema). Jediná výjimka: výstraha před počasím. */
+  function ntvDne(t) {
+    var e = t.druh || "media",
+      n = new Date();
+    if ("media" !== e && "redakce" !== e && !("urad" === e && "varovani" === t.p && "pocasi" === t.c)) return !1;
+    return (n.setHours(0, 0, 0, 0), n.setDate(n.getDate() - 1), (t.vyd || t.date) >= n);
+  }
+  function ntvZpravy() {
+    return U.filter(ntvDne);
+  }
+  /* tematické pořady: název, rubrika znělky, co do nich patří */
+  var ntvTemata = {
+    region: ["Region", "region", null],
+    ekonomika: ["Ekonomický souhrn", "ekonomika", function (t) {
+      return "ekonomika" === t.c || ("region" !== t.c && ("firma" === t.druh || "stat" === t.druh));
+    }],
+    politika: ["Politika a veřejná správa", "domaci", function (t) {
+      return (
+        ("domaci" === t.c && "urad" === t.druh) ||
+        (("domaci" === t.c || "zahranici" === t.c) &&
+          /(^|[^a-zá-ž])(vlád|premiér|ministr|ministerst|sněmovn|poslan|senát|senátor|prezident|ústavní|zákon|volb|volební|parlament|evropsk[áéouý]+ (?:unie|unii|komise|rada|parlament)|summit|hejtman|starost)/i.test(t.title))
+      );
+    }],
+    senior: ["Pro seniory: zdraví a kultura", "zdravi", function (t) {
+      return "zdravi" === t.c || "senior" === t.p || "kultura" === t.c;
+    }],
+    mladez: ["Mládež a média", "kultura", function (t) {
+      return "veda" === t.c || "priroda" === t.c || "mladez" === t.p;
+    }],
+    kultura: ["Kulturní souhrn", "kultura", function (t) {
+      return "kultura" === t.c || "historie" === t.c || "film" === t.c;
+    }],
+    charita: ["Dobré zprávy", "kultura", function (t) {
+      return "radost" === t.p && "sporne" !== t.t;
+    }],
+  };
+  function ntvTema(t, e) {
+    var n = ntvTemata[t],
+      o = {},
+      a;
+    if (!n) return null;
+    if ("region" === t) {
+      /* zvolený kraj: jeho zprávy; celé Česko nebo zahraničí: z každého kraje ta nejnovější */
+      var r = !!l[u] && "CZ" !== u;
+      a = (d || U)
+        .filter(function (t) {
+          return "region" === t.c && (!r || (t.reg || "LBK") === u);
+        })
+        .sort(function (t, e) {
+          return t.h - e.h;
+        })
+        .filter(function (t) {
+          var e = r ? "firma" === t.druh && "F" : t.reg || "LBK";
+          return !e || ((o[e] = (o[e] || 0) + 1) <= (r ? 3 : 1));
+        })
+        .slice(0, r ? 8 : 14);
+    } else
+      a = U.filter(n[2])
+        .sort(function (t, e) {
+          /* napřed to, co ve Zprávách dne není */
+          return ntvDne(t) - ntvDne(e) || t.h - e.h;
+        })
+        .slice(0, 8);
+    if (!a.length) return null;
+    var i = e || n[0];
+    return {
+      items: [Kt(n[1], i)].concat(
+        a.map(function (e, n) {
+          var o = Dt(e, n),
+            a = o.m;
+          return (
+            (o.brand = i),
+            (o.m = function () {
+              var n = a();
+              return ((n.brand = "region" === t && l[e.reg] ? "Region · " + l[e.reg][0] : i), n);
+            }),
+            o
+          );
+        }),
+      ),
+      name: i,
+    };
+  }
   function Bt() {
     var t = [Kt("zpravy")],
+      N = ntvZpravy(),
       e = SvgClip.persona("tereza"),
       n = Ot++,
-      o = U.filter(function (t) {
+      o = N.filter(function (t) {
         return "sad" !== Ft(t) && "sporne" !== t.t;
       }),
-      a = (o.length >= 2 ? o : U)
+      a = (o.length >= 2 ? o : N)
         .slice()
         .sort(function (t, e) {
           return t.h - e.h;
@@ -2097,13 +2072,16 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
             r +
             ", vítejte u zpráv Naší TV " +
             i +
-            ". Přinášíme: " +
-            a
-              .map(function (t) {
-                return t.title;
-              })
-              .join(". ") +
-            ".",
+            "." +
+            (a.length
+              ? " Přinášíme: " +
+                a
+                  .map(function (t) {
+                    return t.title;
+                  })
+                  .join(". ") +
+                "."
+              : ""),
           persona: e,
           scene: { id: "studio" },
         });
@@ -2120,21 +2098,29 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       kultura: "kultura",
       sport: "sport",
       pocasi: "pocasi",
+      bezpecnost: "domaci",
+      veda: "kultura",
+      priroda: "kultura",
+      historie: "kultura",
     };
     [
       "region",
       "domaci",
+      "bezpecnost",
       "zahranici",
       "zdravi",
       "ekonomika",
+      "veda",
+      "priroda",
       "kultura",
+      "historie",
       "film",
       "show",
       "sport",
       "pocasi",
     ].forEach(function (e) {
       var o = qt(
-        U.filter(function (t) {
+        N.filter(function (t) {
           return t.c === e;
         }),
         "region" === e ? 4 : 3,
@@ -2896,6 +2882,8 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
           }))
       )
         return Hn(s).items;
+      var h = ntvTema(r, t[1]);
+      if (h) return h.items;
     } catch (t) {}
     return Bt();
   }
@@ -12778,6 +12766,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       senior: { n: "Pro seniory", ico: "☕", c: "#d97706" },
       mladez: { n: "Mládež a média", ico: "🎓", c: "#0d9488" },
       region: { n: "Region", ico: "📍", c: "#15803d" },
+      politika: { n: "Politika", ico: "🏛", c: "#1e3a8a" },
       charita: { n: "Charita a dobré zprávy", ico: "🤝", c: "#db2777" },
       kulnoc: { n: "Noc: kultura", ico: "🌙", c: "#4c1d95" },
       film: { n: "Film a kino", ico: "🎬", c: "#9d174d" },
@@ -12797,6 +12786,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         ["13:00", "vtentoden", "V tento den", "vera", 8, ""],
         ["15:00", "sachy", "Šachová škola", "ondrej", 15, ""],
         ["16:00", "mladez", "Mládež a média", "krystof", 12, ""],
+        ["17:00", "politika", "Politika a veřejná správa", "ondrej", 10, "domaci,zahranici"],
         ["17:30", "region", "Region", "adela", 10, "region"],
         ["18:30", "ekonomika", "Ekonomický souhrn", "ondrej", 8, "ekonomika"],
         ["19:00", "zpravy", "Hlavní zprávy", "tereza", 20, ""],
@@ -14275,7 +14265,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   function xn() {
     wn();
     var t = U.filter(function (t) {
-        return !dn || t.c === dn;
+        return dn ? t.c === dn : ntvDne(t);
       }).sort(function (t, e) {
         return t.h - e.h;
       }),
@@ -14353,7 +14343,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       } catch (t) {}
     } else {
       o("newsGrid").innerHTML =
-        '<p class="mut">V této rubrice zatím nic není. Zkuste jinou nebo zvolte „Vše“.</p>';
+        '<p class="mut">V této rubrice zatím nic není. Zkuste jinou nebo zvolte „Zprávy dne“.</p>';
       try {
         zn();
       } catch (t) {}
@@ -14362,7 +14352,9 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   function zn() {
     var t = o("nCar");
     if (t) {
-      var e = U.slice()
+      var e = U.filter(function (t) {
+          return t.brk || ntvDne(t);
+        })
         .sort(function (t, e) {
           return (e.brk ? 1 : 0) - (t.brk ? 1 : 0) || t.h - e.h;
         })
@@ -14390,12 +14382,12 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     var t = {},
       e = 0;
     (U.forEach(function (n) {
-      ((t[n.c] = (t[n.c] || 0) + 1), e++);
+      ((t[n.c] = (t[n.c] || 0) + 1), ntvDne(n) && e++);
     }),
       (o("catChips").innerHTML =
         '<button data-c=""' +
         (dn ? "" : ' class="on"') +
-        '>Vše <span class="mut small">' +
+        '>Zprávy dne <span class="mut small">' +
         e +
         "</span></button>" +
         Object.keys(G)
@@ -14548,6 +14540,30 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         bg: "linear-gradient(135deg,#dc2626,#7f1d1d)",
         host: "tereza",
         d: "Pět hlavních zpráv za minutu.",
+      },
+      {
+        id: "region",
+        n: "Region",
+        ico: "📍",
+        bg: "linear-gradient(135deg,#1f6f8b,#1f4fbf)",
+        host: "adela",
+        d: "Zprávy krajů, měst a místních výrobců.",
+      },
+      {
+        id: "politika",
+        n: "Politika a veřejná správa",
+        ico: "🏛",
+        bg: "linear-gradient(135deg,#1f4fbf,#0d2f57)",
+        host: "ondrej",
+        d: "Vláda, ministerstva, úřady a Evropa.",
+      },
+      {
+        id: "ekonomika",
+        n: "Ekonomický souhrn",
+        ico: "📈",
+        bg: "linear-gradient(135deg,#1d4f91,#0d2f57)",
+        host: "ondrej",
+        d: "Trhy, firmy a zajímavá statistika.",
       },
       {
         id: "pocasi",
@@ -14847,6 +14863,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   function Hn(t) {
     var e, n, o, a, r, i, s;
     if (On[t] && window.SACHY_DB) return Bn(t);
+    if (ntvTemata[t]) return ntvTema(t) || { items: Bt(), name: "Zprávy" };
     if (0 === t.indexOf("dlg-")) {
       var l = Sn.filter(function (e) {
         return e.id === t;
@@ -14876,25 +14893,34 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         var n = e.L,
           o = e.at,
           a = o.getDate() + ". " + w[o.getMonth()],
-          r = t.getDate() + ". " + w[t.getMonth()],
           i = [
             {
               title: "V tento den – " + a,
               text:
                 0 === e.shift
                   ? "Dobrý den, u pořadu V tento den. Podíváme se, co se stalo " + a + " v minulých letech."
-                  : "Dobrý den, u pořadu V tento den. Na dnešní " +
-                    r +
-                    " nemáme v redakční databázi žádné výročí, a tak se podíváme na nejbližší: " +
-                    (e.shift < 0 ? "bylo před " + T(e.shift) : "bude za " + T(e.shift)) +
-                    ", " +
-                    a +
-                    ".",
+                  : "Dobrý den, u pořadu V tento den. Připomeneme si, co se stalo " + a + ".",
             },
           ];
         return (
           n
-            .slice()
+            /* války, neštěstí a popravy jen když by jinak zbyly méně než tři události */
+            .filter(function (t, e, n) {
+              return (
+                (t[3] || 0) >= 0 ||
+                n.filter(function (t) {
+                  return (t[3] || 0) >= 0;
+                }).length < 3
+              );
+            })
+            /* nejvýš pět událostí: napřed kultura, věda, objevy, vítězství a oslavy (váha z tools/sestav.py), pak ověřené a kulatá výročí */
+            .sort(function (e, n) {
+              var o = function (e) {
+                return 2 * (e[3] || 0) + (e[2] ? 1 : 0) + ((t.getFullYear() - e[0]) % 10 == 0 ? 2 : (t.getFullYear() - e[0]) % 5 == 0 ? 1 : 0);
+              };
+              return o(n) - o(e);
+            })
+            .slice(0, 5)
             .sort(function (t, e) {
               return t[0] - e[0];
             })
@@ -14923,7 +14949,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         (i = "kultura"),
         (r = "sachy" === t ? "Šachová škola" : "Slavná partie"));
     } else if ("souhrn" === t || "titulky" === t) {
-      var h = U.slice().sort(function (t, e) {
+      var h = ntvZpravy().sort(function (t, e) {
           return t.h - e.h;
         }),
         p = {},
@@ -15078,7 +15104,9 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     );
   }
   function Rn() {
-    ((o("shows").innerHTML = Sn.map(function (t) {
+    ((o("shows").innerHTML = Sn.filter(function (t) {
+      return !ntvTemata[t.id] || ntvTema(t.id);   /* pořad bez dnešního obsahu se nenabízí */
+    }).map(function (t) {
       var e = SvgClip.persona(t.host);
       return (
         '<div class="show"><div class="art">' +
@@ -15091,6 +15119,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
             titulky: "domaci",
             hokej: "sport",
             ulice: "region",
+            politika: "domaci",
           }[t.id] || t.id,
           t.n,
           320,
@@ -15126,12 +15155,17 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
                 if (r && r[0])
                   return "Liberecký kraj: dnes " + Math.round(r[0].max) + "°, " + M(r[0].code) + ".";
               }
-              if ("souhrn" === t.id && U.length)
+              if (ntvTemata[t.id]) {
+                var q = ntvTema(t.id);
+                return q ? "Zpráv: " + (q.items.length - 1) + ". Na začátku: " + q.items[1].title : t.d;
+              }
+              if ("souhrn" === t.id && ntvZpravy().length)
                 return (
-                  U.length +
-                  " zpráv; nejnovější " +
+                  "Zpráv dne: " +
+                  ntvZpravy().length +
+                  "; nejnovější " +
                   hn(
-                    U.slice().sort(function (t, e) {
+                    ntvZpravy().sort(function (t, e) {
                       return t.h - e.h;
                     })[0].date,
                   ) +
@@ -15184,7 +15218,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     t.setHours(0, 0, 0, 0);
     var e = t.getTime() - 864e5 * Vn,
       n = e + 864e5;
-    return U.filter(function (t) {
+    return ntvZpravy().filter(function (t) {
       var o = t.date.getTime();
       return o >= e && o < n;
     }).sort(function (t, e) {
@@ -16309,6 +16343,8 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
                     src: n.src + (n.ai ? " · text přepsala AI podle zdroje" : n.odkaz ? " · titulek zdroje" : ""),
                     url: n.url || "",
                     host: n.host,
+                    druh: n.druh || "",
+                    vyd: n.vyd ? new Date(Date.now() - 1e3 * (t.now - n.vyd)) : null,
                     brk: n.brk,
                     reg: n.reg || "",
                     mt: n.mt ? "originálu" : "",
@@ -16368,7 +16404,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
               Rn();
             } catch (t) {}
             if (!Lt) {
-              var c = U[0];
+              var c = ntvZpravy()[0] || U[0];
               (zt && zt.stop(), (zt = new SvgClip(o("stage"), Dt(c).m(), {})).seek(0.5), re(Tt(c), c.title));
             }
           }
@@ -16466,7 +16502,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     setInterval(function () {
       Ct || Mo();
     }, 3e5),
-    (ho = U[0]),
+    (ho = ntvZpravy()[0] || U[0]),
     (zt = new SvgClip(
       o("stage"),
       tt({

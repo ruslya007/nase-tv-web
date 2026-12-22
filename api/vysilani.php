@@ -61,7 +61,7 @@ if($a==='seznam'){
   vs_kick_if_due();
   $idx=read_index();$cut=time()-PUBLIC_HOURS*3600;$L=[];$RZ=px_rezim();
   foreach($idx['items'] as $it){if($it['ts']<$cut||!px_ven($it,$idx,$RZ))continue;$it=px_vydej($it);
-    $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>moderator_zpravy($it)];
+    $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>moderator_zpravy($it),'druh'=>px_druh($it),'vyd'=>(int)($it['vyd']??$it['ts'])];
     if(!empty($it['url']))$o['url']=$it['url'];
     if(!empty($it['reg']))$o['reg']=$it['reg'];
     if(($it['prepis']['stav']??'')==='hotovo')$o['ai']=1;if(!empty($it['jen_odkaz']))$o['odkaz']=1;
@@ -72,7 +72,7 @@ if($a==='seznam'){
     $tr=[];foreach((array)$it['tr'] as $l=>$t){if(empty($t['skip'])&&($t['engine']??'')!=='argos')$tr[$l]=$t;}if($tr)$o['tr']=$tr;
     $L[]=$o;}
   usort($L,function($x,$y){return $y['ts']<=>$x['ts'];});
-  out(['ok'=>true,'now'=>time(),'items'=>array_slice($L,0,80)],'public, max-age=60');
+  out(['ok'=>true,'now'=>time(),'items'=>array_slice($L,0,160)],'public, max-age=60');
 }
 if($a==='video'){
   $id=slug($_GET['id']??'');$f="$D/video/$id.mp4.php";

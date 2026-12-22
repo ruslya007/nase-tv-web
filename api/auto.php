@@ -25,6 +25,7 @@ build_channels(20);
 require_once __DIR__ . '/../lib/pravidla.php';
 require_once __DIR__ . '/../lib/sezony.php';
 require_once __DIR__ . '/../lib/prepis.php';
+require_once __DIR__ . '/../lib/vyroci_db.php';
 $IDX0 = vs_json("$VS/index.json.php", ['items' => []]); $PX = px_ziva($IDX0);   /* běží přepis? pak lze brát i firmy a angličtinu */
 $SEZ = sz_active();   /* období roku (Vánoce, Silvestr, Velikonoce…): sezónní zprávy jdou v kanálu lehce dopředu */
 $PR = pr_load();   /* všechna pravidla třídění se nastavují ve studiu: záložka Pravidla zpráv */
@@ -44,7 +45,8 @@ function news_text($title, $desc) {
 $weekend = in_array((int)date('N'), [6, 7], true);
 
 $firMax = max(1, (int)(px_pravidla()['denne_firem_na_kraj_dulezite'] ?? 4));   /* strop firemních zpráv na kraj, i když jsou důležité */
-$cand = []; $used = []; $zVyd = [];
+$cand = []; $used = []; $zVyd = []; $medV = []; foreach ($REG as $r0) if (($r0['cat'] ?? '') !== 'firmy' && mb_stripos((string)($r0['owner'] ?? ''), 'úřad') === false) $medV[$r0['name'] ?? ''] = 1;   /* názvy zpravodajských médií */
+$vcera = (new DateTime('yesterday', new DateTimeZone('Europe/Prague')))->getTimestamp();
 /* stejná událost s jiným titulkem (dva zdroje, dva kanály): porovnání slovních kmenů titulku i textu */
 $have = []; foreach ($IDX0['items'] as $it) { $have[] = norm_tokens($it['title'] . ' ' . $it['text']);
   if (!empty($it['prepis']['puv'])) $have[] = norm_tokens($it['prepis']['puv']['title'] . ' ' . $it['prepis']['puv']['text']); }
@@ -70,6 +72,7 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $mistni = ($REG[$sid]['cat'] ?? '') === 'urady' && $REG[$sid]['region'] !== 'ČR'; if ($mistni && !$doma) continue;   /* místní úřad jen do kanálu svého kraje, i když zapadá do jiného tématu */
     if (!($jen && $lang === 'en') && ($lang !== 'cs' || foreign($title . ' ' . $g('description')))) continue;
     $text = news_text($title, clean_text($g('description'), 1200));
+    if (px_stat_zdroj($sid) && px_stat($title, $text) !== '') [$title, $text] = px_stat_uprav($title, $text) ;
     $tok = norm_tokens($title . ' ' . $text); if (dup_of($tok, $have)) { $used[$guid] = 1; continue; } $have[] = $tok;
     $also = $it->getElementsByTagNameNS(NTV_NS, 'also')->item(0);
     $srcName = vs_pub_strip($g('source') . ($also ? ', ' . trim($also->textContent) : ''));
@@ -84,10 +87,11 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     if ($U['uziti'] === 'nepouzivat') continue;
     $vyd = $REG[$sid]['pub'] ?? $sid; if ($U['trida'] === 'media' && ($zVyd[$vyd] = ($zVyd[$vyd] ?? 0) + 1) > (int)(px_pravidla()['media_max_z_jednoho_vydavatele'] ?? 3)) continue;
     if ($mistF) $gotF++; else $got++;
-    $body = $jen ? px_firma_body($title, $text) : 0;
-    $cand[] = ['guid' => $guid, 'body' => $body, 'prio' => min(3, $body) + ($U['trida'] === 'urad' ? 3 : 0) + min(4, $potv) + ($U['uziti'] === 'odkaz' ? 0 : 2) + ($p === 'varovani' ? 3 : 0), 'sens' => $sens, 'why' => $sens ? implode(', ', $cl['citliva_slova']) : '',
+    $body = $jen ? px_firma_body($title, $text) : 0; $medi = $U['trida'] === 'urad' && $also && array_filter(array_map('trim', explode(',', $also->textContent)), function ($q) use ($medV) { return isset($medV[$q]); });
+    $cerstva = ($U['trida'] === 'media' || $medi) && (int)strtotime($g('pubDate')) >= $vcera;   /* do Zpráv dne jde jen dnešek a včerejšek ze zpravodajských médií */
+    $cand[] = ['guid' => $guid, 'body' => $body, 'prio' => min(3, $body) + ($cerstva ? 3 : 0) + min(4, $potv) + ($U['uziti'] === 'odkaz' ? 0 : 2) + ($p === 'varovani' ? 3 : 0), 'sens' => $sens, 'why' => $sens ? implode(', ', $cl['citliva_slova']) : '',
       'x' => ['title' => $title, 'text' => $text, 'c' => $c, 'p' => $p, 't' => $sens ? 'sporne' : 'neutral', 'src' => $srcName, 'url' => (preg_match('~^https?://~i', $g('link')) ? mb_substr(trim($g('link')), 0, 500) : ''), 'host' => $cl['host'], 'auto' => 1, 'ts' => (int)strtotime($g('pubDate')), 'reg' => $c === 'region' ? ($REGCODE[$ch] ?? 'LBK') : '']
-      + ['prepis' => ['stav' => $U['uziti'] === 'prepis' ? 'ceka' : '', 'puv' => ['title' => $title, 'text' => $text, 'lang' => $lang, 'src' => $srcName, 'firma' => $firma, 'trida' => $U['trida']]] + $U + ($jen ? ['jen' => 1] : [])]];
+      + ['prepis' => ['stav' => $U['uziti'] === 'prepis' ? 'ceka' : '', 'puv' => ['title' => $title, 'text' => $text, 'lang' => $lang, 'src' => $srcName, 'firma' => $firma, 'trida' => $U['trida']]] + $U + ($medi ? ['media' => 1] : []) + ($jen ? ['jen' => 1] : [])]];
   }
 }
 
@@ -103,19 +107,24 @@ $den = ($cfg['den']['d'] ?? '') === date('Y-m-d') ? (int)$cfg['den']['n'] : 0;
 $denK = ($cfg['den']['d'] ?? '') === date('Y-m-d') ? (array)($cfg['den']['kraje'] ?? []) : []; $naKraj = (int)(px_pravidla()['denne_na_kraj'] ?? 2); $pubK = 0; $firKraj = (int)(px_pravidla()['denne_firem_na_kraj'] ?? 1); $firBody = max(1, (int)(px_pravidla()['firma_dulezite']['min_bodu'] ?? 1));   /* kraje mají vlastní strop, aby nevytlačily celostátní zprávy */
 $cfgMax = max(0, min((int)($cfg['per_run'] ?? 14), (int)(px_pravidla()['denni_limit'] ?? 40) - $den)); $pub = 0; $wait = []; $skip = 0;
 vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $LINKS, &$denK, $naKraj, $firKraj, $firMax, $firBody, &$pubK) {
+  $ufMax = (int)(px_pravidla()['denne_uradu_a_firem_celostatne'] ?? 12);
   foreach ($idx['items'] as $bid => $bit) { if (!empty($bit['url']) || !$LINKS) continue; $bt = norm_tokens($bit['title']); if (count($bt) < 3) continue;
     foreach ($LINKS as [$lt, $lu]) { $sh = count(array_intersect($bt, $lt)); $u = count(array_unique(array_merge($bt, $lt))); if ($u && $sh >= 3 && $sh / $u >= 0.6) { $idx['items'][$bid]['url'] = mb_substr($lu, 0, 500); break; } } }
   foreach ($cand as $k) {
     if (isset($pend['seen'][$k['guid']])) { $skip++; continue; }
-    $kr = $k['x']['reg'] ?? ''; $fk = $kr !== '' && ($k['x']['prepis']['trida'] ?? '') === 'firma'; $kc = $fk ? $kr . '-F' : $kr; $sebou = !$k['sens'];
+    $kr = $k['x']['reg'] ?? ''; $tr = $k['x']['prepis']['trida'] ?? ''; $fk = $kr !== '' && $tr === 'firma'; $kc = $fk ? $kr . '-F' : $kr; $sebou = !$k['sens'];
+    $uf = $kr === '' && $tr !== 'media' && empty($k['x']['prepis']['media']) && $k['x']['p'] !== 'varovani'; if ($sebou && $uf && ($denK['UF'] ?? 0) >= $ufMax) { $skip++; continue; }   /* celostátní úřady a firmy nesmějí vytlačit zpravodajství */
     if ($sebou && ($kr !== '' ? ($denK[$kc] ?? 0) >= ($fk ? ($k['body'] >= $firBody ? $firMax : $firKraj) : $naKraj) : $pub >= $cfgMax)) { $skip++; continue; }   /* na co se dnes nedostalo, může přijít příště */
     $pend['seen'][$k['guid']] = time();
     [$id, $item] = vs_item($k['x'], null);
     if (isset($idx['items'][$id])) { $skip++; continue; }
     if ($k['sens']) { $pend['items'][$id] = ['id' => $id, 'ts' => time(), 'why' => $k['why'], 'x' => $k['x']]; $wait[] = $id; continue; }
-    $idx['items'][$id] = $item; if ($kr !== '') { $denK[$kc] = ($denK[$kc] ?? 0) + 1; $pubK++; } else $pub++;
+    $idx['items'][$id] = $item; if ($kr !== '') { $denK[$kc] = ($denK[$kc] ?? 0) + 1; $pubK++; } else $pub++; if ($uf) $denK['UF'] = ($denK['UF'] ?? 0) + 1;
   }
 });
+
+/* 3b) V tento den: ověřit nejbližší dny databáze */
+try { vy_prubezne(2); } catch (Throwable $e) {}
 
 /* 4) e-mail ke schválení */
 $mailed = false;
