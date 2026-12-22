@@ -237,6 +237,21 @@ function pr_hits($kws, $norm, $tokens) {
     if ($hit) $o[] = $k; }
   return $o; }
 
+/* 2.76: „varování“ je jen to, podle čeho se má divák zařídit – výstraha, varování úřadu, uzavírka nebo omezení, stažený výrobek.
+   Nehoda, požár, „nebezpečně moc“ nebo „uzavřelo memorandum“ jsou obyčejné zprávy. Rozhoduje hlavně titulek. */
+function pr_varovani($title, $text = '') { $t = ' ' . mb_strtolower((string)$title, 'UTF-8') . ' '; $L = '(?<![\p{L}\p{N}])';
+  $kdo = 'polici|hasič|hygien|úřad|inspekc|čoi|szpi|súkl|chmú|čhmú|meteorolog|ministerstv|lékař|záchran|energeti|vodár|horsk|veterin|núkib|bank|řsd|dopravc|dopravní';
+  if (preg_match("/{$L}výstrah/u", $t) && !preg_match("/{$L}(falešn|planá|bez výstrah)/u", $t)) return true;
+  if (preg_match("/{$L}(varuj|varoval|varování)/u", $t) && preg_match("/{$L}($kdo)/u", $t)) return true;
+  if (preg_match("/{$L}(smogov(á|é|ou) situac|smogov(á|é) regulac|stav (sucha|ohrožení|nebezpečí)|povodňov(ý|é|á) (stup|poh)|kalamitní stav|evakuac)/u", $t)) return true;
+  if (preg_match("/{$L}(náledí|ledovk|vichřic|povodn|povodeň|sněhov|sněžen|silný vítr|silné bouřk|mrazy|silný mráz)/u", $t) && preg_match("/{$L}(hrozí|pozor|čeká|čekejte|očekáv|přijde|přijdou|dorazí|zasáhne|zasáhnou|komplikuj|zítra|dnes|v noci|platí)/u", $t)) return true;
+  $co = 'silnic|dálnic|tunel|most|ulic|doprav|vlak|trať|trat(i|ě)|metro|tramvaj|autobus|linky|provoz|nádraž|letišt|škol|vod(a|y|u|ovod)|elektř|elektřin|proud|plyn|tepl|průjezd|přejezd|křižovat|sjezd|d\d{1,2}(?!\p{L})|i\/\d+';
+  if (preg_match("/{$L}(uzavír|uzavře(?!l[aoi]? (smlouv|dohod|memorand|partner|obchod))|zavře|neprůjezdn|objížď|objízdn|omezen|výluk|výpad(ek|k)|odstáv|přeruš|nepojed|nejezd|nepoteče|bez (proudu|elektřiny|vody|tepla|plynu))/u", $t) && preg_match("/{$L}($co)/u", $t)) return true;
+  if (preg_match("/{$L}(stahuj|stáhl|staženy?|nepoužívejte|nekonzumujte|nejezte|závadn|zdravotně nebezpečn)/u", $t) && preg_match("/{$L}(potravin|výrob|lék|hračk|mas(o|a|em)|sýr|salám|šarž|z prodeje|z trhu|z oběhu|aut)/u", $t)) return true;
+  return false; }
+/* štítek smí mít zpráva se skutečným varováním, nebo se slovem, které si majitel přidal sám ve Studiu (to platí vždy) */
+function pr_varovani_smi($title, $text = '', $R = null) { if (pr_varovani($title, $text)) return true; $R = $R ?? pr_load();
+  $vl = array_values(array_diff($R['varovani'] ?? [], pr_defaults()['varovani'])); if (!$vl) return false; $n = pr_norm($title . ' ' . $text); return (bool)pr_hits($vl, $n, pr_tokens($n)); }
 /* ---------- třídění jedné zprávy (s vysvětlením) ---------- */
 function pr_classify($title, $text, $def = 'domaci', $o = []) {
   $R = pr_load(); $B = $R['body'];
@@ -258,6 +273,7 @@ function pr_classify($title, $text, $def = 'domaci', $o = []) {
   /* účel zprávy a citlivost */
   $all = $title . ' ' . $text; $na = pr_norm($all); $ta = pr_tokens($na);
   $warn = pr_hits($R['varovani'], $na, $ta); $joy = pr_hits($R['radost'], $na, $ta);
+  if ($warn && !pr_varovani_smi($title, $text, $R)) $warn = [];
   $p = $warn ? 'varovani' : ($joy ? 'radost' : 'info');
   $sens = pr_hits($R['citliva'], $na, $ta);
   if ($R['zkratky_stran']) { $re = '/(?<![\p{L}\p{N}])(' . implode('|', array_map(function ($z) { return preg_quote($z, '/'); }, $R['zkratky_stran'])) . ')(?![\p{L}\p{N}])/u'; if (preg_match($re, $all, $m)) $sens[] = $m[1]; }

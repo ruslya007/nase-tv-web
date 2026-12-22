@@ -45,6 +45,10 @@ function px_druh($it) { $src = (string)($it['src'] ?? ''); if (empty($it['auto']
 /* 2.73.1: kolik celostátních zpráv z médií smí autopilot přidat teď. Denní strop se uvolňuje postupně během dne (s náskokem 2 hodin), aby zbylo i na odpoledne a večer. */
 function px_zbyva($dnes, $minuta, $strop = null, $naBeh = null) { $P = px_pravidla(); $strop = $strop ?? (int)($P['denni_limit'] ?? 60); $naBeh = $naBeh ?? (int)($P['zprav_na_beh'] ?? 12);
   return max(0, min($naBeh, (int)ceil($strop * min(1440, $minuta + 120) / 1440) - $dnes)); }
+/* 2.76: výstraha ČHMÚ se vysílá, jen dokud platí. Když ji ústav změní nebo odvolá, zmizí hned po dalším načtení. */
+function px_cap_plati($it, $meta = null) { if (strpos((string)($it['src'] ?? ''), 'ČHMÚ – výstrahy') !== 0 || empty($it['auto'])) return true;
+  static $M = null; if ($meta === null) { if ($M === null) { $s = (string)@file_get_contents(__DIR__ . '/../data/feedcache/chmu-cap.meta.php'); $M = json_decode(substr($s, (int)strpos($s, '{')), true) ?: []; } $meta = $M; }
+  $p = $meta['cap']['platne'][$it['prepis']['puv']['title'] ?? $it['title']] ?? null; return $p !== null && ($p['do'] ? $p['do'] > time() : (int)($meta['cap']['kdy'] ?? 0) > time() - 6 * 3600); }   /* „do odvolání“ jen když jsme seznam úspěšně četli v posledních 6 hodinách */
 /* smí zpráva ven? */
 function px_ven($it, $idx, $rezim = null) { if (px_stat_zdroj('', (string)($it['src'] ?? '')) && !empty($it['auto'])) {   /* i starší statistiky, zařazené před tímto pravidlem */
     if (preg_match('/^(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)\s/u', (string)$it['title'], $m) && mktime(0, 0, 0, (int)$m[2], (int)$m[1], (int)$m[3]) < time() - 7 * 86400) return false; if (px_stat($it['prepis']['puv']['title'] ?? $it['title'], $it['prepis']['puv']['text'] ?? $it['text']) === '') return false; }
