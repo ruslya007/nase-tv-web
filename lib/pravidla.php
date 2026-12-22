@@ -55,7 +55,7 @@ function pr_defaults() {
       'urady' => ['n' => 'Úřady a ministerstva', 'pocet' => 3, 'rub' => 'domaci'], 'firmy' => ['n' => 'Firmy a technologie (jen přepsané)', 'pocet' => 2, 'rub' => 'ekonomika'],
       'ekonomika' => ['n' => 'Ekonomika a trhy', 'pocet' => 2, 'rub' => 'ekonomika'], 'sport' => ['n' => 'Sport', 'pocet' => 2, 'rub' => 'sport'],
       'kultura' => ['n' => 'Kultura a umění', 'pocet' => 2, 'rub' => 'kultura'], 'film' => ['n' => 'Film a kino', 'pocet' => 2, 'rub' => 'film'], 'show' => ['n' => 'Show-byznys a hudba', 'pocet' => 2, 'rub' => 'show'],
-      'kraj-pha' => ['n' => 'Praha', 'pocet' => 2, 'rub' => 'region', 'reg' => 'PHA'], 'kraj-jhc' => ['n' => 'Jihočeský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'JHC'],
+      'kraj-pha' => ['n' => 'Praha', 'pocet' => 2, 'rub' => 'region', 'reg' => 'PHA'], 'kraj-stc' => ['n' => 'Středočeský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'STC'], 'kraj-jhc' => ['n' => 'Jihočeský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'JHC'],
       'kraj-plk' => ['n' => 'Plzeňský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'PLK'], 'kraj-kvk' => ['n' => 'Karlovarský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'KVK'],
       'kraj-ulk' => ['n' => 'Ústecký kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'ULK'], 'kraj-hkk' => ['n' => 'Královéhradecký kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'HKK'],
       'kraj-pak' => ['n' => 'Pardubický kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'PAK'], 'kraj-vys' => ['n' => 'Kraj Vysočina', 'pocet' => 2, 'rub' => 'region', 'reg' => 'VYS'],

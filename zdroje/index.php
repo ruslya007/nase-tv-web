@@ -41,7 +41,7 @@ footer{padding:30px 0 50px;color:var(--mut);font-size:.9em}
 </style></head><body><div class="wrap">
 <header><a class="home" href="../?full">← Naše TV</a>
 <h1>RSS kanály Naší TV</h1>
-<p class="lead">Zprávy z <?=count($REG)?> ověřených zdrojů z registru, roztříděné do vlastních kanálů. Stejnou zprávu z více médií sloučíme do jedné a uvedeme, kolik zdrojů ji potvrzuje. Každá položka odkazuje na originál.</p>
+<p class="lead">Zprávy z <?=count($REG)?> vybraných zdrojů – médií, úřadů, krajů, měst a firem, roztříděné do vlastních kanálů. Stejnou zprávu z více médií sloučíme do jedné a uvedeme, kolik zdrojů ji potvrzuje. Každá položka odkazuje na originál.</p>
 <p class="meta">Aktualizováno <b><?=h(date('j. n. Y H:i',$built))?></b> · <?=intval($J['clusters']??0)?> zpráv za posledních <?=KEEP_HOURS?> hodin · zdroje v pořádku: <?=$ok?>, s chybou: <?=$err?> · <a href="?opml=1">Všechny kanály jako OPML</a></p>
 </header>
 <main>
@@ -65,9 +65,9 @@ foreach($CHANNELS as $k=>$c){ if(!empty($c['hide']))continue; if($c['g']!==$g){ 
 <li>Zdroje se obnovují podle intervalu v registru (nejčastěji 15 minut), kanály se přestavují nejvýš jednou za <?=CHANNEL_TTL/60?> minut.</li></ul></section>
 <section class="group" id="zdroje"><h2>Zdroje v registru</h2><p class="n" style="max-width:70ch">U každého zdroje uvádíme, komu patří, jak mu věříme (3 = agenturní nebo ověřený zdroj, 1 = zdroj řízený státem nebo s vyhraněným názorem), jazyk a které naše kanály z něj čerpají. Adresa kanálu zdroje je odkaz, takže si je může každý ověřit.</p><div style="overflow-x:auto"><table><thead><tr><th>Zdroj</th><th>Vydavatel</th><th>Region</th><th>Jazyk</th><th>Vlastník</th><th>Důvěra</th><th>Naše kanály</th><th>Zpráv (<?=KEEP_HOURS?> h)</th><th>Stav</th></tr></thead><tbody>
 <?php foreach($REG as $id=>$r){$s=$S[$id]??[];$bad=!empty($s['err'])&&empty($s['items']);
-  $chs=[];foreach($CHANNELS as $ck=>$cc){if(!empty($cc['hide']))continue;if(in_array($r['cat'],$cc['cats']??[],true)||in_array($r['region'],$cc['regions']??[],true)||in_array($id,$cc['srcs']??[],true))$chs[]='<a href="'.h($B.'/zdroje/rss.php?k='.$ck).'">'.h($cc['n']).'</a>';}
+  $chs=[];foreach($CHANNELS as $ck=>$cc){if(!empty($cc['hide'])||(!empty($cc['jen_cr'])&&$r['region']!=='ČR'))continue;if(in_array($r['cat'],$cc['cats']??[],true)||($r['cat']!=='firmy'&&in_array($r['region'],$cc['regions']??[],true))||in_array($id,$cc['srcs']??[],true))$chs[]='<a href="'.h($B.'/zdroje/rss.php?k='.$ck).'">'.h($cc['n']).'</a>';}
   echo '<tr><td><b><a href="'.h($r['url']).'" rel="noopener">'.h($r['name']).'</a></b></td><td>'.h($r['pub']).'</td><td>'.h($r['region']).'</td><td>'.h($r['lang']).'</td><td>'.h($r['owner']).(mb_stripos($r['owner'],'stát')!==false?' <span class="tag">státem řízené</span>':'').'</td><td title="1 = nejnižší, 3 = nejvyšší">'.str_repeat('●',(int)$r['trust']).str_repeat('○',3-(int)$r['trust']).'</td><td class="n">'.($chs?implode(', ',$chs):'–').'</td><td>'.intval($s['items']??0).'</td><td>'.
-  ($bad?'<span class="st-err" title="'.h($s['err']).'">nedostupný</span>':(!empty($s['fetched'])?'<span class="st-ok">v pořádku</span> <span class="n">'.h(ago($s['fetched'])).'</span>':'<span class="n">čeká</span>')).'</td></tr>';} ?>
+  ($bad?'<span class="st-err" title="'.h($s['err']).'">'.(mb_stripos((string)$s['err'],'robots')!==false?'web nedovoluje čtení':'nedostupný').'</span>':(!empty($s['fetched'])?'<span class="st-ok">v pořádku</span> <span class="n">'.h(ago($s['fetched'])).'</span>':'<span class="n">čeká</span>')).'</td></tr>';} ?>
 </tbody></table></div></section>
 </main>
 <footer>Agregátor zdrojů Naše TV · kanály ve formátu RSS 2.0 s rozšířením <code><?=h(NTV_NS)?></code> (zdroj, důvěryhodnost, vlastník, počet potvrzení).</footer>

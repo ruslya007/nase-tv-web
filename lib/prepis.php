@@ -14,6 +14,7 @@ function px_slovo($text, $slova) { $t = ' ' . mb_strtolower((string)$text, 'UTF-
 function px_rozhodni($sid, $r, $potvrdilo, $urad, $title, $text, $link, $citliva) {
   $P = px_pravidla(); $cat = $r['cat'] ?? ''; $trida = $cat === 'firmy' ? 'firma' : (mb_stripos((string)($r['owner'] ?? ''), 'úřad') !== false ? 'urad' : 'media');
   if (px_slovo($title . ' ' . $text, $P['nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'reklama, soutěž nebo horoskop'];
+  if ($trida === 'urad' && !$citliva && px_slovo($title, $P['urad_nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'provozní oznámení úřadu'];
   $v = $P['zdroje'][$sid] ?? ''; if ($v) return ['trida' => $trida, 'uziti' => $v, 'proc' => 'pravidlo pro tento zdroj'];
   if ($trida === 'firma') return ['trida' => $trida, 'uziti' => 'prepis', 'proc' => 'sdělení firmy – jen přepsané a s uvedením firmy'];
   if ($trida === 'urad') return ['trida' => $trida, 'uziti' => $citliva ? 'doslova' : 'prepis', 'proc' => $citliva ? 'citlivé téma – AI do znění úřadu nezasahuje' : 'zpráva úřadu'];

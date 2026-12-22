@@ -5,6 +5,8 @@
  "media_max_slov": 60,
  "media_max_z_jednoho_vydavatele": 3,
  "denni_limit": 40,
+ "denne_na_kraj": 2,
+ "urad_nepouzivat_slova": ["výběrové řízení", "výběrového řízení", "volná místa", "volné pracovní", "volná pracovní", "konkurz", "úřední hodiny", "úřední deska", "ročenka", "pozvánka", "avízo", "zasedání zastupitelstva", "program jednání", "veřejná zakázka", "záměr prodeje", "záměr pronájmu", "zpravodaj", "newsletter", "fotosoutěž", "anketa"],
  "nepouzivat_slova": ["horoskop", "soutěž o", "soutěžte", "komerční sdělení", "advertorial", "placená inzerce", "sponzorovaný", "reklamní sdělení", "slevový", "křížovk"],
  "jen_odkaz_slova": ["komentář", "glosa", "názor:", "rozhovor", "recenze", "reportáž", "esej", "fejeton", "analýza", "podcast", "blog", "exkluzivně", "investigat", "vyšetřování redakce", "zjištění redakce", "jen pro předplatitele", "premium", "příběh", "zpověď", "fotogalerie", "video:", "online:", "živě:"]
 }

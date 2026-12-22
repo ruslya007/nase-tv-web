@@ -55,4 +55,28 @@ $z['clanek-5'] = 'Kraj vyhlašuje dotace pro sportovní kluby'; $xml = web_na_rs
 je(count($p) === 1 && $p[0]['title'] === $z['clanek-5'] && $p[0]['link'] === 'https://neexistuje.invalid/aktuality/clanek-5', 'nová aktualita');
 je(web_popis('<html><head><meta name="description" content="' . str_repeat('Kraj rozdělí peníze sportovcům. ', 4) . '"></head></html>') !== '', 'popis');
 je(isset($REG['mzd'], $REG['openai'], $REG['kraj-lbc'], $CHANNELS['urady'], $CHANNELS['firmy']) && count(array_unique(array_column($REG, 'url'))) >= count($REG) - 1, 'registr');
+/* hledání aktualit na webu úřadu: vlastní malé weby na portech 8961–8966 */
+$W = "$T/weby"; mkdir($W); $cl = ''; foreach (['Kraj opraví letos dvacet kilometrů silnic', 'Nemocnice dostane nový přístroj na vyšetření', 'Hejtman ocenil dobrovolné hasiče z regionu', 'Nová školka otevře v září sto míst', 'Město vysadí v parku padesát stromů'] as $i => $t) $cl .= "<a href=\"/aktuality/zprava-$i\"><span>21. 12. 2026</span><h3>$t</h3> Číst více</a>";
+$rss = '<rss version="2.0"><channel><title>a</title><item><title>První zpráva města</title><link>http://127.0.0.1/1</link><pubDate>' . date(DATE_RSS) . '</pubDate></item><item><title>Druhá zpráva města</title><link>http://127.0.0.1/2</link><pubDate>' . date(DATE_RSS) . '</pubDate></item></channel></rss>';
+file_put_contents("$W/r.php", '<?php $u=parse_url($_SERVER["REQUEST_URI"],PHP_URL_PATH);$p=(int)$_SERVER["SERVER_PORT"];$rob=[8963=>"User-agent: *\nDisallow: /",8966=>"User-agent: *\nDisallow: /aktuality\n\nUser-agent: NaseTV-FeedBot\nAllow: /"];
+if($u==="/robots.txt"){if(isset($rob[$p])){header("Content-Type: text/plain");echo $rob[$p];}else http_response_code(404);exit;}
+$cl=' . var_export($cl, true) . ';$n="<title>Město Lipov</title><a href=\"/kontakty\">Kontakty</a><a href=\"/aktuality\">Aktuality</a>";
+if($p===8961&&$u==="/rss.xml"){header("Content-Type: application/rss+xml");echo ' . var_export($rss, true) . ';exit;}
+if($p===8961){echo "<link rel=\"alternate\" type=\"application/rss+xml\" href=\"/rss.xml\">$n";exit;}
+if($p===8964){echo "<title>Prodej domén</title>$cl";exit;}if($p===8965){echo "<title>Lipov</title>$cl";exit;}
+echo $u==="/aktuality"?"$n$cl".(is_file(__DIR__."/nova")?"<a href=\"/aktuality/zprava-9\">Lipov otevřel nový most přes řeku</a>":""):$n;');
+$pr = []; foreach (range(8961, 8966) as $po) $pr[] = proc_open([PHP_BINARY, '-S', "127.0.0.1:$po", "$W/r.php"], [1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']], $rury); usleep(900000);
+$hl = function ($po, $kl = 'lipov') { $ch = ''; $r = najdi_aktuality("http://127.0.0.1:$po/", $kl, $ch); return $r ? $r['typ'] . ' ' . parse_url($r['url'], PHP_URL_PATH) : $ch; };
+je($hl(8961) === 'rss /rss.xml', 'RSS z hlavičky'); je($hl(8962) === 'web /aktuality', 'stránka aktualit'); je(strpos($hl(8963), 'robots.txt') !== false, 'zákaz v robots.txt');
+je(strpos($hl(8964), 'jiný web') !== false, 'cizí web'); je($hl(8965) === 'web /', 'aktuality na úvodní stránce'); je($hl(8966) === 'web /aktuality', 'výjimka pro našeho robota');
+$REG['zk'] = ['name' => 'Lipov', 'pub' => 'Lipov', 'url' => 'http://127.0.0.1:8962/', 'typ' => 'auto', 'klic' => 'lipov', 'cat' => 'urady', 'region' => 'Zlínský kraj', 'lang' => 'cs', 'trust' => 3, 'owner' => 'úřad / instituce', 'every' => 60];
+@mkdir("$DATA/feedcache", 0777, true); $o = fetch_one('zk'); je($o['ok'] && parse_items($o['xml']) === [], 'první načtení'); touch("$W/nova"); $o = fetch_one('zk', true); $p = parse_items($o['xml']);
+je(count($p) === 1 && $p[0]['title'] === 'Lipov otevřel nový most přes řeku', 'nová zpráva města'); je(array_values(json_decode(rd("$DATA/feedcache/zk.meta.php"), true)['videno'])[1]['t'] === 'Kraj opraví letos dvacet kilometrů silnic', 'titulek bez data a „číst více“');
+$REG['zk2'] = ['url' => 'http://127.0.0.1:8963/'] + $REG['zk']; je(strpos(fetch_one('zk2')['error'], 'robots') !== false && strpos(fetch_one('zk2')['error'], 'další pokus') !== false, 'zakázaný web se nečte');
+foreach ($pr as $q) proc_terminate($q);
+je(!robots_smi(robots_pravidla("User-agent: *\nDisallow: /*.pdf$\nDisallow: /admin\nAllow: /admin/verejne"), '/admin/x') && robots_smi(robots_pravidla("User-agent: *\nDisallow: /admin\nAllow: /admin/verejne"), '/admin/verejne/1') && !robots_smi(robots_pravidla("User-agent: *\nDisallow: /*.pdf$"), '/a/b.pdf'), 'pravidla robots');
+$kraje = []; foreach ($REG as $id => $r) if (($r['druh'] ?? '') !== '') $kraje[$r['region']][$r['druh']] = 1; $kraje['Liberecký kraj']['kraj'] = isset($REG['kraj-lbc']);
+je(count($kraje) === 14 && !array_filter($kraje, function ($k) { return empty($k['kraj']) || empty($k['mesto']); }), 'každý kraj má úřad i města'); je(!isset($REG['nestle']) && isset($CHANNELS['kraj-stc']), 'vypnutý zdroj a Středočeský kraj');
+foreach ($CHANNELS as $k => $c) foreach ($c['regions'] ?? [] as $rg) $maKanal[$rg] = 1; je(!array_diff(array_keys($kraje), array_keys($maKanal)), 'každý kraj má kanál');
+je($roz('ulk-most', $Ur, 1, 'Výběrové řízení na úředníka odboru dopravy') === 'nepouzivat', 'provozní oznámení úřadu');
 exec('rm -rf ' . escapeshellarg($T)); echo "Přepis a zdroje v pořádku ($n kontrol)\n";
