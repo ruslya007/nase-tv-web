@@ -79,7 +79,7 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     if ($srcName === '' || preg_match(VS_PUB_RE, $g('source') . ' ' . $g('link'))) continue;
     $all = $title . ' ' . $text;
     $cl = pr_classify($title, $text, $cat, ['vikend' => $weekend]);   /* rubrika, účel, citlivost a moderátor podle pravidel ze studia */
-    $c = $cl['c']; $p = $cl['p']; $sens = $cl['citliva']; $title = pr_title($title);
+    $c = $cl['c']; $p = $cl['p']; $sens = $cl['citliva']; $title = pr_title($title); if (mb_strlen($title) < 8) continue;
     if ($mistni || $mistF) $c = 'region';   /* zpráva krajského nebo městského úřadu patří do svého kraje */
     /* 2.71: co smíme použít – přepis, jen odkaz, doslova, nebo nic (lib/prevzeti.json) */
     $kf = $it->getElementsByTagNameNS(NTV_NS, 'confirmed')->item(0); $potv = $kf ? (int)$kf->textContent : 1; $ur = $it->getElementsByTagNameNS(NTV_NS, 'official')->length > 0;
@@ -105,8 +105,8 @@ foreach (glob("$DATA/channels/*.xml.php") ?: [] as $f) { $xml = rd($f); if (!$xm
 usort($cand, function ($a, $b) { return $b['prio'] <=> $a['prio']; });   /* raději méně a důležitější: potvrzené a úřední napřed, denní strop */
 $den = ($cfg['den']['d'] ?? '') === date('Y-m-d') ? (int)$cfg['den']['n'] : 0;
 $denK = ($cfg['den']['d'] ?? '') === date('Y-m-d') ? (array)($cfg['den']['kraje'] ?? []) : []; $naKraj = (int)(px_pravidla()['denne_na_kraj'] ?? 2); $pubK = 0; $firKraj = (int)(px_pravidla()['denne_firem_na_kraj'] ?? 1); $firBody = max(1, (int)(px_pravidla()['firma_dulezite']['min_bodu'] ?? 1));   /* kraje mají vlastní strop, aby nevytlačily celostátní zprávy */
-$cfgMax = max(0, min((int)($cfg['per_run'] ?? 14), (int)(px_pravidla()['denni_limit'] ?? 40) - $den)); $pub = 0; $wait = []; $skip = 0;
-vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $LINKS, &$denK, $naKraj, $firKraj, $firMax, $firBody, &$pubK) {
+$ted = new DateTime('now', new DateTimeZone('Europe/Prague')); $cfgMax = min((int)($cfg['per_run'] ?? 14), px_zbyva((int)($denK['ZP'] ?? 0), 60 * (int)$ted->format('G') + (int)$ted->format('i'))); $pub = 0; $zp = 0;   /* ZP = dnešní celostátní zprávy z médií; úřady, firmy a kraje mají vlastní stropy */ $wait = []; $skip = 0;
+vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $LINKS, &$denK, $naKraj, $firKraj, $firMax, $firBody, &$pubK, &$zp) {
   $ufMax = (int)(px_pravidla()['denne_uradu_a_firem_celostatne'] ?? 12);
   foreach ($idx['items'] as $bid => $bit) { if (!empty($bit['url']) || !$LINKS) continue; $bt = norm_tokens($bit['title']); if (count($bt) < 3) continue;
     foreach ($LINKS as [$lt, $lu]) { $sh = count(array_intersect($bt, $lt)); $u = count(array_unique(array_merge($bt, $lt))); if ($u && $sh >= 3 && $sh / $u >= 0.6) { $idx['items'][$bid]['url'] = mb_substr($lu, 0, 500); break; } } }
@@ -114,12 +114,12 @@ vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $
     if (isset($pend['seen'][$k['guid']])) { $skip++; continue; }
     $kr = $k['x']['reg'] ?? ''; $tr = $k['x']['prepis']['trida'] ?? ''; $fk = $kr !== '' && $tr === 'firma'; $kc = $fk ? $kr . '-F' : $kr; $sebou = !$k['sens'];
     $uf = $kr === '' && $tr !== 'media' && empty($k['x']['prepis']['media']) && $k['x']['p'] !== 'varovani'; if ($sebou && $uf && ($denK['UF'] ?? 0) >= $ufMax) { $skip++; continue; }   /* celostátní úřady a firmy nesmějí vytlačit zpravodajství */
-    if ($sebou && ($kr !== '' ? ($denK[$kc] ?? 0) >= ($fk ? ($k['body'] >= $firBody ? $firMax : $firKraj) : $naKraj) : $pub >= $cfgMax)) { $skip++; continue; }   /* na co se dnes nedostalo, může přijít příště */
+    if ($sebou && ($kr !== '' ? ($denK[$kc] ?? 0) >= ($fk ? ($k['body'] >= $firBody ? $firMax : $firKraj) : $naKraj) : !$uf && $k['x']['p'] !== 'varovani' && $zp >= $cfgMax)) { $skip++; continue; }   /* na co se dnes nedostalo, může přijít příště */
     $pend['seen'][$k['guid']] = time();
     [$id, $item] = vs_item($k['x'], null);
     if (isset($idx['items'][$id])) { $skip++; continue; }
     if ($k['sens']) { $pend['items'][$id] = ['id' => $id, 'ts' => time(), 'why' => $k['why'], 'x' => $k['x']]; $wait[] = $id; continue; }
-    $idx['items'][$id] = $item; if ($kr !== '') { $denK[$kc] = ($denK[$kc] ?? 0) + 1; $pubK++; } else $pub++; if ($uf) $denK['UF'] = ($denK['UF'] ?? 0) + 1;
+    $idx['items'][$id] = $item; if ($kr !== '') { $denK[$kc] = ($denK[$kc] ?? 0) + 1; $pubK++; } else { $pub++; if ($uf) $denK['UF'] = ($denK['UF'] ?? 0) + 1; elseif ($k['x']['p'] !== 'varovani') { $zp++; $denK['ZP'] = ($denK['ZP'] ?? 0) + 1; } }
   }
 });
 
