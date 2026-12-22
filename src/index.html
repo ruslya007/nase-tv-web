@@ -2031,7 +2031,12 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   /* 2.80: kdy zpráva naposledy běžela. Do 25 minut se nevrací; když čerstvé dojdou, kolo doplní tematický pořad. */
   var ntvBezela = {},
     NTV_ODSTUP = 15e5,
-    ntvTemaPoradi = 0;
+    ntvTemaPoradi = 0,
+    ntvHralo = {};
+  /* kolo se skládá dopředu: co mezitím zaznělo v jiném pořadu, přeskočí */
+  function ntvPreskoc() {
+    for (var t; (t = jt[Mt + 1]) && "news" === t.kind && t.title.length > 24 && Date.now() - (ntvHralo[t.title] || 0) < 12e5;) Mt++;
+  }
   function ntvKlic(t) {
     return t.title;
   }
@@ -2707,7 +2712,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   ntvRezimUkaz();
   function he(t, e) {
     ntvPosl = [t, e];
-    "news" === t.kind && t.title && (ntvBezela[t.title] = Date.now());   /* i zprávy z pořadů podle programu */
+    "news" === t.kind && t.title && (ntvBezela[t.title] = ntvHralo[t.title] = Date.now());   /* i zprávy z pořadů podle programu */
     (zt && (zt.stop(), (zt = null)), (wt = null));
     try {
       speechSynthesis.cancel();
@@ -2828,7 +2833,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     }
   }
   function pe() {
-    (++Mt >= jt.length && ((jt = Bt()), (Mt = 0)), he(jt[Mt], pe));
+    (ntvPreskoc(), ++Mt >= jt.length && ((jt = Bt()), (Mt = 0)), he(jt[Mt], pe));
   }
   function fe(t) {
     if (t.d) return t.d;
@@ -3136,7 +3141,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       (Mt = -1),
       (jt = jt),
       (pe = function () {
-        (++Mt >= jt.length && ((jt = Bt()), (Mt = 0), (pe = Me)), he(jt[Mt], pe));
+        (ntvPreskoc(), ++Mt >= jt.length && ((jt = Bt()), (Mt = 0), (pe = Me)), he(jt[Mt], pe));
       })());
   }
   (o("bWatch").addEventListener("click", function () {
