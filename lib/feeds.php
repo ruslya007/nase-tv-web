@@ -24,7 +24,7 @@ $KW=[
  'zdravi'=>['nemocnic','lékař','zdravot','očkov','súkl','pacient','chřipk','epidemi','léky','léčiv','hospital','health','vaccine','virus','ambulanc','záchrank','zzs'],
  'pocasi'=>['výstrah','počasí','sníh','vichřic','povod','čhmú','mráz','náledí','bouř','vítr','teplot','smog','weather','storm','flood'],
  'ekonomika'=>['inflac','hdp','koruna','ekonomik','rozpočet','daň','daně','ceny','mzd','úrok','čnb','burz','akci','firm','market','stocks','economy','inflation','gdp','shares','earnings'],
- 'sachy'=>['šach','chess','fide','grandmaster','velmistr'],
+ 'sachy'=>['šach','chess',' fide ',' fide,','grandmaster','velmistr'],
  'kultura'=>['výstav','koncert','divadl','festival','galeri','muze','knih','opera','balet','umělec','umění','malíř','sochař','exhibition','theatre','museum'],
  'film'=>['film','kino','režisér','herec','herečk','oscar','premiér','seriál','netflix','cinema','movie','box office','hollywood','cannes','berlinale','karlovy vary','trailer'],
  'show'=>['hudb','zpěv','album','turné','celebrit','showbyznys','show-byznys','hvězd','dj ','klub','noční život','music','singer','pop ','rock','rapper','koncert'],
@@ -309,7 +309,7 @@ function build_channels($refreshBudget=15){
     foreach($cl as $c){$m=$REG[$c['main']];$text=$c['title'].' '.$c['desc'];$hit=false;
       if(($ch['rule']??'')==='top'){ if($c['lang']==='cs'&&$m['cat']==='zpravy-cr'&&$now-$c['last']<18*3600)$hit=true; }
       else{ foreach($c['srcs'] as $s){$r=$REG[$s];if(!empty($ch['jen_cr'])&&$r['region']!=='ČR'||!empty($ch['jen_kraje'])&&$r['region']==='ČR')continue;if(in_array($r['cat'],$ch['cats']??[],true)||in_array($r['region'],$ch['regions']??[],true)||in_array($s,$ch['srcs']??[],true)){$hit=true;break;}}
-        if(!$hit&&!empty($ch['kw'])&&kw_hit($text,$KW[$ch['kw']]))$hit=true;
+        if(!$hit&&!empty($ch['kw'])&&kw_hit(' '.$text.' ',$KW[$ch['kw']]))$hit=true;
         if($hit&&!empty($ch['langs'])&&$m['cat']!=='firmy'&&!in_array($c['lang'],$ch['langs'],true))$hit=false;
         if($hit&&$k==='liberecko'&&!in_array($m['cat'],['region','urady','firmy'],true)&&!kw_hit($text,$KW['region']))$hit=false;}
       if($hit)$sel[]=$c;}
