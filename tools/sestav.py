@@ -3,6 +3,7 @@
 src/index.html          -> index.html          (vložené <script> se minifikují)
 src/studio/index.php    -> studio/index.php
 src/panel/index.html    -> panel/index.html   (panel výstrah; mapu vytváří tools/mapa.py)
+src/senior/             -> senior/index.html, assets/senior.js
 src/assets/svgplayer.js -> assets/svgplayer.js (+ ?v=otisk do obou stránek)
 Použití: python3 tools/sestav.py   (potřebuje Node: npm i terser v adresáři tools/ nebo globálně)
 Volba --zdroj vytvoří src/ zpětně z nasazených souborů (formátování přes prettier)."""
@@ -21,7 +22,7 @@ def pretty(js):return run([tool('prettier'),'--parser','babel','--print-width','
 def mini(js):return run([tool('terser'),'-c','-m'],js).rstrip(';\n')+';' if js.strip() else js
 def each_script(html,fn):
     return SCRIPT.sub(lambda m:m[1]+(fn(m[2]) if m[2].strip() else m[2])+m[3],html)
-PAGES=['index.html','studio/index.php','panel/index.html']
+PAGES=['index.html','studio/index.php','panel/index.html','senior/index.html']
 def zdroj():
     for p in PAGES:
         s=(R/p).read_text(encoding='utf-8');o=R/'src'/p;o.parent.mkdir(parents=True,exist_ok=True)
@@ -61,7 +62,26 @@ def vyroci():
     js='window.VYROCI='+json.dumps({k:sorted(D[k]) for k in sorted(D)},ensure_ascii=False,separators=(',',':'))+';'
     (R/'assets/vyroci.js').write_text(js,encoding='utf-8');v=hashlib.md5(js.encode()).hexdigest()[:8]
     print('assets/vyroci.js',len(js.encode()),'B,',sum(map(len,D.values())),'událostí, v='+v);return v
+POLI={'prislovi':2,'hadanka':2,'nepatri':2,'skupina':2,'protiklad':2,'pisnicka':2,'vzpominka':1,'pohyb':3,'pranostika':3}
+def senior():
+    """src/senior/obsah.txt + jmena.json -> assets/senior.js; hlídá počet polí, zdvojení a úplnost"""
+    O={k:[] for k in POLI};k='';chyby=[]
+    for n,l in enumerate((R/'src/senior/obsah.txt').read_text(encoding='utf-8').split('\n'),1):
+        if not l.strip() or l[0]=='#':continue
+        m=re.match(r'\[(\w+)\]',l)
+        if m:k=m[1];continue
+        p=[x.strip() for x in l.split('|')]
+        if len(p)!=POLI.get(k,0) or not all(p):chyby.append(f'řádek {n}: pole');continue
+        if p in O[k]:chyby.append(f'řádek {n}: dvakrát')
+        if k=='nepatri' and len(p[0].split(', '))!=4 or k=='skupina' and len(p[1].split(', '))!=5:chyby.append(f'řádek {n}: počet slov')
+        O[k].append(p[0] if POLI[k]==1 else p)
+    if {int(x[0]) for x in O['pranostika']}!=set(range(1,13)):chyby.append('pranostika chybí pro některý měsíc')
+    if chyby:sys.exit('Chyba v src/senior/obsah.txt: '+'; '.join(chyby[:12]))
+    J=json.loads((R/'src/senior/jmena.json').read_text(encoding='utf-8'))
+    js='/* Obsah Senior TV, vytváří tools/sestav.py. Jmeniny: '+J['zdroj']+' */\nwindow.NTV_SENIOR='+json.dumps({**O,'jmena':J['jmena']},ensure_ascii=False,separators=(',',':'))+';'
+    (R/'assets/senior.js').write_text(js,encoding='utf-8');print('assets/senior.js',len(js.encode()),'B,',sum(map(len,O.values())),'položek');return hashlib.md5(js.encode()).hexdigest()[:8]
 def sestav():
+    se=senior()
     vy=vyroci()
     M=json.loads((R/'assets/moderatori.json').read_text(encoding='utf-8'))['moderatori']
     for s in('specialni-projekty','dovolena','propusteni'):   # neaktivní: stav určuje složka
@@ -72,6 +92,7 @@ def sestav():
     for p in PAGES:
         s=each_script((R/'src'/p).read_text(encoding='utf-8'),mini)
         s=re.sub(r'svgplayer\.js\?v=[0-9a-f]+','svgplayer.js?v='+hv,s);s=re.sub(r'vyroci\.js\?v=[0-9a-f]+','vyroci.js?v='+vy,s)
+        s=re.sub(r'senior\.js\?v=[0-9a-f]+','senior.js?v='+se,s)
         s=re.sub(r'mapa\.js\?v=[0-9a-f]+','mapa.js?v='+hashlib.md5((R/'assets/mapa.js').read_bytes()).hexdigest()[:8],s)
         (R/p).parent.mkdir(exist_ok=True);(R/p).write_text(s,encoding='utf-8');print(p,len(s.encode()),'B')
     print('assets/svgplayer.js',len(sp.encode()),'B, v='+hv)
