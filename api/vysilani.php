@@ -54,13 +54,15 @@ function read_index(){global $D;$idx=json_decode((string)rd("$D/index.json.php")
 
 require_once __DIR__.'/moderatori.php';
 require_once __DIR__.'/../lib/prepis.php';
+require_once __DIR__.'/../lib/pravidla.php';
 $a=(string)($_GET['a']??'seznam');
 
 /* ---------- veřejné ---------- */
 if($a==='seznam'){
   vs_kick_if_due();
   $idx=read_index();$cut=time()-PUBLIC_HOURS*3600;$L=[];$RZ=px_rezim();
-  foreach($idx['items'] as $it){if($it['ts']<$cut||trim((string)$it['title'])===''||!px_ven($it,$idx,$RZ))continue;$it=px_vydej($it);
+  foreach($idx['items'] as $it){if($it['ts']<$cut||trim((string)$it['title'])===''||!px_ven($it,$idx,$RZ)||!px_cap_plati($it))continue;$it=px_vydej($it);
+    if(!empty($it['auto'])&&$it['p']==='varovani'&&!pr_varovani_smi((string)($it['prepis']['puv']['title']??$it['title']),(string)($it['prepis']['puv']['text']??'')))$it['p']='info';   /* starší zprávy s omylem přiděleným štítkem */
     $o=['id'=>$it['id'],'ts'=>$it['ts'],'c'=>$it['c'],'p'=>$it['p'],'t'=>$it['t'],'title'=>$it['title'],'text'=>$it['text'],'src'=>$it['src'],'host'=>moderator_zpravy($it),'druh'=>px_druh($it),'vyd'=>(int)($it['vyd']??$it['ts'])];
     if(!empty($it['url']))$o['url']=$it['url'];
     if(!empty($it['reg']))$o['reg']=$it['reg'];
