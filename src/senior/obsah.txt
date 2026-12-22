@@ -1,0 +1,231 @@
+# Obsah Senior a Seniorka TV. Jeden řádek = jedna položka, pole oddělená |. Kontroluje tools/sestav.py.
+[prislovi] začátek|konec
+Bez práce nejsou|koláče.
+Komu není shůry dáno,|v apatyce nekoupí.
+Kdo jinému jámu kopá,|sám do ní padá.
+Jablko nepadá daleko|od stromu.
+Ranní ptáče|dál doskáče.
+Tak dlouho se chodí se džbánem pro vodu,|až se ucho utrhne.
+Dvakrát měř,|jednou řež.
+Lepší vrabec v hrsti|než holub na střeše.
+Kdo pozdě chodí,|sám sobě škodí.
+Všude dobře,|doma nejlépe.
+Mluviti stříbro,|mlčeti zlato.
+Starého psa novým kouskům|nenaučíš.
+Co je doma,|to se počítá.
+Co se v mládí naučíš,|ve stáří jako když najdeš.
+Kam čert nemůže,|nastrčí ženskou.
+Kdo se směje naposled,|ten se směje nejlépe.
+Když kocour není doma,|myši mají pré.
+Není všechno zlato,|co se třpytí.
+Host do domu,|Bůh do domu.
+V nouzi poznáš|přítele.
+Kdo šetří,|má za tři.
+Komu se nelení,|tomu se zelení.
+Práce kvapná|málo platná.
+Lež má|krátké nohy.
+Tichá voda|břehy mele.
+S poctivostí|nejdál dojdeš.
+Jak se do lesa volá,|tak se z lesa ozývá.
+Šaty dělají|člověka.
+Žádný učený|z nebe nespadl.
+Kdo hledá,|najde.
+Co je psáno,|to je dáno.
+Dočkej času|jako husa klasu.
+Darovanému koni|na zuby nehleď.
+Oko za oko,|zub za zub.
+Kolik řečí umíš,|tolikrát jsi člověkem.
+Bližší košile|než kabát.
+Sejde z očí,|sejde z mysli.
+Trpělivost|růže přináší.
+Pýcha předchází|pád.
+Kdo lže,|ten krade.
+Kdo mlčí,|souhlasí.
+Štěstí přeje|připraveným.
+Opakování je matka|moudrosti.
+Zdravý jako|řípa.
+Pro jedno kvítí|slunce nesvítí.
+Co můžeš udělat dnes,|neodkládej na zítřek.
+S jídlem roste|chuť.
+Hlad je|nejlepší kuchař.
+Veselá mysl,|půl zdraví.
+Zvyk je|železná košile.
+[hadanka] otázka|odpověď
+Má zuby, a nekouše. Co je to?|Hřeben. Zuby má i pila nebo hrábě.
+Čím víc z ní ubíráš, tím je větší. Co je to?|Jáma.
+Celý den chodí, a z místa se nehne. Co je to?|Hodiny.
+Má listy, a není strom. Čteme v ní. Co je to?|Kniha.
+Bez rukou, bez nohou, vrata otvírá. Co je to?|Vítr.
+V zimě hřeje, v létě spí, dřevem nebo uhlím se krmí. Co je to?|Kamna.
+Má krk, a nemá hlavu. Co je to?|Láhev.
+V létě v kožichu, v zimě nahý. Kdo je to?|Strom. V zimě mu opadá listí.
+Bílá pokrývka celé pole přikryje, na slunci zmizí. Co je to?|Sníh.
+Mluví všemi jazyky, a nikdy se žádný neučila. Kdo je to?|Ozvěna.
+Má ucho, a neslyší. Nese kávu nebo čaj. Co je to?|Hrnek.
+Kudy chodí, domek nosí. Kdo je to?|Hlemýžď.
+Sedí na střeše, kouří, a tabák nekupuje. Co je to?|Komín.
+Když prší, roste. Nad hlavou ho nosíme. Co je to?|Deštník. Otevřený je větší.
+Ve dne spí, v noci houká. Kdo je to?|Sova.
+Má čtyři nohy, a neumí chodit. Co je to?|Stůl. Hodí se i židle nebo postel.
+Zelený kabát, červené srdce, v něm černí broučci. Co je to?|Meloun.
+Sto šatů má, a žádný knoflík. Kdo ji krájí, pláče. Co je to?|Cibule.
+Ráno přijde, večer odejde, a nikdo ho neslyší. Co je to?|Slunce.
+Svítí, a nehřeje. V noci na nebi se mění. Co je to?|Měsíc.
+Jede, jede, stopy nemá, na vodě se houpe. Co je to?|Loď.
+[nepatri] čtyři slova, poslední nepatří|proč
+jablko, hruška, švestka, mrkev|Mrkev je zelenina, ostatní jsou ovoce.
+pes, kočka, kůň, kapr|Kapr je ryba, ostatní jsou savci.
+kladivo, pilka, kleště, talíř|Talíř patří do kuchyně, ostatní do dílny.
+růže, tulipán, kopretina, smrk|Smrk je strom, ostatní jsou květiny.
+housle, klavír, trubka, lopata|Lopata není hudební nástroj.
+Vltava, Labe, Morava, Sněžka|Sněžka je hora, ostatní jsou řeky.
+pondělí, středa, pátek, březen|Březen je měsíc, ostatní jsou dny.
+rohlík, chleba, houska, salám|Salám není pečivo.
+čepice, šála, rukavice, sandály|Sandály nosíme v létě, ostatní v zimě.
+dub, buk, lípa, borovice|Borovice je jehličnatá, ostatní jsou listnaté.
+vlak, autobus, tramvaj, kočárek|Kočárek nevozí cestující na jízdenku.
+Smetana, Dvořák, Janáček, Čapek|Čapek byl spisovatel, ostatní skladatelé.
+Němcová, Neruda, Hašek, Mucha|Mucha byl malíř, ostatní spisovatelé.
+Praha, Brno, Ostrava, Bratislava|Bratislava je na Slovensku.
+máslo, sýr, tvaroh, med|Med není z mléka.
+vrabec, sýkora, čáp, netopýr|Netopýr není pták, ale savec.
+hrnec, pánev, naběračka, polštář|Polštář nepatří do kuchyně.
+červená, modrá, zelená, kulatá|Kulatá je tvar, ostatní jsou barvy.
+bratr, sestra, strýc, soused|Soused nemusí být příbuzný.
+fotbal, hokej, tenis, šití|Šití není sport.
+hřib, liška, bedla, jahoda|Jahoda není houba.
+koruna, euro, dolar, metr|Metr není peníz, ale míra.
+včela, motýl, čmelák, žába|Žába není hmyz.
+polka, valčík, tango, svíčková|Svíčková je jídlo, ostatní jsou tance.
+jehla, nit, náprstek, vařečka|Vařečka nepatří k šití.
+leden, únor, prosinec, červenec|Červenec je letní měsíc.
+lékař, sestra, lékárník, truhlář|Truhlář nepracuje ve zdravotnictví.
+kapr, štika, pstruh, rak|Rak není ryba.
+Krkonoše, Šumava, Jeseníky, Lipno|Lipno je přehrada, ostatní jsou hory.
+hrách, čočka, fazole, rýže|Rýže není luštěnina.
+[skupina] na co si vzpomenout|příklady
+pět druhů ovoce|jablko, hruška, švestka, třešeň, jahoda
+pět českých řek|Vltava, Labe, Morava, Sázava, Berounka
+pět zvířat ze statku|kráva, prase, kůň, koza, slepice
+pět věcí z kuchyně|hrnec, vařečka, talíř, struhadlo, nůž
+pět květin ze zahrádky|růže, tulipán, astra, macešky, karafiát
+pět polévek|bramborová, gulášová, hovězí, zelňačka, čočková
+pět druhů cukroví|vanilkové rohlíčky, linecké, vosí hnízda, pracny, perníčky
+pět českých hor nebo pohoří|Krkonoše, Šumava, Jeseníky, Beskydy, Jizerské hory
+pět řemesel|kovář, truhlář, pekař, zedník, švec
+pět dětských her|na schovávanou, na honěnou, cvrnkání kuliček, skákání panáka, na babu
+pět hudebních nástrojů|housle, klavír, trubka, harmonika, kytara
+pět ptáků od krmítka|sýkora, vrabec, kos, zvonek, brhlík
+pět věcí, které voní|chléb, káva, seno, růže, jehličí
+pět stromů|dub, buk, lípa, bříza, smrk
+pět mužských jmen od J|Jan, Josef, Jiří, Jaroslav, Jakub
+pět ženských jmen od M|Marie, Marta, Milada, Magda, Miroslava
+pět věcí, které si vezmete na houby|košík, nůž, holínky, bunda, svačina
+pět krajských měst|Liberec, Plzeň, Brno, Ostrava, Pardubice
+pět dopravních prostředků|vlak, autobus, kolo, loď, letadlo
+pět hub|hřib, liška, klouzek, bedla, kozák
+[protiklad] slovo|opak
+den|noc
+vysoký|nízký
+mladý|starý
+smích|pláč
+začátek|konec
+teplo|zima
+hladký|drsný
+sladký|kyselý nebo hořký
+otevřít|zavřít
+nahoře|dole
+rychle|pomalu
+světlo|tma
+tichý|hlasitý
+široký|úzký
+těžký|lehký
+léto|zima
+veselý|smutný
+plný|prázdný
+brzy|pozdě
+přítel|nepřítel
+stoupat|klesat
+ostrý|tupý
+[pisnicka] začátek písničky|pokračování
+Skákal pes, přes oves,|přes zelenou louku.
+Ovčáci, čtveráci,|vypásli jste vikev, hrách.
+Kočka leze dírou,|pes oknem.
+Holka modrooká,|nesedávej u potoka.
+Pec nám spadla, pec nám spadla,|kdopak nám ji postaví?
+Prší, prší, jen se leje,|kam koníčky pojedeme?
+Travička zelená,|to je moje potěšení.
+Ach synku, synku,|doma-li jsi?
+Okolo Hradce|v malé zahrádce.
+Když jsem já sloužil|to první léto.
+Já do lesa nepojedu,|já do lesa nepůjdu.
+Čížečku, čížečku,|ptáčku maličký.
+Já jsem z Kutné Hory,|z Kutné Hory koudelníkův syn.
+Tluče bubeníček,|tluče na buben.
+Červený šátečku,|kolem se toč.
+[vzpominka] námět k povídání
+Jak vypadala vaše první třída ve škole?
+Kdo byl váš nejlepší kamarád nebo kamarádka z dětství?
+Jaké jídlo uměla nejlépe vaše maminka?
+Kde jste poznali svou první lásku?
+Jaké bylo vaše první zaměstnání?
+Za co jste utratili první výplatu?
+Kam jste nejraději jezdili na dovolenou?
+Jak se u vás doma slavily Vánoce?
+Jaké hry jste hráli venku s dětmi?
+Měli jste doma nějaké zvíře? Jak se jmenovalo?
+Na jaký film v kině rádi vzpomínáte?
+Jak jste se naučili jezdit na kole?
+Co jste pěstovali na zahradě?
+Jaká písnička se hrála, když jste chodili tančit?
+Jak vypadala kuchyně vašich rodičů?
+Kterého učitele nebo učitelku si pamatujete?
+Jak jste se dostávali do školy nebo do práce?
+Jaké oblečení bylo v módě, když vám bylo dvacet?
+Co jste sbírali jako děti?
+Na který výlet nikdy nezapomenete?
+Co vás naučil tatínek?
+Jaká byla nejtužší zima, kterou pamatujete?
+Jak se u vás pekl chléb nebo koláče?
+Kdy jste poprvé viděli televizi?
+Jaké řemeslo byste se chtěli naučit?
+Kde to na světě nejlépe voní?
+Co vám v poslední době udělalo radost?
+Jakou radu byste dali mladým lidem?
+Jak jste trávili nedělní odpoledne?
+Komu byste dnes rádi zavolali?
+[pohyb] název|pokyn|druh
+Dýchání|Posaďte se pohodlně. Nádech, když kruh roste. Výdech, když se zmenšuje.|dech
+Ramena|Pomalu zvedněte ramena nahoru a zase je uvolněte.|zdvih
+Dlaně|Sevřete dlaně v pěst a pak prsty široce roztáhněte.|zdvih
+Zápěstí|Kružte pomalu zápěstím, chvíli na jednu a chvíli na druhou stranu.|kruh
+Kotníky|Vsedě kružte špičkou nohy. Potom nohy vyměňte.|kruh
+Prsty|Dotkněte se palcem postupně každého prstu. Zkuste to oběma rukama najednou.|zdvih
+Špičky a paty|Vsedě střídavě zvedejte špičky a paty, jako když jdete.|zdvih
+Hlava|Pomalu otočte hlavu doprava, zpátky a doleva. Jen kam je to příjemné.|strany
+Tleskání|Tleskejte pomalu do rytmu kruhu.|zdvih
+Úsměv|Usmějte se, vydržte tři vteřiny a uvolněte tvář.|zdvih
+[pranostika] měsíc|začátek|konec
+1|Leden jasný,|roček krásný.
+1|Na Tři krále|o krok dále.
+2|Na Hromnice|o hodinu více.
+2|Únor bílý,|pole sílí.
+3|Březen,|za kamna vlezem.
+3|Březnové slunce|má krátké ruce.
+4|Duben,|ještě tam budem.
+4|Dubnový sníh|pole hnojí.
+5|Studený máj,|v stodole ráj.
+5|Pankrác, Servác, Bonifác|jsou ledoví muži.
+6|Medardova kápě,|čtyřicet dní kape.
+6|Červen studený,|sedlák krčí rameny.
+7|Svatá Anna,|chladna z rána.
+7|Svatá Markyta|hodila srp do žita.
+8|Svatý Vavřinec,|první podzimec.
+9|Svatý Václav zavírá zem,|svatý Jiří ji otvírá.
+9|Na Panny Marie narození|vlaštoviček rozloučení.
+10|Svatý Havel|do zelí zajel.
+10|Říjen když blýská,|zima plíská.
+11|Svatý Martin|přijíždí na bílém koni.
+11|Na svatého Martina|kouřívá se z komína.
+12|Svatá Lucie|noci upije, ale dne nepřidá.
+12|Na Boží narození|o bleší převalení.
