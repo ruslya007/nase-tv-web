@@ -10,10 +10,19 @@ function px_rezim() { return (vs_config()['prepis'] ?? '') === 'prisne' ? 'prisn
 function px_ziva($idx) { return time() - (int)($idx['prepis']['kdy'] ?? 0) < PX_ZIVA; }
 function px_pravidla() { static $P; return $P ?? ($P = json_decode((string)@file_get_contents(__DIR__ . '/prevzeti.json'), true) ?: []); }
 function px_slovo($text, $slova) { $t = ' ' . mb_strtolower((string)$text, 'UTF-8'); foreach ((array)$slova as $w) if (preg_match('/(?<![\p{L}\p{N}])' . preg_quote(mb_strtolower($w, 'UTF-8'), '/') . '/u', $t)) return $w; return ''; }
+/* 2.73: statistiky – ven jen zajímavé zjištění. Vrací důvod, nebo prázdný text. */
+function px_stat_zdroj($sid, $src = '') { $S = px_pravidla()['statistika'] ?? []; return in_array($sid, $S['zdroje'] ?? [], true) || ($src !== '' && ($S['vydavatel'] ?? '') !== '' && mb_strpos($src, $S['vydavatel']) === 0); }
+function px_stat($title, $text) { $S = px_pravidla()['statistika'] ?? []; $t = $title . '. ' . $text; if (px_slovo($t, $S['nezajimave'] ?? [])) return '';
+  if ($w = px_slovo($t, $S['zajimave'] ?? [])) return $w; if (preg_match_all('/(?<!\p{L})o\s+(?:téměř |skoro |více než |zhruba |asi )?(\d+(?:,\d+)?)\s?%/iu', $t, $m)) foreach ($m[1] as $x) if ((float)str_replace(',', '.', $x) >= (float)($S['min_zmena'] ?? 10)) return "změna o $x %"; return ''; }
+/* „Průmysl - říjen 2026“ + zjištění → zjištění je titulek a název tabulky jde do vysvětlení; příliš mnoho čísel se zkrátí */
+function px_stat_uprav($title, $text) { $S = px_pravidla()['statistika'] ?? []; $max = (int)($S['max_cisel'] ?? 4);
+  if (preg_match('/^(.{3,120}?)\s+-\s+([^-]{4,40}20\d\d)$/u', $title, $m) && mb_strlen(trim($text)) >= 12) return [rtrim(preg_split('/(?<=[.!?])\s+(?=\p{Lu})/u', trim($text))[0], '. '), 'Vyplývá to z nových údajů Českého statistického úřadu za období ' . $m[2] . '.'];
+  $o = []; $n = 0; foreach (preg_split('/(?<=[.!?])\s+(?=\p{Lu})/u', trim($text)) ?: [] as $v) { $c = count(px_cisla($v)); if ($o && $n + $c > $max) break; $o[] = $v; $n += $c; } $k = implode(' ', $o); return [$title, px_stat($title, $k) !== '' ? $k : $text]; }   /* zkrácení nesmí vypustit to zajímavé */
 /* ROZHODNUTÍ o jedné zprávě. $r = záznam zdroje z registru, $potvrdilo = počet nezávislých vydavatelů, $urad = potvrzuje ji úřad */
 function px_rozhodni($sid, $r, $potvrdilo, $urad, $title, $text, $link, $citliva) {
   $P = px_pravidla(); $cat = $r['cat'] ?? ''; $trida = $cat === 'firmy' ? 'firma' : (mb_stripos((string)($r['owner'] ?? ''), 'úřad') !== false ? 'urad' : 'media');
   if (px_slovo($title . ' ' . $text, $P['nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'reklama, soutěž nebo horoskop'];
+  if (px_stat_zdroj($sid) && px_stat($title, $text) === '') return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'běžný statistický údaj bez zajímavého zjištění'];
   if ($trida === 'urad' && !$citliva && px_slovo($title, $P['urad_nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'provozní oznámení úřadu'];
   if ($trida === 'firma' && (px_slovo($title, $P['firma_nepouzivat_slova'] ?? []) || px_slovo($title . ' ' . $text, $P['firma_alkohol_slova'] ?? []))) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'prodejní nebo provozní sdělení firmy, nebo alkohol'];
   $v = $P['zdroje'][$sid] ?? ''; if ($v) return ['trida' => $trida, 'uziti' => $v, 'proc' => 'pravidlo pro tento zdroj'];
@@ -30,11 +39,14 @@ function px_firma_body($title, $text) { $n = 0; foreach ((array)(px_pravidla()['
 function px_info($it) { if (!empty($it['prepis'])) return $it['prepis'] + ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media'];
   if (empty($it['url']) || empty($it['auto']) || !empty($it['audio']) || !empty($it['video'])) return null; return ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media']; }
 /* smí zpráva ven? */
-function px_ven($it, $idx, $rezim = null) { $p = px_info($it); if (!$p || $p['uziti'] !== 'prepis' || $p['stav'] === 'hotovo') return true;
+function px_ven($it, $idx, $rezim = null) { if (px_stat_zdroj('', (string)($it['src'] ?? '')) && !empty($it['auto'])) {   /* i starší statistiky, zařazené před tímto pravidlem */
+    if (preg_match('/^(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)\s/u', (string)$it['title'], $m) && mktime(0, 0, 0, (int)$m[2], (int)$m[1], (int)$m[3]) < time() - 7 * 86400) return false; if (px_stat($it['prepis']['puv']['title'] ?? $it['title'], $it['prepis']['puv']['text'] ?? $it['text']) === '') return false; }
+  $p = px_info($it); if (!$p || $p['uziti'] !== 'prepis' || $p['stav'] === 'hotovo') return true;
   if (!empty($p['jen']) || ($rezim ?? px_rezim()) === 'prisne') return false;
   return !($p['stav'] === 'ceka' && px_ziva($idx)); }   /* přepis právě běží → počkat na něj */
 /* znění, které jde ven */
-function px_vydej($it) { $p = px_info($it); if (!$p || $p['stav'] === 'hotovo' || $p['uziti'] === 'doslova' || $p['trida'] === 'urad') return $it;
+function px_vydej($it) { if (px_stat_zdroj('', (string)($it['src'] ?? ''))) $it['title'] = preg_replace('/^\d{1,2}\.\s*\d{1,2}\.\s*20\d\d\s+/u', '', (string)$it['title']);
+  $p = px_info($it); if (!$p || $p['stav'] === 'hotovo' || $p['uziti'] === 'doslova' || $p['trida'] === 'urad') return $it;
   $z = trim(explode(',', (string)$it['src'])[0]); $it['text'] = 'Informuje o tom ' . $z . '. Celý článek najdete přímo u zdroje.'; $it['jen_odkaz'] = 1; return $it; }
 
 function px_ascii($s) { return strtr(mb_strtolower((string)$s, 'UTF-8'), ['á'=>'a','č'=>'c','ď'=>'d','é'=>'e','ě'=>'e','í'=>'i','ň'=>'n','ó'=>'o','ř'=>'r','š'=>'s','ť'=>'t','ú'=>'u','ů'=>'u','ý'=>'y','ž'=>'z','ä'=>'a','ö'=>'o','ü'=>'u','ľ'=>'l','ĺ'=>'l','ô'=>'o']); }

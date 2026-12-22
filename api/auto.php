@@ -25,6 +25,7 @@ build_channels(20);
 require_once __DIR__ . '/../lib/pravidla.php';
 require_once __DIR__ . '/../lib/sezony.php';
 require_once __DIR__ . '/../lib/prepis.php';
+require_once __DIR__ . '/../lib/vyroci_db.php';
 $IDX0 = vs_json("$VS/index.json.php", ['items' => []]); $PX = px_ziva($IDX0);   /* běží přepis? pak lze brát i firmy a angličtinu */
 $SEZ = sz_active();   /* období roku (Vánoce, Silvestr, Velikonoce…): sezónní zprávy jdou v kanálu lehce dopředu */
 $PR = pr_load();   /* všechna pravidla třídění se nastavují ve studiu: záložka Pravidla zpráv */
@@ -70,6 +71,7 @@ foreach ($PLAN as $ch => [$n, $cat]) {
     $mistni = ($REG[$sid]['cat'] ?? '') === 'urady' && $REG[$sid]['region'] !== 'ČR'; if ($mistni && !$doma) continue;   /* místní úřad jen do kanálu svého kraje, i když zapadá do jiného tématu */
     if (!($jen && $lang === 'en') && ($lang !== 'cs' || foreign($title . ' ' . $g('description')))) continue;
     $text = news_text($title, clean_text($g('description'), 1200));
+    if (px_stat_zdroj($sid) && px_stat($title, $text) !== '') [$title, $text] = px_stat_uprav($title, $text) ;
     $tok = norm_tokens($title . ' ' . $text); if (dup_of($tok, $have)) { $used[$guid] = 1; continue; } $have[] = $tok;
     $also = $it->getElementsByTagNameNS(NTV_NS, 'also')->item(0);
     $srcName = vs_pub_strip($g('source') . ($also ? ', ' . trim($also->textContent) : ''));
@@ -116,6 +118,9 @@ vs_locked(function (&$idx, &$pend) use ($cand, $cfgMax, &$pub, &$wait, &$skip, $
     $idx['items'][$id] = $item; if ($kr !== '') { $denK[$kc] = ($denK[$kc] ?? 0) + 1; $pubK++; } else $pub++;
   }
 });
+
+/* 3b) V tento den: ověřit nejbližší dny databáze */
+try { vy_prubezne(2); } catch (Throwable $e) {}
 
 /* 4) e-mail ke schválení */
 $mailed = false;

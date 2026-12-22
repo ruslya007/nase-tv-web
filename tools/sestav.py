@@ -27,7 +27,28 @@ def zdroj():
         o.write_text(each_script(s,lambda js:'\n'+pretty(js)),encoding='utf-8');print('src/'+p)
     o=R/'src/assets/svgplayer.js';o.parent.mkdir(parents=True,exist_ok=True)
     o.write_text(pretty((R/'assets/svgplayer.js').read_text(encoding='utf-8')),encoding='utf-8');print('src/assets/svgplayer.js')
+def vyroci():
+    """lib/vyroci.txt -> assets/vyroci.js; hlídá datum, tvar věty, zdvojení a že každý den v roce něco má"""
+    D={};chyby=[]
+    for n,l in enumerate((R/'lib/vyroci.txt').read_text(encoding='utf-8').split('\n'),1):
+        if not l.strip() or l[0]=='#':continue
+        p=l.split('|')
+        if len(p)!=4 or not re.fullmatch(r'\d{4}',p[0]) or not re.fullmatch(r'\d{1,4}',p[1]):chyby.append(f'řádek {n}: tvar');continue
+        m,d=int(p[0][:2]),int(p[0][2:])
+        if not(1<=m<=12 and 1<=d<=[31,29,31,30,31,30,31,31,30,31,30,31][m-1]):chyby.append(f'řádek {n}: datum')
+        if (m,d)==(2,29) and int(p[1])>1582 and not(int(p[1])%4==0 and (int(p[1])%100 or int(p[1])%400==0)):chyby.append(f'řádek {n}: nepřestupný rok')
+        if not re.match(r'[a-zá-ž]',p[2]) or p[2][-1]!='.' or re.match(r'(?!se |si )\S+ (se|si) ',p[2]):chyby.append(f'řádek {n}: věta')
+        k=f'{m:02}-{d:02}';D.setdefault(k,[])
+        if any(x[0]==int(p[1]) and x[1][:25]==p[2][:25] for x in D[k]):chyby.append(f'řádek {n}: dvakrát')
+        D[k].append([int(p[1]),p[2]]+([1] if p[3]=='k' else []))
+    if len(D)!=366:chyby.append(f'dnů {len(D)} místo 366')
+    if min(len(x) for x in D.values())<2:chyby.append('některý den má méně než dvě události')
+    if chyby:sys.exit('Chyba v lib/vyroci.txt: '+'; '.join(chyby[:12]))
+    js='window.VYROCI='+json.dumps({k:sorted(D[k]) for k in sorted(D)},ensure_ascii=False,separators=(',',':'))+';'
+    (R/'assets/vyroci.js').write_text(js,encoding='utf-8');v=hashlib.md5(js.encode()).hexdigest()[:8]
+    print('assets/vyroci.js',len(js.encode()),'B,',sum(map(len,D.values())),'událostí, v='+v);return v
 def sestav():
+    vy=vyroci()
     M=json.loads((R/'assets/moderatori.json').read_text(encoding='utf-8'))['moderatori']
     for s in('specialni-projekty','dovolena','propusteni'):   # neaktivní: stav určuje složka
         for f in sorted((R/'assets/moderatori/neaktivni'/s).glob('*.json')):M.append({**json.loads(f.read_text(encoding='utf-8')),'stav':s})
@@ -36,7 +57,7 @@ def sestav():
     (R/'assets/svgplayer.js').write_text(sp,encoding='utf-8');hv=hashlib.md5(sp.encode()).hexdigest()[:8]
     for p in PAGES:
         s=each_script((R/'src'/p).read_text(encoding='utf-8'),mini)
-        s=re.sub(r'svgplayer\.js\?v=[0-9a-f]+','svgplayer.js?v='+hv,s)
+        s=re.sub(r'svgplayer\.js\?v=[0-9a-f]+','svgplayer.js?v='+hv,s);s=re.sub(r'vyroci\.js\?v=[0-9a-f]+','vyroci.js?v='+vy,s)
         (R/p).write_text(s,encoding='utf-8');print(p,len(s.encode()),'B')
     print('assets/svgplayer.js',len(sp.encode()),'B, v='+hv)
 if __name__=='__main__':zdroj() if '--zdroj' in sys.argv else sestav()

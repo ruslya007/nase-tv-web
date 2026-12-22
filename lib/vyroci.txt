@@ -1,0 +1,1328 @@
+# Databáze pořadu V tento den. Jeden řádek = MMDD|rok|text|potvrzení
+# Text pokračuje větu „V roce 1890 …“, proto začíná malým písmenem, slůvko se/si stojí hned na začátku a na konci je tečka.
+# potvrzení: k = den i rok souhlasí s nezávislým kalendářem událostí (OpenBSD, FreeBSD); prázdné = ověřuje server podle české Wikipedie (lib/vyroci_db.php).
+# Nové události přidávejte kamkoli; sestavení (tools/sestav.py) je seřadí a zkontroluje.
+0101|1959|převzali na Kubě moc povstalci Fidela Castra.|k
+0101|1977|nese datum prohlášení Charta 77, které žádalo dodržování lidských práv v Československu.|
+0101|1993|vznikla samostatná Česká republika po rozdělení Československa.|
+0101|2002|začali lidé ve dvanácti zemích Evropské unie platit eurobankovkami a euromincemi.|
+0102|1492|padla Granada, poslední maurská država ve Španělsku.|
+0102|1920|slavil narozeniny spisovatel Isaac Asimov, autor příběhů o robotech; přesné datum narození sám neznal.|k
+0102|1959|vypustil Sovětský svaz sondu Luna 1, první těleso, které uniklo zemské přitažlivosti.|
+0103|1892|se narodil J. R. R. Tolkien, autor Hobita a Pána prstenů.|k
+0103|1923|zemřel v Lipnici nad Sázavou Jaroslav Hašek, autor Dobrého vojáka Švejka.|
+0103|1959|se Aljaška stala čtyřicátým devátým státem Spojených států.|
+0104|1643|se narodil Isaac Newton, objevitel gravitačního zákona.|
+0104|1809|se narodil Louis Braille, tvůrce písma pro nevidomé.|
+0104|1948|získala Barma nezávislost na Velké Británii.|k
+0105|1592|se narodil Šáhdžahán, vládce Indie, který dal postavit Tádž Mahal.|
+0105|1933|začala v San Francisku stavba mostu Golden Gate.|
+0105|1968|byl Alexander Dubček zvolen prvním tajemníkem ústředního výboru KSČ; začalo období pražského jara.|
+0106|1412|se podle tradice narodila Jana z Arku.|
+0106|1838|předvedl Samuel Morse se svým spolupracovníkem veřejně elektrický telegraf.|
+0106|1912|přednesl Alfred Wegener domněnku, že se světadíly pohybují.|
+0107|1610|objevil Galileo Galilei čtyři největší měsíce Jupiteru.|
+0107|1927|začala fungovat veřejná telefonní linka mezi New Yorkem a Londýnem.|k
+0107|1990|byla kvůli bezpečnosti uzavřena šikmá věž v Pise; návštěvníci se dočkali až za jedenáct let.|
+0108|1642|zemřel italský astronom a fyzik Galileo Galilei.|
+0108|1935|se narodil Elvis Presley, král rokenrolu.|k
+0108|1942|se narodil fyzik Stephen Hawking.|
+0109|1890|se v Malých Svatoňovicích narodil spisovatel Karel Čapek.|
+0109|2007|představil Steve Jobs první telefon iPhone.|
+0110|1863|vyjely v Londýně vlaky prvního metra na světě; táhly je parní lokomotivy.|
+0110|1929|se v belgických novinách poprvé objevil komiksový reportér Tintin.|
+0110|1946|se v Londýně sešlo první Valné shromáždění Organizace spojených národů.|k
+0111|1787|objevil William Herschel dva měsíce Uranu, Titanii a Oberon.|
+0111|1922|dostal čtrnáctiletý Leonard Thompson jako první člověk s cukrovkou injekci inzulinu.|
+0112|1876|se narodil Jack London, autor Bílého tesáka.|
+0112|1907|se narodil Sergej Koroljov, hlavní konstruktér sovětských kosmických raket.|
+0112|2010|zasáhlo Haiti ničivé zemětřesení.|
+0113|1610|spatřil Galileo Galilei čtvrtý z velkých měsíců Jupiteru.|
+0113|1898|vyšel otevřený dopis Émila Zoly Žaluji na obranu neprávem odsouzeného kapitána Dreyfuse.|
+0113|1908|uletěl Henri Farman u Paříže jako první v Evropě uzavřený kilometrový okruh.|
+0114|1875|se narodil lékař a humanista Albert Schweitzer.|k
+0114|2005|přistálo pouzdro Huygens na Saturnově měsíci Titanu.|
+0115|1759|se veřejnosti otevřelo Britské muzeum v Londýně.|
+0115|1929|se narodil Martin Luther King, vůdce hnutí za občanská práva.|k
+0115|2001|byla spuštěna internetová encyklopedie Wikipedie.|
+0116|1547|byl Ivan Hrozný korunován prvním ruským carem.|
+0116|1969|se na Václavském náměstí upálil student Jan Palach na protest proti okupaci a rezignaci společnosti.|
+0116|2003|odstartoval raketoplán Columbia ke svému poslednímu letu.|
+0117|1706|se narodil Benjamin Franklin, vynálezce bleskosvodu a politik.|k
+0117|1912|dorazil Robert Scott k jižnímu pólu a zjistil, že ho Roald Amundsen předběhl.|
+0117|1995|zničilo velkou část japonského Kóbe zemětřesení.|
+0118|1778|připlul James Cook jako první Evropan k Havajským ostrovům.|
+0118|1871|bylo v zrcadlovém sále ve Versailles vyhlášeno Německé císařství.|
+0118|1911|přistál Eugene Ely jako první pilot na palubě lodi.|
+0119|1839|se narodil malíř Paul Cézanne.|
+0119|2006|odstartovala sonda New Horizons k Plutu.|
+0120|1265|zasedl v Londýně parlament, do kterého byli poprvé pozváni i zástupci měst.|
+0120|1920|se narodil italský režisér Federico Fellini.|
+0120|1942|naplánovali nacističtí představitelé ve Wannsee u Berlína vyvraždění evropských Židů.|
+0121|1793|byl v Paříži popraven král Ludvík Šestnáctý.|
+0121|1954|byla spuštěna na vodu první jaderná ponorka Nautilus.|
+0121|1976|začaly pravidelné lety nadzvukového letadla Concorde s cestujícími.|k
+0122|1901|zemřela královna Viktorie, která vládla Británii přes 63 let.|
+0122|1970|vyletěl poprvé s platícími cestujícími obří Boeing 747.|
+0123|1556|zasáhlo čínskou provincii Šen-si zemětřesení, považované za nejtragičtější v dějinách.|
+0123|1832|se narodil malíř Édouard Manet.|
+0123|1960|se Jacques Piccard a Don Walsh ponořili v batyskafu Trieste na dno Marianského příkopu.|
+0124|1848|našel James Marshall v Kalifornii zlato; začala zlatá horečka.|k
+0124|1965|zemřel Winston Churchill.|
+0124|1984|začal prodej počítače Apple Macintosh ovládaného myší.|
+0125|1882|se narodila spisovatelka Virginia Woolfová.|k
+0125|1924|začaly ve francouzském Chamonix první zimní olympijské hry.|
+0126|1788|připluly k dnešnímu Sydney první lodě s britskými osadníky a trestanci.|k
+0126|1926|předvedl John Logie Baird vědcům v Londýně televizní přenos.|
+0126|1950|vstoupila v platnost indická ústava a Indie se stala republikou.|
+0127|1756|se v Salcburku narodil Wolfgang Amadeus Mozart.|k
+0127|1880|získal Thomas Edison patent na žárovku.|
+0127|1945|osvobodila Rudá armáda koncentrační a vyhlazovací tábor Osvětim.|
+0127|1967|zahynuli při pozemní zkoušce lodi Apollo 1 tři američtí astronauti.|k
+0128|1813|vyšel román Jane Austenové Pýcha a předsudek.|
+0128|1986|se krátce po startu rozpadl raketoplán Challenger se sedmi lidmi na palubě.|k
+0129|1860|se narodil Anton Pavlovič Čechov, lékař a dramatik.|
+0129|1886|podal Karl Benz patent na vozidlo se spalovacím motorem.|
+0130|1649|byl v Londýně popraven král Karel První Stuart.|
+0130|1933|byl Adolf Hitler jmenován německým kancléřem.|
+0130|1948|byl zavražděn Mahátma Gándhí.|k
+0130|1969|zahráli Beatles na střeše svého londýnského studia poslední veřejný koncert.|
+0131|1797|se ve Vídni narodil skladatel Franz Schubert.|k
+0131|1958|vypustily Spojené státy svou první družici Explorer 1.|k
+0131|1990|otevřela v Moskvě první restaurace McDonald's; stála na ni obrovská fronta.|
+0201|1884|vyšel první díl velkého Oxfordského slovníku angličtiny.|
+0201|1896|měla v Turíně premiéru Pucciniho opera Bohéma.|
+0201|2003|se při návratu na Zemi rozpadl raketoplán Columbia.|k
+0202|1882|se v Dublinu narodil spisovatel James Joyce.|
+0202|1943|skončila porážkou německé armády bitva u Stalingradu.|
+0203|1488|přistál Bartolomeu Dias na jižním pobřeží Afriky, když jako první Evropan obeplul mys Dobré naděje.|
+0203|1809|se narodil skladatel Felix Mendelssohn-Bartholdy, autor slavného svatebního pochodu.|k
+0203|1966|přistála sovětská sonda Luna 9 jako první měkce na Měsíci.|
+0204|1820|se podle tradice narodila Božena Němcová, autorka Babičky.|
+0204|1945|začala na Jaltě schůzka Stalina, Roosevelta a Churchilla.|
+0204|2004|spustil student Mark Zuckerberg síť Facebook.|
+0205|1919|založili Charlie Chaplin a jeho přátelé filmovou společnost United Artists.|
+0205|1971|přistáli na Měsíci astronauti Apolla 14.|
+0206|1840|byla podepsána smlouva z Waitangi mezi Brity a maorskými náčelníky, základ dnešního Nového Zélandu.|k
+0206|1918|získaly část britských žen volební právo.|
+0206|1952|se Alžběta Druhá stala britskou královnou.|k
+0207|1812|se narodil Charles Dickens, autor Olivera Twista.|
+0207|1984|se Bruce McCandless vznášel ve vesmíru jako první člověk bez připoutání k lodi.|
+0207|1992|byla podepsána Maastrichtská smlouva, která založila Evropskou unii.|
+0208|1587|byla popravena skotská královna Marie Stuartovna.|
+0208|1828|se v Nantes narodil Jules Verne.|k
+0208|1834|se narodil Dmitrij Mendělejev, tvůrce periodické tabulky prvků.|k
+0209|1895|vymyslel William Morgan hru, ze které vznikl volejbal.|
+0209|1964|vystoupili Beatles poprvé v americké televizi; dívalo se přes sedmdesát milionů lidí.|
+0210|1763|skončila Pařížským mírem sedmiletá válka mezi Británií, Francií a Španělskem.|
+0210|1890|se narodil Boris Pasternak, autor Doktora Živaga.|
+0210|1996|porazil počítač Deep Blue v první partii mistra světa v šachu Garriho Kasparova.|
+0211|1847|se narodil vynálezce Thomas Alva Edison.|k
+0211|1929|vznikl Lateránskými smlouvami samostatný stát Vatikán.|
+0211|1990|byl po 27 letech propuštěn z vězení Nelson Mandela.|
+0212|1809|se narodil přírodovědec Charles Darwin, autor teorie vývoje druhů přírodním výběrem.|k
+0212|1809|se narodil Abraham Lincoln, budoucí americký prezident.|k
+0212|1912|odstoupil šestiletý Pchu-i, poslední čínský císař.|
+0212|1924|zazněla poprvé Gershwinova Rapsodie v modrém.|
+0213|1903|se v belgickém Lutychu narodil Georges Simenon, tvůrce komisaře Maigreta.|
+0213|1945|začalo ničivé bombardování Drážďan.|
+0214|1876|požádal Alexander Graham Bell o patent na telefon.|
+0214|1945|bombardovala americká letadla omylem Prahu; zahynulo asi sedm set lidí.|k
+0214|1946|byl veřejnosti představen počítač ENIAC, který vážil přes dvacet tun.|
+0214|1990|pořídila sonda Voyager 1 z vzdálenosti šesti miliard kilometrů snímek Země, známý jako Bledě modrá tečka.|
+0215|1564|se v Pise narodil Galileo Galilei.|k
+0215|1867|zazněl poprvé valčík Johanna Strausse Na krásném modrém Dunaji.|
+0215|2013|vybuchl nad Čeljabinskem meteoroid a rázová vlna rozbila okna tisíců domů.|
+0216|1862|založili Miroslav Tyrš a Jindřich Fügner v Praze tělocvičnou jednotu, pozdější Sokol.|
+0216|1923|vstoupil Howard Carter do pohřební komory faraona Tutanchamona.|
+0216|2005|vstoupil v platnost Kjótský protokol o omezení skleníkových plynů.|
+0217|1600|byl v Římě upálen myslitel Giordano Bruno.|
+0217|1904|při premiéře v Miláně propadla Pucciniho opera Madame Butterfly; později dobyla svět.|
+0217|2008|vyhlásilo Kosovo nezávislost.|
+0218|1564|zemřel Michelangelo Buonarroti.|k
+0218|1745|se narodil Alessandro Volta, vynálezce elektrického článku.|
+0218|1930|objevil Clyde Tombaugh Pluto.|k
+0219|1473|se v Toruni narodil Mikuláš Koperník.|k
+0219|1878|získal Thomas Edison patent na fonograf.|
+0220|1816|měla v Římě premiéru Rossiniho opera Lazebník sevillský.|
+0220|1872|se v New Yorku otevřelo Metropolitní muzeum umění.|
+0220|1962|obletěl jako první Američan Zemi astronaut John Glenn.|k
+0221|1848|vyšel v Londýně Manifest komunistické strany.|
+0221|1916|začala u Verdunu jedna z nejdelších bitev první světové války.|k
+0221|1972|přiletěl Richard Nixon do Číny jako první americký prezident ve funkci.|
+0222|1857|se narodil fyzik Heinrich Hertz; podle něj se jmenuje jednotka kmitočtu.|
+0222|1997|oznámili skotští vědci, že naklonovali ovci Dolly.|
+0222|1998|vyhráli čeští hokejisté v Naganu olympijské zlato, když ve finále porazili Rusko 1 : 0.|
+0223|1685|se narodil skladatel Georg Friedrich Händel.|k
+0223|1893|dostal Rudolf Diesel patent na svůj motor.|
+0223|1945|vztyčili američtí vojáci vlajku na ostrově Iwodžima; snímek obletěl svět.|
+0224|1500|se v Gentu narodil budoucí císař Karel Pátý, nad jehož říší slunce nezapadalo.|
+0224|1582|vydal papež Řehoř Třináctý nařízení o novém kalendáři, který používáme dodnes.|
+0224|2022|začala plnohodnotná ruská invaze na Ukrajinu.|
+0225|1634|byl v Chebu zavražděn vojevůdce Albrecht z Valdštejna.|
+0225|1841|se narodil malíř Auguste Renoir.|k
+0225|1948|přijal prezident Edvard Beneš demisi nekomunistických ministrů a Klement Gottwald sestavil novou vládu; začala komunistická vláda.|
+0225|1969|se v Praze upálil student Jan Zajíc.|
+0226|1802|se narodil Victor Hugo, autor Bídníků.|
+0226|1815|uprchl Napoleon z ostrova Elba.|
+0226|1935|ukázal pokus Roberta Watsona-Watta, že letadlo lze najít rádiovými vlnami; zrodil se radar.|
+0227|1900|vznikl fotbalový klub Bayern Mnichov.|
+0227|1902|se narodil spisovatel John Steinbeck.|
+0227|1933|hořel v Berlíně Říšský sněm; nacisté požár využili k potlačení svobod.|
+0228|1533|se narodil filozof Michel de Montaigne.|k
+0228|1935|vyrobil chemik Wallace Carothers první nylon.|
+0228|1953|rozluštili James Watson a Francis Crick stavbu molekuly DNA.|
+0228|1986|byl ve Stockholmu zavražděn švédský premiér Olof Palme.|
+0229|1504|vyděsil Kryštof Kolumbus obyvatele Jamajky předpovědí zatmění Měsíce a získal od nich jídlo.|
+0229|1792|se narodil Gioacchino Rossini; narozeniny tak mohl slavit jen v přestupném roce.|k
+0229|1940|získala Hattie McDanielová jako první herečka tmavé pleti Oscara.|
+0301|1810|je uváděno jako rok i den narození Fryderyka Chopina.|k
+0301|1872|vznikl Yellowstone, první národní park na světě.|
+0301|1896|zjistil Henri Becquerel, že uran vydává neviditelné záření; objevil radioaktivitu.|
+0302|1824|se v Litomyšli narodil Bedřich Smetana.|k
+0302|1969|poprvé vzlétl nadzvukový dopravní letoun Concorde.|
+0302|1978|odstartoval do vesmíru Vladimír Remek, první Čech a první člověk mimo Sovětský svaz a USA.|
+0303|1847|se narodil Alexander Graham Bell, vynálezce telefonu.|
+0303|1875|měla v Paříži premiéru Bizetova opera Carmen.|
+0303|1923|vyšlo první číslo časopisu Time.|
+0304|1678|se v Benátkách narodil Antonio Vivaldi, autor Čtvera ročních dob.|k
+0304|1877|mělo v Moskvě premiéru Čajkovského Labutí jezero.|
+0304|1890|byl otevřen ocelový železniční most přes záliv Firth of Forth ve Skotsku.|
+0305|1616|zařadila církev Koperníkovo dílo mezi zakázané knihy.|
+0305|1946|promluvil Winston Churchill ve Fultonu o železné oponě, která rozdělila Evropu.|
+0305|1953|zemřel sovětský diktátor Josif Stalin.|k
+0306|1475|se narodil Michelangelo Buonarroti, autor sochy Davida.|k
+0306|1853|měla v Benátkách premiéru Verdiho La traviata.|
+0306|1869|byla v Petrohradě představena Mendělejevova periodická tabulka prvků.|
+0306|1899|si firma Bayer zapsala ochrannou známku Aspirin.|k
+0307|1850|se narodil Tomáš Garrigue Masaryk, první prezident Československa.|
+0307|1875|se narodil skladatel Maurice Ravel, autor Bolera.|k
+0307|1876|dostal Alexander Graham Bell patent na telefon.|
+0308|1618|našel Johannes Kepler svůj třetí zákon o pohybu planet.|
+0308|1910|získala Raymonde de Larocheová jako první žena na světě pilotní průkaz.|
+0308|1917|začala v Petrohradě únorová revoluce, která svrhla cara.|
+0309|1842|měla v Miláně premiéru Verdiho opera Nabucco.|
+0309|1934|se narodil Jurij Gagarin.|
+0309|1959|se v New Yorku poprvé představila panenka Barbie.|k
+0310|1876|uskutečnil Alexander Graham Bell první telefonní hovor.|
+0310|1948|byl pod okny Černínského paláce nalezen mrtvý ministr zahraničí Jan Masaryk.|
+0310|1977|objevili astronomové prstence planety Uran.|
+0311|1851|měla v Benátkách premiéru Verdiho opera Rigoletto.|
+0311|1985|se do čela Sovětského svazu postavil Michail Gorbačov.|
+0311|2011|zasáhlo Japonsko zemětřesení a vlna cunami; došlo k havárii elektrárny Fukušima.|
+0312|1930|vyšel Mahátma Gándhí na pochod k moři proti britskému zdanění soli.|
+0312|1938|vstoupila německá vojska do Rakouska.|
+0312|1999|se Česká republika spolu s Polskem a Maďarskem stala členem NATO.|
+0313|1781|objevil William Herschel planetu Uran.|
+0313|1881|byl v Petrohradě zavražděn car Alexandr Druhý.|
+0314|1879|se v Ulmu narodil fyzik Albert Einstein.|k
+0314|1883|zemřel v Londýně Karel Marx.|k
+0314|1939|vyhlásil slovenský sněm pod německým tlakem samostatný stát; Československo se rozpadlo.|
+0314|2018|zemřel fyzik Stephen Hawking.|
+0315|1493|se Kryštof Kolumbus vrátil z první cesty do Ameriky.|
+0315|1917|se vzdal trůnu ruský car Mikuláš Druhý.|
+0315|1939|obsadila německá vojska zbytek českých zemí; vznikl Protektorát Čechy a Morava.|
+0316|1521|doplul Fernão de Magalhães k Filipínám.|
+0316|1926|vypustil Robert Goddard první raketu na kapalné palivo; letěla dvě a půl sekundy.|k
+0316|1966|se loď Gemini 8 s Neilem Armstrongem poprvé v dějinách spojila s jiným tělesem ve vesmíru.|
+0317|1834|se narodil Gottlieb Daimler, průkopník automobilu.|
+0317|1845|si Stephen Perry nechal patentovat gumičku na svazování papírů.|k
+0317|1861|vzniklo Italské království.|
+0318|1858|se narodil Rudolf Diesel.|
+0318|1871|se vlády nad Paříží ujali povstalci; začala Pařížská komuna.|
+0318|1965|vystoupil Alexej Leonov jako první člověk do volného vesmíru.|k
+0319|1813|se narodil misionář a cestovatel David Livingstone.|
+0319|1859|měla v Paříži premiéru Gounodova opera Faust.|
+0319|1932|byl otevřen ocelový most v přístavu v Sydney.|
+0320|1815|vstoupil Napoleon do Paříže; začalo jeho druhé, stodenní panování.|
+0320|1828|se narodil norský dramatik Henrik Ibsen.|
+0320|1852|vyšel knižně román Chaloupka strýčka Toma.|
+0321|1685|se v Eisenachu narodil Johann Sebastian Bach.|k
+0321|1960|střílela policie v jihoafrickém Sharpeville do davu; den se připomíná jako boj proti rasismu.|
+0321|1999|přistáli Bertrand Piccard a Brian Jones po prvním obletu světa v balonu bez zastávky.|
+0322|1832|zemřel Johann Wolfgang Goethe.|
+0322|1895|promítli bratři Lumièrové v uzavřené společnosti svůj první film.|k
+0322|1995|se vrátil Valerij Poljakov po 437 dnech ve vesmíru, nejdelším pobytu v dějinách.|
+0323|1857|začal v New Yorku jezdit první osobní výtah firmy Otis.|
+0323|1882|se narodila matematička Emmy Noetherová.|
+0323|2001|zanikla v atmosféře sovětská a ruská stanice Mir.|
+0324|1603|zemřela anglická královna Alžběta První.|
+0324|1874|se v Budapešti narodil Harry Houdini, mistr úniků.|k
+0324|1882|oznámil Robert Koch, že našel původce tuberkulózy.|
+0325|1655|objevil Christiaan Huygens Saturnův měsíc Titan.|
+0325|1881|se narodil maďarský skladatel Béla Bartók.|k
+0325|1957|byly podepsány Římské smlouvy, základ dnešní Evropské unie.|
+0326|1827|zemřel ve Vídni Ludwig van Beethoven.|k
+0326|1979|podepsaly Egypt a Izrael mírovou smlouvu.|
+0326|1995|přestaly mezi prvními sedmi zeměmi schengenské dohody platit hraniční kontroly.|
+0327|1845|se narodil Wilhelm Conrad Röntgen, objevitel paprsků X.|k
+0327|1968|zahynul při cvičném letu Jurij Gagarin.|
+0327|1977|se na Tenerife srazila dvě letadla Boeing 747; byla to nejtragičtější nehoda civilního letectví.|
+0328|1592|se narodil Jan Amos Komenský, učitel národů.|
+0328|1868|se narodil spisovatel Maxim Gorkij.|
+0328|1930|začalo Turecko žádat svět, aby Cařihrad nazýval Istanbul.|
+0328|1979|došlo k havárii americké jaderné elektrárny Three Mile Island.|k
+0329|1871|otevřela královna Viktorie v Londýně koncertní síň Royal Albert Hall.|
+0329|1912|napsal Robert Scott cestou od jižního pólu poslední zápis do deníku.|
+0329|1974|našli čínští rolníci při kopání studny terakotovou armádu.|
+0330|1842|použil Crawford Long při operaci jako první éter k uspání pacienta.|
+0330|1853|se narodil Vincent van Gogh.|k
+0330|1867|koupily Spojené státy od Ruska Aljašku za 7,2 milionu dolarů.|k
+0331|1596|se narodil filozof René Descartes.|k
+0331|1732|se narodil skladatel Joseph Haydn.|k
+0331|1889|byla v Paříži slavnostně otevřena Eiffelova věž.|k
+0401|1873|se narodil klavírista a skladatel Sergej Rachmaninov.|k
+0401|1929|se v Brně narodil spisovatel Milan Kundera.|
+0401|1976|založili Steve Jobs, Steve Wozniak a Ronald Wayne firmu Apple.|k
+0402|1805|se v Odense narodil pohádkář Hans Christian Andersen.|k
+0402|1840|se narodil spisovatel Émile Zola.|
+0402|1982|obsadila Argentina Falklandské ostrovy; začala válka s Británií.|
+0403|1860|vyjeli první jezdci americké pošty Pony Express.|
+0403|1948|podepsal prezident Truman Marshallův plán na obnovu Evropy.|
+0403|1973|zavolal Martin Cooper z ulice v New Yorku prvním ručním mobilním telefonem.|
+0404|1949|byla ve Washingtonu podepsána smlouva o založení Severoatlantické aliance NATO.|k
+0404|1968|byl v Memphisu zavražděn Martin Luther King.|k
+0404|1975|založili Bill Gates a Paul Allen firmu Microsoft.|
+0405|1242|porazil Alexandr Něvský řád německých rytířů na zamrzlém Čudském jezeře.|
+0405|1722|přistál Jacob Roggeveen na Velikonočním ostrově.|
+0405|1945|byl v Košicích vyhlášen program nové československé vlády.|
+0406|1896|začaly v Athénách první novodobé olympijské hry.|
+0406|1965|byla vypuštěna Early Bird, první komerční telekomunikační družice.|
+0406|1974|vyhrála skupina ABBA s písní Waterloo soutěž Eurovize.|
+0407|1348|založil Karel Čtvrtý v Praze univerzitu.|
+0407|1827|prodal lékárník John Walker první zápalky zapalované škrtnutím.|
+0407|1948|vznikla Světová zdravotnická organizace.|
+0408|1820|byla na ostrově Mélos nalezena socha Venuše Mélské.|k
+0408|1859|se v Prostějově narodil filozof Edmund Husserl.|
+0408|1973|zemřel Pablo Picasso.|
+0409|1821|se narodil básník Charles Baudelaire.|
+0409|1860|zaznamenal Édouard-Léon Scott lidský zpěv; je to nejstarší dochovaná nahrávka hlasu.|
+0409|1865|se vzdal generál Lee; americká občanská válka se chýlila ke konci.|k
+0410|1815|začal ničivý výbuch sopky Tambora; příští rok pak v Evropě neměl léto.|
+0410|1912|vyplul ze Southamptonu Titanic na svou první a poslední cestu.|
+0410|1998|ukončila Velkopáteční dohoda dlouhý konflikt v Severním Irsku.|k
+0411|1814|se Napoleon vzdal trůnu a odešel do vyhnanství na Elbu.|
+0411|1945|byl osvobozen koncentrační tábor Buchenwald.|
+0411|1970|odstartovalo k Měsíci Apollo 13.|
+0412|1861|začala ostřelováním pevnosti Sumter americká občanská válka.|k
+0412|1955|bylo oznámeno, že Salkova vakcína proti dětské obrně je bezpečná a účinná.|
+0412|1961|obletěl jako první člověk Zemi Jurij Gagarin.|k
+0412|1981|odstartoval první raketoplán Columbia.|k
+0413|1598|povolil Jindřich Čtvrtý Ediktem nantským ve Francii protestantskou víru.|
+0413|1742|zazněl v Dublinu poprvé Händelův Mesiáš.|
+0413|1743|se narodil Thomas Jefferson, hlavní autor americké Deklarace nezávislosti.|k
+0414|1629|se narodil Christiaan Huygens, fyzik a vynálezce kyvadlových hodin.|k
+0414|1865|byl ve washingtonském divadle postřelen prezident Abraham Lincoln.|k
+0414|2003|vědci oznámili, že dokončili čtení lidského genomu.|
+0415|1452|se narodil Leonardo da Vinci.|k
+0415|1912|se po srážce s ledovou horou potopil zaoceánský parník Titanic.|
+0415|2019|hořela v Paříži katedrála Notre-Dame.|
+0416|1867|se narodil Wilbur Wright, starší z bratrů, kteří sestrojili letadlo.|
+0416|1889|se v Londýně narodil Charlie Chaplin.|k
+0416|1972|odstartovalo k Měsíci Apollo 16.|
+0417|1521|stanul Martin Luther před říšským sněmem ve Wormsu.|
+0417|1969|nahradil Gustáv Husák v čele komunistické strany Alexandra Dubčeka; začala normalizace.|
+0417|1970|se šťastně vrátila na Zemi posádka poškozeného Apolla 13.|
+0418|1506|byl položen základní kámen nové baziliky svatého Petra v Římě.|
+0418|1906|zničilo San Francisco zemětřesení a následný požár.|k
+0418|1955|zemřel Albert Einstein.|k
+0419|1882|zemřel Charles Darwin.|
+0419|1943|začalo povstání ve varšavském ghettu.|k
+0419|1971|vypustil Sovětský svaz Saljut 1, první kosmickou stanici.|
+0420|1862|dokončili Louis Pasteur a Claude Bernard pokus, který vyvracel samovolný vznik života.|
+0420|1893|se v Barceloně narodil malíř Joan Miró.|
+0420|1902|získali Marie a Pierre Curieovi čistou sloučeninu radia.|
+0421|1816|se narodila Charlotte Brontëová, autorka Jany Eyrové.|
+0421|1926|se narodila královna Alžběta Druhá.|
+0421|1960|se hlavním městem Brazílie stala nově postavená Brasília.|
+0422|1500|připlul Pedro Álvares Cabral k pobřeží Brazílie.|k
+0422|1724|se v Královci narodil filozof Immanuel Kant.|k
+0422|1970|se poprvé slavil Den Země.|k
+0423|1564|se podle tradice narodil William Shakespeare.|k
+0423|1858|se narodil fyzik Max Planck.|
+0423|2005|bylo na YouTube nahráno první video; ukazovalo slony v zoologické zahradě.|
+0424|1800|vznikla Kongresová knihovna ve Washingtonu.|
+0424|1916|začalo v Dublinu velikonoční povstání proti britské vládě.|
+0424|1990|vynesl raketoplán na oběžnou dráhu Hubbleův dalekohled.|
+0425|1719|vyšel Robinson Crusoe.|
+0425|1859|začala stavba Suezského průplavu.|
+0425|1874|se narodil Guglielmo Marconi, průkopník rádia.|
+0425|1974|svrhla v Portugalsku karafiátová revoluce diktaturu.|
+0426|1798|se narodil malíř Eugène Delacroix.|
+0426|1937|bombardovala německá letadla baskické město Guernica.|
+0426|1945|osvobodila Rudá armáda Brno.|
+0426|1986|explodoval reaktor v jaderné elektrárně v Černobylu.|
+0427|1521|zahynul na Filipínách Fernão de Magalhães.|k
+0427|1791|se narodil Samuel Morse.|
+0427|1994|se v Jihoafrické republice konaly první volby pro všechny bez ohledu na barvu pleti.|
+0428|1789|se vzbouřila posádka lodi Bounty.|
+0428|1947|vyplul Thor Heyerdahl na balzovém voru Kon-Tiki přes Tichý oceán.|
+0428|2001|odletěl do vesmíru Dennis Tito, první vesmírný turista.|
+0429|1429|vjela Jana z Arku do obleženého Orléansu.|
+0429|1899|se narodil jazzman Duke Ellington.|k
+0429|1945|osvobodili američtí vojáci koncentrační tábor Dachau.|
+0430|1777|se narodil matematik Carl Friedrich Gauss.|k
+0430|1789|složil George Washington slib prvního prezidenta Spojených států.|
+0430|1883|se v Praze narodil Jaroslav Hašek.|
+0430|1993|uvolnil CERN technologii webu všem zdarma.|
+0501|1786|měla ve Vídni premiéru Mozartova Figarova svatba.|
+0501|1851|otevřela královna Viktorie v Londýně první světovou výstavu.|
+0501|1931|byl v New Yorku otevřen mrakodrap Empire State Building.|
+0501|2004|vstoupila Česká republika do Evropské unie.|
+0502|1519|zemřel ve Francii Leonardo da Vinci.|
+0502|1729|se narodila budoucí ruská carevna Kateřina Veliká.|
+0502|1945|dobyla Rudá armáda Berlín.|
+0503|1469|se narodil Niccolò Machiavelli, autor Vladaře.|
+0503|1791|přijalo Polsko jednu z prvních moderních ústav na světě.|
+0504|1919|zahynul při leteckém neštěstí u Bratislavy Milan Rastislav Štefánik.|
+0504|1929|se narodila herečka Audrey Hepburnová.|
+0504|1979|se Margaret Thatcherová stala první britskou premiérkou.|
+0505|1821|zemřel na ostrově Svatá Helena Napoleon Bonaparte.|
+0505|1891|byla v New Yorku otevřena koncertní síň Carnegie Hall; dirigoval Petr Iljič Čajkovskij.|
+0505|1945|vypuklo Pražské povstání proti německé okupaci.|
+0505|1961|vzlétl do vesmíru první Američan Alan Shepard.|
+0506|1856|se v Příboře narodil Sigmund Freud, zakladatel psychoanalýzy.|
+0506|1937|shořela při přistání v Americe vzducholoď Hindenburg.|k
+0506|1954|zaběhl Roger Bannister jako první člověk míli pod čtyři minuty.|
+0506|1994|byl slavnostně otevřen tunel pod kanálem La Manche.|
+0507|1824|zazněla ve Vídni poprvé Beethovenova Devátá symfonie; skladatel už ji neslyšel.|k
+0507|1833|se narodil skladatel Johannes Brahms.|k
+0507|1840|se narodil Petr Iljič Čajkovskij.|k
+0508|1828|se narodil Henri Dunant, zakladatel Červeného kříže.|
+0508|1902|zničil na Martiniku výbuch sopky Mont Pelée město Saint-Pierre.|
+0508|1945|skončila v Evropě druhá světová válka.|
+0508|1980|potvrdilo Světové zdravotnické shromáždění, že z přírody zmizely pravé neštovice.|
+0509|1874|se narodil Howard Carter, objevitel Tutanchamonovy hrobky.|
+0509|1945|dorazila do Prahy Rudá armáda.|
+0509|1950|představil francouzský ministr Robert Schuman plán společné správy uhlí a oceli, základ pozdější evropské integrace.|
+0510|1869|byla v Utahu spojena první železnice napříč Severní Amerikou.|
+0510|1933|pálili nacisté v Berlíně knihy.|k
+0510|1940|se Winston Churchill stal britským premiérem; Německo téhož dne zaútočilo na západ.|
+0510|1994|se Nelson Mandela ujal úřadu prezidenta Jihoafrické republiky.|
+0511|1904|se narodil malíř Salvador Dalí.|
+0511|1997|porazil počítač Deep Blue v celém zápase mistra světa v šachu Garriho Kasparova.|
+0512|1743|byla Marie Terezie v Praze korunována českou královnou.|
+0512|1820|se narodila Florence Nightingalová, zakladatelka moderního ošetřovatelství.|k
+0512|1884|zemřel v Praze Bedřich Smetana.|k
+0512|1926|přeletěla vzducholoď Norge severní pól.|
+0513|1717|se ve Vídni narodila Marie Terezie.|
+0513|1950|se v Silverstone jel první závod mistrovství světa formule 1.|
+0513|1981|byl ve Vatikánu postřelen papež Jan Pavel Druhý.|
+0514|1316|se v Praze narodil budoucí císař Karel Čtvrtý.|
+0514|1796|očkoval Edward Jenner poprvé chlapce proti neštovicím.|
+0514|1948|byl vyhlášen Stát Izrael.|k
+0514|1955|podepsalo osm zemí včetně Československa Varšavskou smlouvu.|
+0515|1859|se narodil fyzik Pierre Curie.|
+0515|1935|vyjely první vlaky moskevského metra.|
+0516|1929|se v Hollywoodu poprvé udělovali Oscaři; předávání trvalo asi čtvrt hodiny.|
+0516|1960|rozzářil Theodore Maiman první laser.|
+0516|1975|vystoupila Japonka Džunko Tabeiová jako první žena na Mount Everest.|
+0517|1749|se narodil lékař Edward Jenner, průkopník očkování.|
+0517|1865|vznikla v Paříži Mezinárodní telegrafní unie.|
+0517|1900|vyšla kniha Čaroděj ze země Oz.|
+0518|1804|byl Napoleon prohlášen francouzským císařem.|k
+0518|1911|zemřel ve Vídni Gustav Mahler.|k
+0518|1920|se narodil Karol Wojtyła, pozdější papež Jan Pavel Druhý.|k
+0518|1980|vybuchla v USA sopka St. Helens a přišla o vrchol.|
+0519|1536|byla v Londýně popravena královna Anna Boleynová.|
+0519|1935|zemřel po nehodě na motocyklu Lawrence z Arábie.|
+0520|1498|doplul Vasco da Gama do Indie a otevřel Evropanům námořní cestu.|
+0520|1799|se narodil spisovatel Honoré de Balzac.|
+0520|1873|získali Levi Strauss a Jacob Davis patent na kalhoty zpevněné nýty; tak vznikly džíny.|
+0521|1471|se v Norimberku narodil malíř Albrecht Dürer.|
+0521|1904|vznikla v Paříži Mezinárodní fotbalová federace FIFA.|
+0521|1927|přistál Charles Lindbergh v Paříži po prvním samostatném přeletu Atlantiku bez zastávky.|
+0522|1813|se v Lipsku narodil skladatel Richard Wagner.|k
+0522|1859|se narodil Arthur Conan Doyle, tvůrce Sherlocka Holmese.|
+0522|1960|zasáhlo Chile nejsilnější zemětřesení, jaké kdy přístroje zaznamenaly.|
+0523|1498|byl ve Florencii popraven kazatel Girolamo Savonarola.|
+0523|1618|vyhodili čeští stavové z oken Pražského hradu dva místodržící a písaře; všichni tři přežili.|
+0523|1707|se narodil Carl Linné, který dal rostlinám a zvířatům latinská jména.|
+0524|1543|zemřel Mikuláš Koperník.|
+0524|1844|odeslal Samuel Morse první telegrafickou zprávu mezi Washingtonem a Baltimorem.|
+0524|1883|byl v New Yorku otevřen Brooklynský most.|
+0525|1961|oznámil prezident Kennedy, že Amerika do konce desetiletí dopraví člověka na Měsíc.|
+0525|1977|měl premiéru první film Hvězdných válek.|
+0526|1828|se v Norimberku objevil záhadný chlapec Kaspar Hauser.|
+0526|1896|byl poprvé zveřejněn burzovní index Dow Jones.|
+0526|1897|vyšel román Brama Stokera Drákula.|
+0527|1703|založil car Petr Veliký Petrohrad.|
+0527|1937|se veřejnosti otevřel most Golden Gate.|k
+0527|1942|zaútočili Jozef Gabčík a Jan Kubiš v Praze na Reinharda Heydricha.|
+0528|1884|se v Kožlanech narodil Edvard Beneš, druhý prezident Československa.|
+0528|1908|se narodil Ian Fleming, tvůrce Jamese Bonda.|
+0528|1987|přistál devatenáctiletý Mathias Rust s malým letadlem v centru Moskvy.|
+0529|1453|dobyli Osmané Cařihrad; skončila Byzantská říše.|
+0529|1913|vyvolala pařížská premiéra Stravinského Svěcení jara v hledišti bouři.|k
+0529|1919|vyfotografovali astronomové při zatmění Slunce ohyb světla hvězd a potvrdili tak Einsteinovu teorii.|
+0529|1953|vystoupili jako první lidé na vrchol Mount Everestu Edmund Hillary a Tenzing Norgay.|k
+0530|1431|byla v Rouenu upálena Jana z Arku.|
+0530|1434|skončila bitva u Lipan porážkou radikálních husitů.|
+0530|1911|se jel první závod 500 mil v Indianapolis.|
+0531|1809|zemřel ve Vídni Joseph Haydn.|k
+0531|1859|začaly v Londýně jít hodiny na věži s Big Benem.|
+0531|1911|byl v Belfastu spuštěn na vodu trup Titaniku.|
+0601|1831|určil James Clark Ross polohu severního magnetického pólu.|
+0601|1926|se narodila Marilyn Monroe.|k
+0601|1980|začala vysílat zpravodajská televize CNN.|
+0602|1896|požádal Guglielmo Marconi v Británii o patent na bezdrátový telegraf.|
+0602|1946|rozhodli Italové v referendu, že jejich země bude republikou.|
+0602|1953|byla v Londýně korunována královna Alžběta Druhá.|
+0603|1875|zemřel skladatel Georges Bizet; úspěchu své Carmen se nedožil.|k
+0603|1924|zemřel Franz Kafka.|k
+0603|1965|vystoupil Edward White jako první Američan do volného vesmíru.|k
+0604|1783|předvedli bratři Montgolfierové veřejně horkovzdušný balon.|
+0604|1940|skončil ústup spojenců z Dunkerque; do Anglie se dostalo přes 330 tisíc vojáků.|
+0604|1942|zemřel v Praze na následky atentátu Reinhard Heydrich.|
+0604|1989|se v Polsku konaly první částečně svobodné volby, které vedly k pádu komunistické vlády.|
+0605|1947|nastínil George Marshall plán pomoci Evropě.|
+0605|1967|začala na Blízkém východě šestidenní válka.|
+0605|1981|popsali američtí lékaři první případy nemoci, která později dostala jméno AIDS.|
+0606|1799|se v Moskvě narodil Alexandr Sergejevič Puškin.|
+0606|1875|se narodil spisovatel Thomas Mann.|
+0606|1944|se vylodila spojenecká vojska v Normandii; začala operace Overlord.|k
+0606|1984|dokončil Alexej Pažitnov v Moskvě první verzi hry Tetris.|
+0607|1494|si Španělsko a Portugalsko rozdělily nové země Tordesillaskou smlouvou.|
+0607|1848|se narodil malíř Paul Gauguin.|k
+0607|1948|odstoupil prezident Edvard Beneš.|
+0607|1954|zemřel matematik Alan Turing, průkopník počítačů.|k
+0608|1783|začala na Islandu ničivá erupce sopky Laki.|
+0608|1810|se narodil skladatel Robert Schumann.|k
+0608|1949|vyšel román George Orwella 1984.|
+0609|1672|se narodil car Petr Veliký.|
+0609|1781|se narodil George Stephenson, konstruktér parních lokomotiv.|
+0609|1870|zemřel Charles Dickens.|
+0609|1934|se poprvé v kině objevil Kačer Donald.|
+0610|1190|utonul na křížové výpravě císař Fridrich Barbarossa.|
+0610|1829|se na Temži jel první závod veslařských osmiček Oxfordu a Cambridge.|
+0610|1922|se narodila herečka a zpěvačka Judy Garlandová.|k
+0610|1942|nacisté vypálili a zničili obec Lidice.|
+0611|1864|se narodil skladatel Richard Strauss.|k
+0611|1910|se narodil oceánograf Jacques-Yves Cousteau.|
+0611|1962|zmizeli z věznice Alcatraz tři vězni; nikdy se nenašli.|
+0612|1929|se narodila Anne Franková, autorka slavného deníku.|
+0612|1964|byl Nelson Mandela odsouzen na doživotí.|k
+0612|1987|vyzval Ronald Reagan v Berlíně Michaila Gorbačova, aby zboural zeď.|
+0613|1831|se narodil fyzik James Clerk Maxwell.|
+0613|1865|se narodil básník William Butler Yeats.|
+0613|1983|minula sonda Pioneer 10 dráhu Neptunu a opustila oblast planet.|
+0614|1800|zvítězil Napoleon v bitvě u Marenga.|
+0614|1868|se narodil Karl Landsteiner, objevitel krevních skupin.|
+0614|1940|obsadila německá vojska Paříž.|
+0615|1215|stvrdil anglický král Jan Bezzemek Velkou listinu svobod.|k
+0615|1843|se narodil skladatel Edvard Grieg.|k
+0615|1919|přistáli Alcock a Brown v Irsku po prvním přeletu Atlantiku bez mezipřistání.|
+0616|1903|vznikla automobilka Ford.|k
+0616|1904|se odehrává celý děj Joyceova Odyssea; čtenáři ten den dodnes slaví.|
+0616|1963|odstartovala do vesmíru první žena Valentina Těreškovová.|
+0617|1882|se narodil skladatel Igor Stravinskij.|k
+0617|1885|připlula do New Yorku rozložená Socha Svobody.|
+0617|1953|potlačily sovětské tanky povstání dělníků ve východním Berlíně.|
+0617|1972|zadržela policie pět mužů v budově Watergate; začala aféra, která stála prezidenta Nixona úřad.|k
+0618|1815|byl Napoleon poražen v bitvě u Waterloo.|
+0618|1928|přeletěla Amelia Earhartová jako první žena Atlantik, zatím jako členka posádky.|
+0618|1942|padli v pražském kostele svatých Cyrila a Metoděje parašutisté, kteří zaútočili na Heydricha.|
+0618|1983|vzlétla do vesmíru první Američanka Sally Rideová.|
+0619|1623|se narodil matematik a filozof Blaise Pascal.|
+0619|1865|se o konci otroctví dozvěděli i lidé v Texasu; den je dnes v USA svátkem.|
+0619|1867|byl v Mexiku popraven císař Maxmilián, bratr Františka Josefa.|
+0619|1978|vyšel první komiks s kocourem Garfieldem.|
+0620|1789|přísahali francouzští poslanci v míčovně, že se nerozejdou, dokud země nedostane ústavu.|
+0620|1819|se narodil skladatel Jacques Offenbach.|k
+0620|1837|nastoupila na britský trůn osmnáctiletá Viktorie.|k
+0620|1975|měl premiéru film Čelisti.|
+0621|1621|bylo na Staroměstském náměstí v Praze popraveno 27 účastníků stavovského povstání.|
+0621|1905|se narodil filozof Jean-Paul Sartre.|
+0621|1948|spustil počítač v Manchesteru první program uložený v elektronické paměti.|
+0622|1633|musel Galileo Galilei v Římě odvolat, že se Země otáčí kolem Slunce.|
+0622|1941|napadlo Německo Sovětský svaz.|
+0622|1986|vstřelil Diego Maradona Anglii dva slavné góly, jeden rukou a druhý po sólu přes půl hřiště.|
+0623|1868|získal Christopher Sholes patent na psací stroj.|
+0623|1894|vznikl v Paříži Mezinárodní olympijský výbor.|
+0623|1912|se narodil Alan Turing.|k
+0623|2016|rozhodli Britové v referendu o odchodu z Evropské unie.|
+0624|1812|překročila Napoleonova armáda řeku Němen a vstoupila do Ruska.|
+0624|1859|se odehrála bitva u Solferina; pohled na raněné přivedl Henriho Dunanta k založení Červeného kříže.|
+0624|1948|začala sovětská blokáda Západního Berlína.|
+0625|1852|se narodil Antoni Gaudí, architekt barcelonské Sagrady Famílie.|
+0625|1903|se narodil spisovatel George Orwell.|k
+0625|1950|začala korejská válka.|k
+0625|1991|vyhlásily nezávislost Slovinsko a Chorvatsko.|
+0626|1945|byla v San Francisku podepsána Charta OSN.|
+0626|1963|pronesl John Kennedy v Berlíně větu Ich bin ein Berliner.|
+0626|1974|pípl v Ohiu na pokladně první čárový kód; byl na balíčku žvýkaček.|
+0626|1997|vyšel první díl Harryho Pottera.|
+0627|1880|se narodila Helen Kellerová, hluchoslepá spisovatelka.|k
+0627|1950|byla v Praze popravena Milada Horáková.|
+0627|1954|začala v Obninsku dodávat proud první jaderná elektrárna připojená k síti.|
+0627|1967|se v Londýně otevřel první bankomat.|k
+0628|1712|se narodil filozof Jean-Jacques Rousseau.|
+0628|1838|byla korunována britská královna Viktorie.|
+0628|1914|byl v Sarajevu zavražděn rakousko-uherský následník trůnu František Ferdinand d'Este; začala cesta k první světové válce.|k
+0628|1919|byla podepsána Versailleská smlouva s Německem.|k
+0629|1613|vyhořelo při představení Shakespearovo divadlo Globe.|
+0629|1900|se narodil Antoine de Saint-Exupéry, autor Malého prince.|
+0629|1945|podepsalo Československo smlouvu, kterou odstoupilo Podkarpatskou Rus Sovětskému svazu.|
+0629|2007|šel v Americe do prodeje první iPhone.|
+0630|1859|přešel Charles Blondin po laně nad Niagarou.|
+0630|1908|otřásl Sibiří u řeky Tunguzky mohutný výbuch kosmického tělesa.|k
+0630|1936|vyšel román Jih proti Severu.|
+0701|1646|se narodil matematik a filozof Gottfried Wilhelm Leibniz.|
+0701|1867|vznikla Kanada.|
+0701|1903|vyjeli cyklisté na první Tour de France.|
+0701|1991|byla v Praze formálně rozpuštěna Varšavská smlouva.|k
+0701|1997|vrátila Británie Číně Hongkong.|k
+0702|1877|se narodil spisovatel Hermann Hesse.|
+0702|1900|poprvé vzlétla vzducholoď hraběte Zeppelina.|
+0702|1937|zmizela nad Tichým oceánem letkyně Amelia Earhartová.|
+0703|1866|prohrálo Rakousko s Pruskem bitvu u Hradce Králové.|
+0703|1883|se v Praze narodil Franz Kafka.|k
+0703|1938|dosáhla britská lokomotiva Mallard rekordní rychlosti parních strojů, asi 203 kilometry v hodině.|
+0704|1776|schválil Kontinentální kongres Deklaraci nezávislosti Spojených států.|
+0704|1807|se narodil Giuseppe Garibaldi, bojovník za sjednocení Itálie.|
+0704|1862|vyprávěl Lewis Carroll na výletě lodičkou třem dívkám příběh o Alence v říši divů.|
+0704|1934|zemřela Marie Curie-Skłodowská.|
+0704|1997|přistála na Marsu sonda Pathfinder.|
+0705|1687|vyšla Newtonova Principia, kniha o zákonech pohybu a gravitaci.|
+0705|1946|představil v Paříži Louis Réard dvoudílné plavky bikiny.|k
+0705|1996|se ve Skotsku narodila ovce Dolly, první savec naklonovaný z buňky dospělého zvířete.|
+0706|1415|byl v Kostnici upálen kazatel a reformátor Jan Hus.|
+0706|1885|očkoval Louis Pasteur poprvé člověka proti vzteklině.|
+0706|1907|se narodila malířka Frida Kahlo.|
+0706|1957|se na zahradní slavnosti poprvé potkali John Lennon a Paul McCartney.|
+0707|1860|se v Kalištích na Vysočině narodil Gustav Mahler.|k
+0707|1887|se narodil malíř Marc Chagall.|
+0707|1928|začala americká pekárna prodávat chléb nakrájený strojem.|
+0707|1985|vyhrál sedmnáctiletý Boris Becker Wimbledon.|
+0708|1497|vyplul Vasco da Gama z Lisabonu hledat cestu do Indie.|
+0708|1621|se narodil bajkař Jean de La Fontaine.|
+0708|1709|porazil Petr Veliký Švédy u Poltavy.|
+0708|2011|odstartoval Atlantis k poslednímu letu raketoplánu v dějinách.|
+0709|1816|vyhlásila Argentina nezávislost na Španělsku.|
+0709|1819|se narodil Elias Howe, vynálezce šicího stroje.|
+0709|1877|začal první tenisový turnaj ve Wimbledonu.|
+0710|1830|se narodil malíř Camille Pissarro.|
+0710|1856|se narodil Nikola Tesla.|k
+0710|1871|se narodil spisovatel Marcel Proust.|
+0710|1962|byla vypuštěna družice Telstar, která přenesla televizi přes oceán.|
+0711|1960|vyšel román Jako zabít ptáčka.|
+0711|1979|spadla na Zemi americká stanice Skylab; část trosek dopadla v Austrálii.|
+0711|1987|podle OSN překročil počet lidí na Zemi pět miliard.|
+0711|1995|začalo vraždění Bosňanů ve Srebrenici.|
+0712|1817|se narodil spisovatel Henry David Thoreau.|k
+0712|1884|se narodil malíř Amedeo Modigliani.|
+0712|1904|se narodil básník Pablo Neruda.|
+0712|1998|vyhrála Francie fotbalové mistrovství světa.|
+0713|1793|byl ve vaně zavražděn revolucionář Jean-Paul Marat.|
+0713|1930|se v Uruguayi hrály první zápasy fotbalového mistrovství světa.|
+0713|1985|sledovaly skoro dvě miliardy lidí dobročinný koncert Live Aid.|
+0714|1789|dobyli Pařížané Bastilu; začala Velká francouzská revoluce.|k
+0714|1862|se narodil malíř Gustav Klimt.|
+0714|1865|vystoupili první lidé na Matterhorn.|
+0714|2015|proletěla sonda New Horizons kolem Pluta.|
+0715|1410|porazili Poláci a Litevci řád německých rytířů u Grunwaldu.|
+0715|1606|se narodil malíř Rembrandt.|
+0715|1799|našli francouzští vojáci v Egyptě Rosettskou desku, klíč k hieroglyfům.|
+0715|1975|odstartovaly lodě Sojuz a Apollo ke společnému setkání na oběžné dráze.|
+0716|1661|vydala švédská banka první evropské bankovky.|
+0716|1872|se narodil polárník Roald Amundsen.|
+0716|1945|vybuchla v poušti Nového Mexika první atomová bomba.|k
+0716|1969|odstartovala k Měsíci raketa Saturn V s lodí Apollo 11.|
+0716|1994|začaly do Jupiteru narážet úlomky komety Shoemaker-Levy 9.|
+0717|1717|zazněla na Temži pro krále Jiřího Händelova Vodní hudba.|
+0717|1918|byla v Jekatěrinburgu zavražděna rodina posledního ruského cara.|
+0717|1945|začala Postupimská konference vítězných mocností.|
+0717|1955|byl v Kalifornii otevřen Disneyland.|k
+0718|64|začal velký požár Říma.|
+0718|1918|se narodil Nelson Mandela.|
+0718|1976|získala čtrnáctiletá Nadia Comaneciová na olympiádě první desítku v dějinách gymnastiky.|
+0719|1545|se potopila anglická válečná loď Mary Rose.|
+0719|1834|se narodil malíř Edgar Degas.|
+0719|1870|vyhlásila Francie válku Prusku.|k
+0719|1900|se svezli první cestující pařížským metrem.|
+0720|1304|se narodil básník Francesco Petrarca.|
+0720|1822|se v Hynčicích narodil Johann Gregor Mendel, zakladatel genetiky.|
+0720|1944|přežil Adolf Hitler atentát plukovníka Stauffenberga.|
+0720|1969|vkročil na Měsíc Neil Armstrong, první člověk na jiném tělese.|k
+0720|1976|přistála na Marsu sonda Viking 1.|
+0721|1798|porazil Napoleon mameluky v bitvě u pyramid.|
+0721|1831|složil slib první belgický král Leopold.|
+0721|1899|se narodil spisovatel Ernest Hemingway.|
+0721|1960|se na Cejlonu ujala vlády Sirimavo Bandaranaike, první premiérka na světě.|
+0722|1882|se narodil malíř Edward Hopper.|
+0722|1894|se jel z Paříže do Rouenu první závod automobilů.|
+0722|1933|přistál Wiley Post po prvním samostatném letu kolem světa.|k
+0723|1829|získal William Burt patent na předchůdce psacího stroje.|
+0723|1914|předalo Rakousko-Uhersko Srbsku ultimátum; za pět dní začala válka.|
+0723|1995|objevili dva astronomové kometu Hale-Bopp.|
+0724|1802|se narodil Alexandre Dumas starší, autor Tří mušketýrů.|
+0724|1860|se v Ivančicích narodil malíř Alfons Mucha.|
+0724|1911|dovedli místní lidé Hirama Binghama k ruinám incké pevnosti Machu Picchu.|
+0724|1969|dopadli do Tichého oceánu astronauti Apolla 11.|
+0725|1909|přeletěl Louis Blériot letadlem kanál La Manche.|
+0725|1978|se v Anglii narodila Louise Brownová, první dítě ze zkumavky.|k
+0725|1984|vystoupila Světlana Savická jako první žena do volného vesmíru.|
+0725|2000|havaroval u Paříže nadzvukový letoun Concorde.|
+0726|1856|se narodil dramatik George Bernard Shaw.|
+0726|1875|se narodil psychiatr Carl Gustav Jung.|
+0726|1887|vyšla první učebnice jazyka esperanto.|
+0726|1956|zestátnil Egypt Suezský průplav.|
+0727|1694|vznikla anglická centrální banka Bank of England.|
+0727|1866|dorazil do Ameriky konec prvního trvale fungujícího telegrafního kabelu přes Atlantik.|
+0727|1949|poprvé vzlétlo proudové dopravní letadlo de Havilland Comet.|
+0727|1953|skončily příměřím boje v Koreji.|
+0728|1750|zemřel v Lipsku Johann Sebastian Bach.|k
+0728|1794|byl popraven revolucionář Maximilien Robespierre.|
+0728|1866|se narodila Beatrix Potterová, autorka Králíčka Petra.|k
+0728|1914|vyhlásilo Rakousko-Uhersko válku Srbsku; začala první světová válka.|
+0729|1836|byl v Paříži odhalen Vítězný oblouk.|k
+0729|1890|zemřel Vincent van Gogh.|
+0729|1948|začala v Londýně první poválečná olympiáda; proslavil se na ní Emil Zátopek.|
+0729|1958|vznikl americký úřad pro vesmír NASA.|
+0729|1981|sledovalo asi 750 milionů lidí svatbu prince Charlese a Diany.|
+0730|1419|svrhli husité z oken Novoměstské radnice konšely; byla to první pražská defenestrace.|
+0730|1818|se narodila Emily Brontëová, autorka Na Větrné hůrce.|k
+0730|1863|se narodil Henry Ford.|k
+0730|1930|vyhrála Uruguay první fotbalové mistrovství světa.|
+0731|1790|udělily Spojené státy první patent.|k
+0731|1886|zemřel Franz Liszt.|k
+0731|1944|se nevrátil z průzkumného letu Antoine de Saint-Exupéry.|
+0731|1971|se projeli astronauti Apolla 15 po Měsíci autem.|
+0801|1774|objevil Joseph Priestley kyslík.|
+0801|1907|začal na anglickém ostrově Brownsea první skautský tábor.|
+0801|1944|začalo Varšavské povstání.|
+0801|1975|podepsalo 35 států v Helsinkách dohodu, o kterou se později opřela Charta 77.|
+0802|1932|objevil Carl Anderson pozitron, první známou částici antihmoty.|
+0802|1939|podepsal Albert Einstein dopis, který prezidenta Roosevelta varoval před německou atomovou bombou.|
+0802|1990|napadl Irák Kuvajt.|
+0803|1492|vyplul Kryštof Kolumbus na svou první cestu.|k
+0803|1778|byla v Miláně otevřena opera La Scala.|
+0803|1936|vyhrál Jesse Owens v Berlíně olympijský běh na sto metrů.|
+0803|1958|proplula ponorka Nautilus pod ledem severním pólem.|k
+0804|1792|se narodil básník Percy Bysshe Shelley.|
+0804|1901|se narodil trumpetista Louis Armstrong.|
+0804|1944|zatklo gestapo v Amsterdamu Annu Frankovou a její rodinu.|
+0805|1850|se narodil spisovatel Guy de Maupassant.|
+0805|1858|spojil Evropu s Amerikou první telegrafní kabel; vydržel jen pár týdnů.|
+0805|1930|se narodil Neil Armstrong.|
+0805|1962|zemřela Marilyn Monroe.|
+0806|1881|se narodil Alexander Fleming, objevitel penicilinu.|
+0806|1926|přeplavala Gertrude Ederleová jako první žena kanál La Manche.|
+0806|1945|byla svržena první atomová bomba na japonské město Hirošima.|k
+0806|1991|zveřejnil Tim Berners-Lee popis projektu World Wide Web.|
+0806|2012|přistálo na Marsu vozítko Curiosity.|
+0807|1876|se narodila tanečnice Mata Hari.|
+0807|1944|byl předán Harvardově univerzitě počítač Mark I, dlouhý přes patnáct metrů.|
+0807|1974|přešel Philippe Petit po laně mezi věžemi newyorských dvojčat.|
+0808|1786|vystoupili první lidé na Mont Blanc.|
+0808|1902|se narodil fyzik Paul Dirac.|
+0808|1963|přepadli lupiči v Anglii poštovní vlak; loupež se zapsala do dějin.|k
+0808|1974|oznámil prezident Richard Nixon odstoupení.|k
+0809|1173|začala podle tradice stavba věže v Pise, která se pak naklonila.|
+0809|1896|se narodil psycholog Jean Piaget.|
+0809|1945|byla svržena atomová bomba na Nagasaki.|k
+0810|1519|vyplulo ze Sevilly pět Magalhãesových lodí na cestu kolem světa.|
+0810|1792|vtrhl lid do pařížského paláce Tuileries; francouzská monarchie se zhroutila.|
+0810|1793|se veřejnosti otevřelo muzeum v Louvru.|
+0810|1990|dorazila k Venuši sonda Magellan.|
+0811|1897|se narodila Enid Blytonová, autorka knih pro děti.|
+0811|1942|dostali herečka Hedy Lamarrová a George Antheil patent na utajený rádiový přenos.|
+0811|1999|zakryl Měsíc Slunce; úplné zatmění viděla velká část Evropy.|
+0812|1851|získal Isaac Singer patent na šicí stroj.|
+0812|1887|se ve Vídni narodil fyzik Erwin Schrödinger.|
+0812|1981|představila firma IBM svůj osobní počítač.|
+0812|1990|našla Sue Hendricksonová v Jižní Dakotě mimořádně úplnou kostru tyranosaura.|
+0813|1521|dobyl Hernán Cortés aztécké hlavní město Tenochtitlán.|
+0813|1899|se narodil režisér Alfred Hitchcock.|k
+0813|1961|začala stavba Berlínské zdi.|k
+0814|1867|se narodil John Galsworthy, autor Ságy rodu Forsytů.|
+0814|1945|oznámilo Japonsko, že se vzdává.|
+0814|1947|vznikl Pákistán.|
+0814|1980|začala stávka v gdaňských loděnicích; vedl ji Lech Wałęsa.|
+0815|1248|byl položen základní kámen katedrály v Kolíně nad Rýnem; dokončili ji až za 632 let.|
+0815|1769|se na Korsice narodil Napoleon Bonaparte.|
+0815|1914|proplula Panamským průplavem první loď při slavnostním otevření.|
+0815|1947|získala Indie nezávislost.|k
+0815|1969|začal hudební festival Woodstock.|k
+0816|1896|našli zlatokopové na Klondiku zlato.|
+0816|1960|vyskočil Joseph Kittinger padákem z výšky přes 31 kilometrů.|
+0816|1977|zemřel Elvis Presley.|k
+0817|1807|vyplul z New Yorku Fultonův parník.|
+0817|1908|byl v Paříži promítán Émile Cohlův film Fantasmagorie, jeden z prvních kreslených filmů.|
+0817|1945|vyšla Farma zvířat George Orwella.|
+0817|1978|přistál ve Francii první balon, který přeletěl Atlantik.|
+0818|1830|se narodil císař František Josef První.|
+0818|1868|objevil Jules Janssen při zatmění Slunce stopu neznámého prvku, helia.|
+0818|1877|objevil Asaph Hall Phobos, větší z měsíců Marsu.|
+0819|14|zemřel první římský císař Augustus.|
+0819|1839|zveřejnila Francie postup výroby daguerrotypie; začal věk fotografie.|
+0819|1871|se narodil Orville Wright, mladší z bratrů letců.|
+0819|1883|se narodila Coco Chanel.|
+0819|1960|vyletěly do vesmíru fenky Bělka a Strelka a živé se vrátily.|
+0820|1882|zazněla v Moskvě poprvé Čajkovského předehra 1812.|
+0820|1940|byl v Mexiku smrtelně zraněn Lev Trockij.|k
+0820|1977|odstartovala sonda Voyager 2.|
+0821|1888|získal William Burroughs patent na počítací stroj.|
+0821|1911|zmizela z Louvru Mona Lisa; ukradl ji italský dělník.|k
+0821|1959|se Havaj stala padesátým státem USA.|
+0821|1968|vtrhla do Československa vojska Varšavské smlouvy a ukončila pražské jaro.|
+0822|1485|padl v bitvě u Bosworthu anglický král Richard Třetí.|k
+0822|1862|se narodil skladatel Claude Debussy.|k
+0822|1864|podepsalo dvanáct států první Ženevskou úmluvu o raněných vojácích.|
+0822|1920|se narodil spisovatel Ray Bradbury.|
+0823|1305|byl popraven skotský vůdce William Wallace.|
+0823|1939|podepsaly Německo a Sovětský svaz pakt o neútočení a tajně si rozdělily východní Evropu.|
+0823|1966|vyfotografovala sonda poprvé Zemi od Měsíce.|
+0823|1989|vytvořily asi dva miliony lidí živý řetěz přes Estonsko, Lotyšsko a Litvu.|
+0824|79|podle tradičního data zasypal Vesuv Pompeje.|
+0824|1572|začalo v Paříži vraždění hugenotů, Bartolomějská noc.|
+0824|1991|vyhlásila Ukrajina nezávislost.|
+0824|2006|rozhodli astronomové v Praze, že Pluto už není planeta.|
+0825|1609|předvedl Galileo Galilei benátským představitelům svůj dalekohled.|
+0825|1944|byla osvobozena Paříž.|k
+0825|1989|proletěl Voyager 2 kolem Neptunu.|
+0825|1991|oznámil student Linus Torvalds, že píše operační systém; vznikl z něj Linux.|
+0826|1278|padl na Moravském poli král Přemysl Otakar Druhý.|
+0826|1346|padl v bitvě u Kresčaku český král Jan Lucemburský.|
+0826|1743|se narodil Antoine Lavoisier, zakladatel moderní chemie.|
+0826|1789|přijali ve Francii Deklaraci práv člověka a občana.|
+0826|1910|se narodila Matka Tereza.|
+0827|1770|se narodil filozof Georg Wilhelm Friedrich Hegel.|
+0827|1859|vytryskla v Pensylvánii ropa z Drakeova vrtu.|
+0827|1883|vybuchla sopka Krakatoa; výbuch bylo slyšet tisíce kilometrů daleko.|k
+0827|1896|trvala válka Británie se Zanzibarem necelou hodinu; je nejkratší v dějinách.|
+0828|1749|se narodil Johann Wolfgang Goethe.|
+0828|1850|měla ve Výmaru premiéru Wagnerova opera Lohengrin.|
+0828|1963|pronesl Martin Luther King projev Mám sen.|k
+0829|1526|zahynul po bitvě u Moháče český a uherský král Ludvík Jagellonský.|
+0829|1831|objevil Michael Faraday elektromagnetickou indukci.|k
+0829|1885|dostal Gottlieb Daimler patent na první motocykl.|
+0829|1944|začalo Slovenské národní povstání proti nacistické okupaci.|
+0829|1949|vyzkoušel Sovětský svaz svou první atomovou bombu.|
+0830|1797|se narodila Mary Shelleyová, autorka Frankensteina.|
+0830|1871|se narodil fyzik Ernest Rutherford.|
+0830|1963|začala fungovat horká linka mezi Washingtonem a Moskvou.|k
+0831|1870|se narodila pedagožka Maria Montessoriová.|
+0831|1897|získal Thomas Edison patent na kameru Kinetograph.|
+0831|1980|podepsaly polské úřady v Gdaňsku dohodu s hnutím Solidarita; vznikly první nezávislé odbory v sovětském bloku.|k
+0831|1997|zahynula v Paříži princezna Diana.|
+0901|1715|zemřel Ludvík Čtrnáctý, Král Slunce; vládl přes 72 let.|
+0901|1939|napadlo Německo Polsko; začala druhá světová válka.|
+0901|1979|proletěla sonda Pioneer 11 jako první kolem Saturnu.|
+0901|1985|našla výprava Roberta Ballarda na dně Atlantiku vrak Titaniku.|
+0902|1666|začal v Londýně Velký požár, který zničil většinu středověkého města.|
+0902|1752|používala Británie naposledy starý kalendář; po druhém září následovalo čtrnácté.|k
+0902|1945|podepsalo Japonsko kapitulaci; skončila druhá světová válka.|k
+0903|1783|uznala Británie Pařížským mírem nezávislost Spojených států.|
+0903|1875|se ve Vratislavicích nad Nisou narodil konstruktér Ferdinand Porsche.|
+0903|1948|zemřel v Sezimově Ústí Edvard Beneš.|
+0904|476|byl sesazen Romulus Augustulus; konec západořímské říše se často klade právě sem.|
+0904|1882|rozsvítila Edisonova elektrárna první ulice v New Yorku.|
+0904|1888|zapsal George Eastman značku Kodak a získal patent na fotoaparát se svitkovým filmem.|
+0904|1998|byla založena firma Google.|
+0905|1638|se narodil francouzský král Ludvík Čtrnáctý.|k
+0905|1946|se narodil zpěvák Freddie Mercury.|
+0905|1977|odstartovala sonda Voyager 1, dnes nejvzdálenější lidský výrobek.|
+0905|1997|zemřela Matka Tereza.|
+0906|1522|se do Španělska vrátila loď Victoria; dokončila první plavbu kolem světa.|
+0906|1766|se narodil chemik John Dalton.|
+0906|1997|se rozloučily statisíce lidí v Londýně s princeznou Dianou.|
+0907|1533|se narodila anglická královna Alžběta První.|k
+0907|1812|se odehrála bitva u Borodina.|
+0907|1822|vyhlásila Brazílie nezávislost na Portugalsku.|k
+0907|1927|přenesl Philo Farnsworth první obraz plně elektronickou televizí.|
+0908|1504|byla ve Florencii odhalena Michelangelova socha Davida.|
+0908|1841|se v Nelahozevsi narodil Antonín Dvořák.|k
+0908|1966|začal americký seriál Star Trek.|k
+0909|1828|se narodil Lev Nikolajevič Tolstoj, autor Vojny a míru.|
+0909|1850|se Kalifornie stala státem USA.|k
+0909|1947|našli technici v počítači Mark II můru a zapsali první skutečnou počítačovou „štěnici“.|
+0910|1846|získal Elias Howe patent na šicí stroj.|
+0910|1890|se v Praze narodil spisovatel Franz Werfel.|
+0910|1898|byla v Ženevě zavražděna císařovna Alžběta, zvaná Sisi.|
+0910|2008|proletěl velkým urychlovačem v CERNu první svazek protonů.|
+0911|1816|se narodil optik Carl Zeiss.|
+0911|1885|se narodil spisovatel David Herbert Lawrence.|
+0911|1973|svrhl v Chile vojenský převrat prezidenta Allendeho.|k
+0911|2001|zaútočili teroristé unesenými letadly na New York a Washington; zahynuly téměř tři tisíce lidí.|k
+0912|1683|porazila spojená vojska Osmany u Vídně.|
+0912|1910|měla v Mnichově premiéru Mahlerova Osmá symfonie s více než tisícovkou účinkujících.|
+0912|1940|objevili čtyři chlapci ve Francii jeskyni Lascaux s pravěkými malbami.|
+0912|1958|předvedl Jack Kilby první integrovaný obvod.|
+0913|1819|se narodila klavíristka a skladatelka Clara Schumannová.|
+0913|1874|se ve Vídni narodil skladatel Arnold Schönberg.|k
+0913|1916|se narodil Roald Dahl, autor Karlíka a továrny na čokoládu.|
+0913|1985|vyšla v Japonsku hra Super Mario Bros.|
+0914|1741|dokončil Händel oratorium Mesiáš; napsal ho za pouhých 24 dní.|
+0914|1769|se narodil přírodovědec a cestovatel Alexander von Humboldt.|
+0914|1812|vstoupil Napoleon do Moskvy; město brzy začalo hořet.|
+0914|1937|zemřel v Lánech Tomáš Garrigue Masaryk.|
+0914|2015|zachytily přístroje LIGO poprvé gravitační vlny.|
+0915|1830|byla otevřena železnice mezi Liverpoolem a Manchesterem.|
+0915|1835|dorazil Charles Darwin na Galapágy.|
+0915|1890|se narodila Agatha Christie.|k
+0915|1916|vyjely na Sommě do boje první tanky.|
+0916|1620|vyplula z Anglie loď Mayflower s osadníky do Ameriky.|
+0916|1810|vyzval kněz Miguel Hidalgo Mexičany k povstání za nezávislost.|
+0916|1987|byl podepsán Montrealský protokol na ochranu ozonové vrstvy.|
+0917|1683|popsal Antoni van Leeuwenhoek drobné živočichy ze zubního povlaku, tedy bakterie.|
+0917|1787|byla podepsána ústava Spojených států amerických.|
+0917|1857|se narodil Konstantin Ciolkovskij, průkopník teorie kosmických letů.|
+0917|1939|vstoupila Rudá armáda do východního Polska.|
+0918|1819|se narodil fyzik Léon Foucault, který kyvadlem dokázal otáčení Země.|
+0918|1851|vyšlo první číslo novin The New York Times.|
+0918|1905|se narodila herečka Greta Garbo.|k
+0919|1783|letěly v balonu bratří Montgolfierů ovce, kachna a kohout.|
+0919|1893|získaly ženy na Novém Zélandu jako první na světě právo volit parlament.|k
+0919|1982|navrhl Scott Fahlman psát v počítačových zprávách smajlíka z dvojtečky, pomlčky a závorky.|
+0919|1991|našli turisté v Alpách mumii pravěkého muže Ötziho.|
+0920|1519|vyplul Fernão de Magalhães ze Španělska na širé moře.|k
+0920|1870|obsadila italská vojska Řím; dokončilo se sjednocení Itálie.|
+0920|1946|začal první filmový festival v Cannes.|
+0921|1792|zrušil francouzský Konvent monarchii.|
+0921|1866|se narodil Herbert George Wells, autor Stroje času.|k
+0921|1937|vyšel Tolkienův Hobit.|k
+0921|2003|shořela v atmosféře Jupiteru sonda Galileo.|
+0922|1791|se narodil fyzik Michael Faraday.|
+0922|1862|oznámil Abraham Lincoln, že otroci v povstaleckých státech budou svobodní.|k
+0922|1869|měla v Mnichově premiéru Wagnerova opera Zlato Rýna.|k
+0923|1846|spatřil Johann Galle v Berlíně Neptun přesně tam, kde ho předpověděl výpočet.|
+0923|1889|vznikla v Japonsku firma Nintendo; vyráběla hrací karty.|
+0923|1938|vyhlásilo Československo všeobecnou mobilizaci.|
+0923|1939|zemřel v Londýně Sigmund Freud.|
+0924|1583|se v Heřmanicích narodil Albrecht z Valdštejna.|
+0924|1852|vzlétla v Paříži první vzducholoď s motorem; měla parní stroj.|
+0924|1896|se narodil Francis Scott Fitzgerald, autor Velkého Gatsbyho.|k
+0924|1948|založil Sóičiró Honda svou firmu.|
+0925|1066|porazili Angličané u Stamford Bridge vikinské vojsko.|k
+0925|1513|spatřil Vasco Núñez de Balboa z americké strany Tichý oceán.|
+0925|1897|se narodil spisovatel William Faulkner.|
+0925|1906|se narodil skladatel Dmitrij Šostakovič.|k
+0926|1580|dokončil Francis Drake plavbu kolem světa.|
+0926|1849|se narodil Ivan Petrovič Pavlov, který zkoumal podmíněné reflexy.|
+0926|1898|se narodil skladatel George Gershwin.|k
+0926|1983|vyhodnotil důstojník Stanislav Petrov varování před americkým útokem správně jako planý poplach.|
+0927|1822|oznámil Jean-François Champollion, že rozluštil hieroglyfy.|
+0927|1825|vyjel mezi Stocktonem a Darlingtonem parní vlak první veřejné železnice.|k
+0927|1905|dostal časopis Annalen der Physik Einsteinův článek, ze kterého vychází rovnice E rovná se mc na druhou.|
+0928|935|byl podle tradice ve Staré Boleslavi zavražděn kníže Václav.|
+0928|1066|přistál Vilém Dobyvatel v Anglii.|
+0928|1928|si Alexander Fleming všiml, že plíseň ničí bakterie; objevil penicilin.|
+0928|2008|dosáhla oběžné dráhy raketa Falcon 1, první soukromá raketa na kapalné palivo.|
+0929|1547|se podle tradice narodil Miguel de Cervantes, autor Dona Quijota.|
+0929|1829|vyšli do ulic první londýnští policisté ze Scotland Yardu.|
+0929|1901|se narodil fyzik Enrico Fermi.|
+0929|1954|vznikla evropská laboratoř pro výzkum částic CERN.|
+0930|1791|měla ve Vídni premiéru Mozartova Kouzelná flétna.|
+0930|1846|vytrhl zubař William Morton pacientovi zub bezbolestně pod éterem.|k
+0930|1938|byla v Mnichově bez účasti Československa podepsána dohoda o odstoupení pohraničí Německu.|
+0930|1955|zahynul v autě herec James Dean.|
+0930|1989|oznámil ministr Genscher z balkonu velvyslanectví v Praze východním Němcům, že smějí odjet na Západ.|
+1001|1869|vydalo Rakousko-Uhersko první poštovní dopisnici na světě.|k
+1001|1908|začal prodej Fordova modelu T.|
+1001|1938|začala německá vojska obsazovat československé pohraničí.|
+1001|1949|vyhlásil Mao Ce-tung Čínskou lidovou republiku.|
+1002|1836|se vrátil Charles Darwin z pětileté plavby lodi Beagle.|
+1002|1869|se narodil Mahátma Gándhí.|k
+1002|1950|vyšel první komiksový strip se Snoopyho partou Peanuts.|
+1003|1942|vyletěla německá raketa V-2 jako jedna z prvních až na hranici vesmíru.|
+1003|1990|se sjednotilo Německo.|
+1004|1582|platil v katolických zemích naposledy starý kalendář; druhý den bylo patnáctého října.|
+1004|1669|zemřel malíř Rembrandt.|
+1004|1883|vyjel z Paříže slavnostně Orient expres.|
+1004|1895|se narodil komik Buster Keaton.|
+1004|1957|vypustil Sovětský svaz Sputnik 1, první umělou družici Země.|k
+1005|1864|se narodil Louis Lumière, mladší z bratrů, kteří vynalezli kinematograf.|
+1005|1936|se v Praze narodil Václav Havel.|
+1005|1938|odstoupil po mnichovské dohodě prezident Edvard Beneš.|
+1005|1962|vyšla první deska skupiny Beatles Love Me Do; týž den měl premiéru první film s Jamesem Bondem.|
+1006|1887|se narodil architekt Le Corbusier.|
+1006|1889|se v Paříži otevřel kabaret Moulin Rouge.|
+1006|1927|měl v New Yorku premiéru Jazzový zpěvák, první celovečerní film s mluvenými dialogy.|
+1006|1995|oznámili astronomové objev první planety u hvězdy podobné Slunci.|
+1007|1571|porazila křesťanská flotila Osmany u Lepanta.|
+1007|1885|se narodil fyzik Niels Bohr.|
+1007|1919|vznikla letecká společnost KLM, nejstarší, která stále létá pod původním jménem.|
+1007|1959|vyfotografovala Luna 3 poprvé odvrácenou stranu Měsíce.|
+1008|1871|začal velký požár Chicaga.|k
+1008|1912|vyhlásila Černá Hora válku Osmanské říši; začala první balkánská válka.|
+1008|1958|dostal ve Švédsku Arne Larsson první kardiostimulátor do těla; žil s přístroji dalších 43 let.|
+1009|1835|se narodil skladatel Camille Saint-Saëns, autor Karnevalu zvířat.|k
+1009|1874|vznikla v Bernu Světová poštovní unie.|
+1009|1940|se narodil John Lennon.|k
+1009|1967|byl v Bolívii zastřelen Che Guevara.|k
+1010|1813|se narodil Giuseppe Verdi.|k
+1010|1846|objevil William Lassell Neptunův měsíc Triton.|
+1010|1861|se narodil polárník Fridtjof Nansen.|
+1010|1911|začalo v Číně povstání, které ukončilo císařství.|
+1011|1424|zemřel u Přibyslavi Jan Žižka.|
+1011|1899|začala druhá búrská válka.|
+1011|1962|zahájil papež Jan Dvacátý třetí Druhý vatikánský koncil.|k
+1011|1968|vzlétlo Apollo 7, první Apollo s posádkou.|
+1012|1492|dopluli Kolumbovi námořníci k ostrovu v Karibiku a objevili Ameriku pro Evropany.|k
+1012|1935|se narodil tenorista Luciano Pavarotti.|
+1012|1964|letěli lodí Voschod poprvé do vesmíru tři lidé najednou.|
+1012|1999|podle OSN překročil počet lidí na Zemi šest miliard.|
+1013|1307|dal francouzský král zatknout templáře.|
+1013|1781|vydal císař Josef Druhý toleranční patent, který povolil i nekatolické víry.|
+1013|1884|se konference ve Washingtonu dohodla, že nultý poledník povede přes Greenwich.|
+1013|2010|bylo v Chile po 69 dnech vyproštěno 33 zavalených horníků.|
+1014|1066|porazil Vilém Dobyvatel Angličany u Hastingsu.|k
+1014|1926|vyšla kniha Medvídek Pú.|
+1014|1947|překonal Chuck Yeager v letadle rychlost zvuku.|k
+1014|2012|skočil Felix Baumgartner z výšky 39 kilometrů a pádem překonal rychlost zvuku.|
+1015|1582|začal platit gregoriánský kalendář; po čtvrtku čtvrtého října přišel pátek patnáctého.|
+1015|1608|se narodil Evangelista Torricelli, vynálezce tlakoměru.|
+1015|1844|se narodil filozof Friedrich Nietzsche.|
+1015|1997|odstartovala k Saturnu sonda Cassini.|
+1016|1793|byla popravena královna Marie Antoinetta.|
+1016|1846|byla v Bostonu veřejně předvedena operace pod éterem.|
+1016|1854|se narodil Oscar Wilde.|k
+1016|1978|byl papežem zvolen Karol Wojtyła, první Slovan na papežském stolci.|
+1017|1813|se narodil dramatik Georg Büchner, autor Vojcka.|
+1017|1849|zemřel v Paříži Fryderyk Chopin.|k
+1017|1956|spustila královna Alžběta Druhá jadernou elektrárnu Calder Hall.|
+1018|1851|vyšel v Londýně román Bílá velryba.|
+1018|1918|byla ve Washingtonu zveřejněna deklarace nezávislosti československého národa.|
+1018|1922|vznikla společnost BBC.|
+1018|1931|zemřel Thomas Alva Edison.|
+1018|1956|se v Praze narodila tenistka Martina Navrátilová.|
+1019|1781|se vzdali Britové u Yorktownu; o americké nezávislosti bylo rozhodnuto.|
+1019|1812|začal Napoleonův ústup z Moskvy.|k
+1019|1862|se narodil Auguste Lumière, starší z vynálezců kinematografu.|
+1019|1987|zažila newyorská burza černé pondělí; akcie ztratily za den přes pětinu hodnoty.|
+1020|1632|se narodil Christopher Wren, architekt londýnské katedrály svatého Pavla.|
+1020|1740|zemřel císař Karel Šestý a vlády se ujala Marie Terezie.|
+1020|1854|se narodil básník Arthur Rimbaud.|
+1020|1973|otevřela královna Alžběta Druhá operu v Sydney.|
+1021|1520|vplul Magalhães do průlivu, který dnes nese jeho jméno.|
+1021|1805|porazil admirál Nelson francouzské a španělské loďstvo u Trafalgaru a sám padl.|
+1021|1833|se narodil Alfred Nobel.|k
+1021|1879|předvedl podle tradice Edison žárovku, která vydržela svítit přes třináct hodin.|k
+1021|1959|se v New Yorku otevřelo Guggenheimovo muzeum.|k
+1022|1797|seskočil André-Jacques Garnerin v Paříži z balonu padákem.|
+1022|1811|se narodil Franz Liszt.|k
+1022|1938|udělal Chester Carlson první suchou kopii; položil základ kopírek.|
+1022|1962|oznámil prezident Kennedy blokádu Kuby; svět se ocitl na pokraji jaderné války.|
+1023|1805|se v Horní Plané narodil spisovatel Adalbert Stifter.|
+1023|1906|vzlétl Alberto Santos-Dumont v Paříži letadlem s motorem.|
+1023|1956|začalo povstání v Maďarsku.|k
+1023|1958|se v belgickém komiksu poprvé objevili Šmoulové.|
+1023|2001|představila firma Apple přehrávač iPod.|
+1024|1648|skončila vestfálským mírem třicetiletá válka.|
+1024|1861|spojil telegraf obě pobřeží Spojených států.|
+1024|1929|začal na newyorské burze černý čtvrtek panický výprodej akcií.|
+1024|1945|vstoupila v platnost Charta Organizace spojených národů.|k
+1024|1946|vyfotografovala kamera na raketě V-2 poprvé Zemi z vesmíru.|
+1025|1415|porazili Angličané francouzské rytíře u Azincourtu.|
+1025|1825|se narodil Johann Strauss mladší, král valčíků.|k
+1025|1838|se narodil Georges Bizet, autor Carmen.|k
+1025|1881|se narodil Pablo Picasso.|k
+1026|1863|vznikla v Londýně Fotbalová asociace a sjednotila pravidla fotbalu.|
+1026|1881|se odehrála přestřelka u ohrady O. K. Corral.|
+1026|1955|vyhlásilo Rakousko trvalou neutralitu.|
+1026|1977|onemocněl v Somálsku poslední člověk, který se pravými neštovicemi nakazil přirozeně.|
+1027|1782|se narodil houslista Niccolò Paganini.|k
+1027|1858|se narodil americký prezident Theodore Roosevelt.|k
+1027|1904|bylo otevřeno newyorské metro.|k
+1027|1962|odmítl důstojník Vasilij Archipov odpálit z ponorky jaderné torpédo; možná tím zabránil válce.|
+1028|1636|vznikla škola, z níž vyrostla Harvardova univerzita.|k
+1028|1726|vyšly Gulliverovy cesty.|
+1028|1886|byla v New Yorku odhalena Socha Svobody.|k
+1028|1918|byl vyhlášen samostatný Československý stát.|
+1028|1955|se narodil Bill Gates.|
+1029|1675|napsal Gottfried Wilhelm Leibniz poprvé znak integrálu, protažené písmeno S.|k
+1029|1787|řídil Mozart v pražském Stavovském divadle premiéru opery Don Giovanni.|
+1029|1863|se v Ženevě dohodla konference, ze které vzešel Mezinárodní červený kříž.|
+1029|1923|byla vyhlášena Turecká republika.|
+1029|1929|přišlo na newyorské burze černé úterý; začala světová hospodářská krize.|k
+1029|1969|poslal počítač v Kalifornii druhému první zprávu sítí ARPANET, předchůdkyní internetu.|
+1030|1918|se v Martinské deklaraci přihlásili Slováci ke společnému státu s Čechy.|
+1030|1938|vyděsila část Američanů rozhlasová hra Válka světů.|k
+1030|1960|se narodil fotbalista Diego Maradona.|
+1030|1961|odpálil Sovětský svaz Car-bombu, nejsilnější jadernou zbraň v dějinách.|
+1031|1517|zveřejnil podle tradice Martin Luther v německém Wittenbergu devadesát pět tezí.|k
+1031|1632|byl v Delftu pokřtěn malíř Jan Vermeer.|
+1031|1795|se narodil básník John Keats.|
+1031|1926|zemřel kouzelník Harry Houdini.|
+1031|2000|odstartovala první stálá posádka Mezinárodní vesmírné stanice.|
+1101|1512|byla veřejnosti poprvé ukázána Michelangelova výzdoba stropu Sixtinské kaple.|
+1101|1755|zničilo Lisabon zemětřesení, požár a vlna cunami.|
+1101|1781|zrušil Josef Druhý v českých zemích nevolnictví.|
+1101|1993|vstoupila v platnost Maastrichtská smlouva a vznikla Evropská unie.|
+1102|1755|se ve Vídni narodila Marie Antoinetta, dcera Marie Terezie.|
+1102|1815|se narodil matematik George Boole; na jeho logice stojí počítače.|
+1102|1936|zahájila BBC pravidelné televizní vysílání.|
+1102|1988|zahltil internet Morrisův červ, jeden z prvních počítačových škůdců.|
+1103|1801|se narodil skladatel Vincenzo Bellini, autor Normy.|
+1103|1918|podepsalo Rakousko-Uhersko příměří s Itálií.|
+1103|1954|měl v Japonsku premiéru první film s Godzillou.|
+1103|1957|vyslal Sovětský svaz na oběžnou dráhu fenku Lajku.|k
+1104|1869|vyšlo první číslo vědeckého časopisu Nature.|
+1104|1922|našel tým Howarda Cartera schody k Tutanchamonově hrobce.|
+1104|1956|vstoupily sovětské tanky do Budapešti.|k
+1104|1966|zaplavila Florencii řeka Arno a poškodila tisíce uměleckých děl.|
+1105|1605|byl v Londýně odhalen střelný prach pod parlamentem; Guy Fawkes skončil ve vězení.|k
+1105|1757|porazil pruský král Fridrich Veliký Francouze a říšské vojsko u Rossbachu.|
+1105|1913|se narodila herečka Vivien Leighová, hvězda filmu Jih proti Severu.|
+1105|1935|se začala prodávat hra Monopoly.|
+1106|1814|se narodil Adolphe Sax, vynálezce saxofonu.|
+1106|1860|byl zvolen prezidentem Abraham Lincoln.|
+1106|1861|se narodil James Naismith, který vymyslel basketbal.|
+1106|1893|zemřel Petr Iljič Čajkovskij.|k
+1107|1492|dopadl u alsaského Ensisheimu meteorit; kus je tam vystavený dodnes.|
+1107|1867|se ve Varšavě narodila Marie Curie-Skłodowská.|
+1107|1913|se narodil spisovatel Albert Camus.|
+1107|1917|převzali v Petrohradě moc bolševici.|
+1107|1992|zemřel po autonehodě Alexander Dubček.|
+1108|1620|prohrálo vojsko českých stavů bitvu na Bílé hoře.|
+1108|1656|se narodil astronom Edmond Halley.|
+1108|1847|se narodil Bram Stoker, autor Drákuly.|
+1108|1895|objevil Wilhelm Conrad Röntgen paprsky X.|
+1109|1799|se Napoleon převratem zmocnil vlády ve Francii.|
+1109|1918|se vzdal trůnu německý císař Vilém Druhý.|
+1109|1934|se narodil astronom a spisovatel Carl Sagan.|k
+1109|1938|začala v Německu křišťálová noc, pogrom proti Židům.|
+1109|1989|padla Berlínská zeď.|
+1110|1483|se narodil Martin Luther.|k
+1110|1759|se narodil Friedrich Schiller.|
+1110|1871|našel Henry Stanley v Africe ztraceného cestovatele Livingstona a pozdravil ho slavnou větou: Doktor Livingstone, předpokládám.|k
+1110|1969|začal americký dětský pořad Sezame, otevři se.|
+1111|1821|se narodil Fjodor Michajlovič Dostojevskij.|k
+1111|1918|skončila první světová válka příměřím v Compiègne.|
+1111|1918|obnovilo Polsko po 123 letech svou samostatnost.|
+1112|1833|se narodil skladatel a chemik Alexandr Borodin.|k
+1112|1840|se narodil sochař Auguste Rodin.|
+1112|1989|byla v Římě svatořečena Anežka Česká.|
+1112|2014|přistál modul Philae jako první na povrchu komety.|
+1113|354|se narodil filozof a světec Augustinus.|k
+1113|1850|se narodil Robert Louis Stevenson, autor Ostrova pokladů.|k
+1113|1940|měl premiéru Disneyho film Fantazie.|
+1113|1971|se dostala na oběžnou dráhu Marsu sonda Mariner 9, první družice jiné planety.|
+1114|1840|se narodil malíř Claude Monet.|
+1114|1889|vyrazila novinářka Nellie Blyová kolem světa; stihla to za 72 dní.|
+1114|1907|se narodila Astrid Lindgrenová, autorka Pipi Dlouhé punčochy.|
+1114|1918|byl Tomáš Garrigue Masaryk zvolen prvním prezidentem Československa.|k
+1114|1963|se začal u Islandu z moře vynořovat sopečný ostrov Surtsey.|
+1115|1630|zemřel v Řezně Johannes Kepler.|
+1115|1738|se narodil astronom William Herschel.|
+1115|1920|se v Ženevě poprvé sešla Společnost národů.|k
+1115|1971|uvedla firma Intel na trh první mikroprocesor.|
+1115|1988|letěl sovětský raketoplán Buran; do vesmíru se podíval jen jednou a bez posádky.|
+1116|1532|zajal Francisco Pizarro incského vládce Atahualpu.|
+1116|1632|padl v bitvě u Lützenu švédský král Gustav Adolf.|
+1116|1945|byla přijata ústava organizace UNESCO.|
+1116|1974|vyslal radioteleskop v Arecibu zprávu pro případné mimozemské civilizace.|
+1116|1989|vyšli do ulic Bratislavy slovenští studenti.|
+1117|1558|se stala anglickou královnou Alžběta První.|k
+1117|1869|byl slavnostně otevřen Suezský průplav.|
+1117|1939|nacisté uzavřeli české vysoké školy a popravili devět studentských představitelů.|
+1117|1970|začal po Měsíci jezdit Lunochod 1, první vozítko řízené ze Země.|
+1117|1989|zasáhla policie proti studentské demonstraci na Národní třídě v Praze; začala sametová revoluce.|
+1118|1786|se narodil Carl Maria von Weber, autor opery Čarostřelec.|k
+1118|1883|zavedly americké a kanadské železnice časová pásma.|k
+1118|1922|zemřel spisovatel Marcel Proust.|
+1118|1928|měl premiéru Parník Willie, první uvedený zvukový film s Myšákem Mickeym.|
+1119|1828|zemřel ve věku 31 let Franz Schubert.|k
+1119|1863|pronesl americký prezident Abraham Lincoln gettysburský projev o vládě lidu, lidem a pro lid.|k
+1119|1917|se narodila indická premiérka Indira Gándhíová.|
+1119|1969|přistál na Měsíci Apollo 12; astronauti Charles Conrad a Alan Bean vystoupili v Oceánu bouří.|
+1119|1989|vzniklo v pražském Činoherním klubu Občanské fórum.|
+1120|1889|se narodil astronom Edwin Hubble.|
+1120|1910|zemřel na malém nádraží Lev Nikolajevič Tolstoj.|
+1120|1945|začal v Norimberku proces s hlavními nacistickými válečnými zločinci.|k
+1120|1985|vyšla první verze systému Windows.|
+1120|1989|se na Václavském náměstí sešly statisíce lidí; demonstrace pokračovaly každý den.|
+1120|1998|odstartoval modul Zarja, první díl Mezinárodní vesmírné stanice.|
+1121|1694|se narodil filozof Voltaire.|
+1121|1783|se v Paříži poprvé vznesli lidé v horkovzdušném balonu bratří Montgolfierů.|
+1121|1877|oznámil Edison vynález fonografu.|
+1121|1898|se narodil malíř René Magritte.|
+1121|1916|zemřel po 68 letech vlády císař František Josef První.|
+1122|1718|padl v boji pirát Černovous.|
+1122|1819|se narodila spisovatelka George Eliotová.|
+1122|1890|se narodil Charles de Gaulle.|
+1122|1963|byl v Dallasu zastřelen americký prezident John F. Kennedy.|k
+1122|1995|měl premiéru Příběh hraček, první celovečerní film vytvořený celý počítačem.|
+1123|1876|se narodil španělský skladatel Manuel de Falla.|
+1123|1889|zahrál v San Francisku první hrací automat na mince.|
+1123|1936|vyšel první obrazový časopis Life v podobě, která ho proslavila.|k
+1123|1963|začal britský seriál Doctor Who, jeden z nejdéle vyráběných na světě.|k
+1124|1632|se narodil filozof Baruch Spinoza.|
+1124|1642|spatřil Abel Tasman ostrov, který se dnes jmenuje Tasmánie.|
+1124|1859|vyšla kniha Charlese Darwina O vzniku druhů.|
+1124|1864|se narodil malíř Henri de Toulouse-Lautrec.|
+1124|1974|našli vědci v Etiopii kostru předchůdkyně člověka, kterou pojmenovali Lucy.|
+1124|1989|odstoupilo vedení Komunistické strany Československa v čele s Milošem Jakešem.|
+1125|1844|se narodil Karl Benz.|
+1125|1915|představil Albert Einstein Pruské akademii věd rovnice obecné teorie relativity.|
+1125|1952|měla v Londýně premiéru Past na myši Agathy Christie; hraje se dodnes.|
+1125|1992|schválilo Federální shromáždění zánik československé federace.|
+1126|1865|vyšla Alenka v říši divů.|
+1126|1922|nahlédli Howard Carter a lord Carnarvon do hrobky faraona Tutanchamona.|
+1126|1922|se narodil Charles Schulz, tvůrce Snoopyho.|k
+1126|1942|měl v New Yorku premiéru film Casablanca.|
+1126|2011|odstartovalo k Marsu vozítko Curiosity.|
+1127|1095|vyzval papež Urban Druhý ke křížové výpravě.|
+1127|1701|se narodil astronom Anders Celsius, autor teplotní stupnice.|
+1127|1895|podepsal Alfred Nobel závěť, kterou založil Nobelovy ceny.|k
+1127|1921|se v Uhrovci narodil Alexander Dubček.|
+1127|1989|proběhla v Československu dvouhodinová generální stávka.|
+1128|1520|vplul Magalhães do oceánu, kterému dal jméno Tichý.|
+1128|1660|vznikla v Londýně Královská společnost, jedna z nejstarších vědeckých institucí.|
+1128|1757|se narodil básník a malíř William Blake.|
+1128|1943|začala v Teheránu schůzka Stalina, Roosevelta a Churchilla.|
+1128|1967|zachytila studentka Jocelyn Bellová první signály pulzaru.|
+1129|1378|zemřel v Praze císař a král Karel Čtvrtý.|
+1129|1780|zemřela ve Vídni Marie Terezie.|
+1129|1803|se v Salcburku narodil fyzik Christian Doppler, který svůj jev popsal v Praze.|
+1129|1898|se narodil Clive Staples Lewis, autor Letopisů Narnie.|
+1129|1924|zemřel Giacomo Puccini.|k
+1129|1989|zrušilo Federální shromáždění článek ústavy o vedoucí úloze KSČ.|
+1130|1667|se narodil Jonathan Swift, autor Gulliverových cest.|
+1130|1835|se narodil Mark Twain.|k
+1130|1872|se v Glasgow hrál první mezinárodní fotbalový zápas – Skotsko proti Anglii.|
+1130|1874|se narodil Winston Churchill.|
+1130|1936|vyhořel v Londýně Křišťálový palác.|
+1130|1939|napadl Sovětský svaz Finsko.|
+1201|1913|spustil Henry Ford pohyblivou montážní linku na celá auta.|k
+1201|1955|odmítla v Montgomery Rosa Parksová uvolnit místo v autobuse bělochovi; začalo hnutí za občanská práva.|k
+1201|1959|podepsalo dvanáct států smlouvu o mírovém využití Antarktidy.|
+1201|1990|se pod kanálem La Manche setkali angličtí a francouzští tuneláři.|
+1202|1804|se Napoleon v Paříži korunoval císařem.|
+1202|1805|porazil Napoleon u Slavkova spojená vojska Rakouska a Ruska v bitvě tří císařů.|
+1202|1848|se v Olomouci stal císařem osmnáctiletý František Josef První.|
+1202|1923|se narodila zpěvačka Maria Callasová.|
+1202|1942|spustil tým Enrica Fermiho v Chicagu první jaderný reaktor.|
+1203|1857|se narodil spisovatel Joseph Conrad.|
+1203|1910|rozsvítil Georges Claude v Paříži veřejnosti neonové trubice.|k
+1203|1967|transplantoval Christiaan Barnard v Kapském Městě první lidské srdce.|k
+1203|1992|byla v Británii poslána první textová zpráva SMS; stálo v ní Veselé Vánoce.|
+1204|1791|vyšly noviny The Observer, dnes nejstarší nedělník na světě.|
+1204|1866|se narodil malíř Vasilij Kandinskij.|
+1204|1872|byla v Atlantiku nalezena opuštěná loď Mary Celeste; osud posádky nikdo nezná.|
+1204|1875|se v Praze narodil básník Rainer Maria Rilke.|
+1205|1492|přistál Kryštof Kolumbus na ostrově Hispaniola.|
+1205|1791|zemřel ve Vídni Wolfgang Amadeus Mozart.|k
+1205|1901|se narodil Walt Disney.|k
+1205|2013|zemřel Nelson Mandela.|
+1206|1768|začala vycházet Encyclopædia Britannica.|
+1206|1884|byl dokončen Washingtonův památník, tehdy nejvyšší stavba světa.|
+1206|1917|vyhlásilo Finsko nezávislost.|
+1207|1598|se narodil sochař Gian Lorenzo Bernini.|
+1207|1941|zaútočilo japonské letectvo na americkou základnu Pearl Harbor.|k
+1207|1972|vyfotografovala posádka Apolla 17 celou osvětlenou Zemi; snímek zná svět jako Modrou skleněnku.|
+1207|1995|dorazila k Jupiteru sonda Galileo.|
+1208|1813|měla ve Vídni premiéru Beethovenova Sedmá symfonie.|
+1208|1865|se narodil skladatel Jean Sibelius.|k
+1208|1980|byl v New Yorku zastřelen John Lennon.|k
+1208|1987|podepsali Reagan a Gorbačov smlouvu o likvidaci raket středního doletu.|
+1208|1991|se představitelé Ruska, Ukrajiny a Běloruska dohodli na zániku Sovětského svazu.|
+1209|1437|zemřel ve Znojmě král a císař Zikmund Lucemburský.|
+1209|1608|se narodil básník John Milton.|
+1209|1868|se narodil chemik Fritz Haber.|
+1209|1968|předvedl Douglas Engelbart počítačovou myš, okna i videohovor.|
+1210|1815|se narodila Ada Lovelace, autorka prvního publikovaného počítačového programu.|
+1210|1868|byla u londýnského parlamentu postavena první dopravní světla; byla plynová.|
+1210|1901|byly poprvé uděleny Nobelovy ceny.|
+1210|1948|přijala OSN Všeobecnou deklaraci lidských práv.|
+1210|1989|jmenoval prezident Husák vládu národního porozumění a odstoupil.|
+1211|1803|se narodil skladatel Hector Berlioz.|k
+1211|1843|se narodil bakteriolog Robert Koch.|
+1211|1936|se vzdal trůnu britský král Eduard Osmý kvůli lásce k rozvedené Američance.|
+1211|1946|vznikl Dětský fond OSN, UNICEF.|
+1212|1821|se narodil Gustave Flaubert, autor Paní Bovaryové.|
+1212|1863|se narodil Edvard Munch, malíř Výkřiku.|
+1212|1901|zachytil Guglielmo Marconi rádiový signál z druhého břehu Atlantiku.|k
+1212|1915|se narodil Frank Sinatra.|
+1212|2015|se státy světa dohodly na Pařížské dohodě o klimatu.|
+1213|1577|vyplul Francis Drake na cestu kolem světa.|
+1213|1642|spatřil Abel Tasman jako první Evropan Nový Zéland.|
+1213|1797|se narodil básník Heinrich Heine.|
+1213|1981|byl v Polsku vyhlášen výjimečný stav.|
+1214|1503|se narodil Nostradamus.|
+1214|1546|se narodil astronom Tycho Brahe, který je pohřbený v Praze.|
+1214|1900|představil Max Planck myšlenku, ze které vznikla kvantová fyzika.|
+1214|1911|dosáhl jako první člověk jižního pólu Roald Amundsen.|
+1214|1962|proletěla sonda Mariner 2 kolem Venuše; byl to první úspěšný průzkum jiné planety.|
+1215|1832|se narodil Gustave Eiffel.|
+1215|1859|se narodil Ludvík Zamenhof, tvůrce esperanta.|
+1215|1939|měl v Atlantě premiéru film Jih proti Severu.|
+1215|1965|se ve vesmíru poprvé přiblížily dvě lodě s posádkou, Gemini 6 a Gemini 7.|
+1215|1970|vyslala Veněra 7 první údaje z povrchu jiné planety.|
+1216|1773|naházeli kolonisté v Bostonu do moře náklad čaje na protest proti britské dani.|
+1216|1775|se narodila spisovatelka Jane Austenová.|
+1216|1893|měla v New Yorku premiéru Dvořákova Novosvětská symfonie.|
+1216|1917|se narodil Arthur C. Clarke, autor knihy 2001: Vesmírná odysea.|k
+1217|1770|byl v Bonnu pokřtěn Ludwig van Beethoven.|k
+1217|1778|se narodil chemik Humphry Davy.|
+1217|1790|našli dělníci v Mexiku aztécký Kámen slunce.|
+1217|1903|uskutečnili bratři Wrightové první řízený let letadla s motorem.|
+1217|1989|začal v Americe samostatný seriál Simpsonovi.|
+1218|1737|zemřel houslař Antonio Stradivari.|
+1218|1856|se narodil Joseph John Thomson, objevitel elektronu.|
+1218|1879|se narodil malíř Paul Klee.|
+1218|1892|měl v Petrohradě premiéru Čajkovského Louskáček.|
+1218|2011|zemřel Václav Havel.|
+1219|1843|vyšla Dickensova Vánoční koleda; první náklad se prodal do Štědrého dne.|
+1219|1915|se narodila Édith Piaf.|
+1219|1932|začala BBC vysílat do světa.|
+1219|1972|se vrátilo na Zemi Apollo 17, poslední výprava programu, který dopravil lidi na Měsíc.|
+1220|1803|převzaly Spojené státy od Francie Louisianu a zdvojnásobily svou rozlohu.|
+1220|1812|vyšel první díl pohádek bratří Grimmů.|
+1220|1951|rozsvítil pokusný jaderný reaktor v Idahu čtyři žárovky.|
+1220|1999|vrátilo Portugalsko Číně Macao.|
+1221|1891|hráli studenti ve Springfieldu první basketbal; koše byly od broskví.|
+1221|1898|objevili Marie a Pierre Curieovi radium.|
+1221|1913|vyšla v newyorských novinách první moderní křížovka.|
+1221|1937|měla v Los Angeles premiéru Disneyho Sněhurka.|
+1221|1968|odletělo k Měsíci Apollo 8, první loď s lidmi, která opustila okolí Země.|
+1222|1639|se narodil dramatik Jean Racine.|
+1222|1808|zazněla ve Vídni na jednom dlouhém koncertě poprvé Beethovenova Pátá i Šestá symfonie.|k
+1222|1849|byl Dostojevskij omilostněn, když už stál na popravišti.|
+1222|1858|se narodil Giacomo Puccini.|k
+1222|1938|poznala Marjorie Courtenay-Latimerová v rybářském úlovku latimérii, rybu považovanou za dávno vyhynulou.|
+1222|1989|byl v Berlíně otevřen průchod Braniborskou branou.|
+1223|1790|se narodil Jean-François Champollion, který rozluštil hieroglyfy.|
+1223|1888|si Vincent van Gogh v Arles uřízl ucho.|
+1223|1947|předvedli vědci v Bellových laboratořích svému vedení tranzistor.|k
+1223|1954|se v Bostonu podařila první úspěšná transplantace ledviny mezi dvojčaty.|
+1223|1986|přistálo letadlo Voyager po obletu světa bez zastávky a doplnění paliva.|
+1224|1818|zazněla v rakouském Oberndorfu poprvé koleda Tichá noc.|
+1224|1871|měla v Káhiře premiéru Verdiho Aida.|
+1224|1914|vyšli na mnoha místech západní fronty vojáci ze zákopů a slavili s nepřáteli Vánoce.|
+1224|1968|vyfotografoval astronaut Bill Anders východ Země nad Měsícem.|
+1224|1979|vzlétla první evropská raketa Ariane.|
+1225|800|byl v Římě korunován císařem Karel Veliký.|
+1225|1066|byl Vilém Dobyvatel korunován anglickým králem.|
+1225|1758|spatřil Johann Palitzsch návrat Halleyovy komety, který Halley předpověděl.|
+1225|1938|zemřel v Praze Karel Čapek.|
+1225|1991|odstoupil Michail Gorbačov, první a poslední prezident Sovětského svazu.|
+1225|2021|odstartoval vesmírný dalekohled Jamese Webba.|
+1226|1194|se narodil císař Fridrich Druhý, který vydal Zlatou bulu sicilskou pro české krále.|
+1226|1791|se narodil Charles Babbage, průkopník počítacích strojů.|k
+1226|1991|zanikl Sovětský svaz.|
+1226|2004|zasáhla pobřeží Indického oceánu ničivá vlna cunami.|
+1227|537|byl v Cařihradu vysvěcen chrám Hagia Sofia.|
+1227|1571|se narodil Johannes Kepler, který v Praze objevil zákony pohybu planet.|
+1227|1822|se narodil Louis Pasteur.|
+1227|1831|vyplula loď Beagle s Charlesem Darwinem.|
+1227|1904|měla v Londýně premiéru hra o Petru Panovi.|
+1228|1612|zakreslil Galileo Galilei Neptun a považoval ho za hvězdu; objeven byl až za 234 let.|
+1228|1895|promítali bratři Lumièrové v Paříži filmy platícímu publiku; začala historie kina.|
+1228|1908|zničilo Messinu zemětřesení a vlna cunami.|
+1228|1989|byl Alexander Dubček zvolen předsedou Federálního shromáždění.|
+1229|1170|byl v katedrále zavražděn arcibiskup Thomas Becket.|
+1229|1800|se narodil Charles Goodyear, vynálezce vulkanizace gumy.|
+1229|1876|se narodil violoncellista Pablo Casals.|
+1229|1989|zvolilo Federální shromáždění Václava Havla prezidentem Československa.|
+1230|1819|se narodil spisovatel Theodor Fontane.|
+1230|1865|se narodil Rudyard Kipling, autor Knihy džunglí.|
+1230|1916|byl v Petrohradě zavražděn Grigorij Rasputin.|
+1230|1922|vznikl Sovětský svaz.|
+1230|1924|oznámil Edwin Hubble, že kromě Mléčné dráhy existují další galaxie.|
+1231|1600|vznikla britská Východoindická společnost.|
+1231|1869|se narodil malíř Henri Matisse.|
+1231|1879|předvedl Edison veřejnosti osvětlení žárovkami.|
+1231|1907|se na Times Square v New Yorku poprvé spustila silvestrovská koule.|
+1231|1992|zanikla o půlnoci Česká a Slovenská Federativní Republika.|

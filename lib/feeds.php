@@ -133,6 +133,8 @@ function fetch_one($id,$force=false){
   $auto=($REG[$id]['typ']??'')==='auto';$html=$body;
   if($typ==='web'){$body=web_na_rss($body,$final?:$url,$meta);if($body===''){$meta['err']='na stránce není seznam aktualit';wr($mf,json_encode($meta));return ['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];}}
   if(!preg_match('/<([a-z0-9]+:)?(rss|feed|RDF|alert)[\s>]/i',substr($body,0,4000))){$meta['err']='odpověď není RSS/Atom';wr($mf,json_encode($meta));return ['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];}
+  /* zdroj, který u zpráv neuvádí datum: za novou bereme jen tu, která tu při minulém čtení nebyla */
+  if($typ!=='web'){$P0=$meta['prvne']??null;$PN=[];foreach(parse_items($body) as $i)if(!$i['ts']){$k=md5($i['title'].$i['link']);$PN[$k]=is_array($P0)?($P0[$k]??time()):0;}if($PN)$meta['prvne']=$PN;else unset($meta['prvne']);}
   if($auto)aktivita_zmer($meta,$typ,$html,$body,$final?:$url);
   unset($meta['err'],$meta['chyb']);$meta['etag']=$resp['etag']??null;$meta['lastmod']=$resp['last-modified']??null;
   wr($xf,$body);wr($mf,json_encode($meta));
@@ -239,11 +241,12 @@ function web_na_rss($html,$base,&$meta){$L=web_odkazy($html,$base);if(count($L)<
   foreach($V as $h=>$v)if($v['ts']>$now-KEEP_HOURS*3600)$s.='<item><title>'.x($v['t']).'</title><link>'.x($h).'</link><description>'.x($v['d']).'</description><pubDate>'.gmdate(DATE_RSS,$v['ts']).'</pubDate></item>';
   return $s.'</channel></rss>';}
 /* obnoví zdroje, kterým uplynul interval – nejvýš $budget sekund (pomalé zdroje dojdou příště) */
-function refresh_stale($budget=15){global $REG,$DATA;$t0=microtime(true);$n=0;
+function refresh_stale($budget=15,$faze='vse'){global $REG,$DATA;$t0=microtime(true);$n=0;
   /* zavedené zdroje podle toho, jak moc jsou po termínu; ještě nenačtené (nové v seznamu) dostanou zbytek času, aby nebrzdily zprávy */
   $age=[];$nove=[];foreach($REG as $id=>$r){$m=json_decode((string)rd("$DATA/feedcache/$id.meta.php"),true)?:[];if(empty($m['fetched'])||($r['typ']??'')==='auto'&&($m['hv']??0)!==HLEDANI_VERZE){$nove[]=$id;continue;}
     $p=(time()-$m['fetched'])/max(1,zdroj_every($id,$m)*60);if($p>=1)$age[$id]=-$p;}asort($age);shuffle($nove);
-  foreach([[array_keys($age),$nove?0.4:1],[$nove,1],[array_keys($age),1]] as [$ids,$dil])foreach($ids as $id){if(microtime(true)-$t0>$budget*$dil)break;$o=fetch_one($id);if(($o['status']??'')==='new'||($o['status']??'')==='unchanged')$n++;}return $n;}
+  $poradi=$faze==='zavedene'?[[array_keys($age),1]]:($faze==='nove'?[[$nove,1]]:[[array_keys($age),$nove?0.4:1],[$nove,1],[array_keys($age),1]]);
+  foreach($poradi as [$ids,$dil])foreach($ids as $id){if(microtime(true)-$t0>$budget*$dil)break;$o=fetch_one($id);if(($o['status']??'')==='new'||($o['status']??'')==='unchanged')$n++;}return $n;}
 
 /* ---------- rozbor RSS / Atom / RDF ---------- */
 function clean_text($s,$max=320){$s=html_entity_decode(strip_tags(html_entity_decode((string)$s,ENT_QUOTES|ENT_HTML5,'UTF-8')),ENT_QUOTES|ENT_HTML5,'UTF-8'); /* některé zdroje kódují entity dvakrát */$s=trim(preg_replace('/\s+/u',' ',$s));
@@ -260,6 +263,8 @@ function parse_items($xml){
         if($href&&($rel===''||$rel==='alternate')){$link=$href;break;}if(!$href&&trim($c->textContent)){$link=trim($c->textContent);break;}}}
     if(!$link&&($g=child($n,['guid']))&&preg_match('#^https?://#',trim($g->textContent)))$link=trim($g->textContent);
     $ds=child($n,['pubDate','published','updated','date']);$ts=$ds?strtotime(trim($ds->textContent)):false;
+    /* „16. 12. 2026 Indexy cen…“: datum vydání patří k času zprávy, ne do titulku */
+    if(preg_match('/^(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)\s+(\S.{5,})$/u',$title,$m)&&checkdate((int)$m[2],(int)$m[1],(int)$m[3])){$title=$m[4];if(!$ts)$ts=mktime(9,0,0,(int)$m[2],(int)$m[1],(int)$m[3]);}
     $de=child($n,['description','summary','encoded','content']);
     $out[]=['title'=>$title,'link'=>$link,'desc'=>$de?clean_text($de->textContent):'','ts'=>$ts?:null];
   }
@@ -278,12 +283,12 @@ function kw_hit($text,$list){$t=mb_strtolower($text,'UTF-8');foreach($list as $k
 function build_channels($refreshBudget=15){
   global $REG,$CHANNELS,$KW,$DATA;
   $lock=fopen("$DATA/channels/.lock",'c');if(!flock($lock,LOCK_EX|LOCK_NB)){return false;} /* právě staví jiný požadavek */
-  @set_time_limit(120);ignore_user_abort(true);
-  $refreshed=$refreshBudget>0?refresh_stale($refreshBudget):0;
+  @set_time_limit(60);ignore_user_abort(true);
+  $t0=microtime(true);$refreshed=$refreshBudget>0?refresh_stale(min($refreshBudget,18),'zavedene'):0;
   $now=time();$min=$now-KEEP_HOURS*3600;$items=[];$srcStat=[];
   foreach($REG as $id=>$r){$xml=rd("$DATA/feedcache/$id.xml.php");$meta=json_decode((string)rd("$DATA/feedcache/$id.meta.php"),true)?:[];
     $stav=zdroj_stav($id,$meta);$L=$stav[0]==='spi'?[]:parse_items($xml);$cnt=0;
-    foreach($L as $it){$ts=$it['ts']??$meta['fetched']??$now;if($ts<$min||$ts>$now+3600)continue;$it['ts']=min($ts,$now);$it['src']=$id;$it['tok']=norm_tokens($it['title']);$items[]=$it;$cnt++;}
+    foreach($L as $it){$ts=$it['ts']??($meta['prvne'][md5($it['title'].$it['link'])]??$meta['fetched']??$now);if($ts<$min||$ts>$now+3600)continue;$it['ts']=min($ts,$now);$it['src']=$id;$it['tok']=norm_tokens($it['title']);$items[]=$it;$cnt++;}
     $srcStat[$id]=['items'=>$cnt,'fetched'=>$meta['fetched']??null,'err'=>$meta['err']??null]+(($r['typ']??'')==='auto'?['stav'=>$stav[0],'novinka'=>$stav[1]]:[]);}
   usort($items,function($a,$b){return $b['ts']<=>$a['ts'];});
   /* shluky: stejný jazyk, sdílí ≥3 kmeny a Jaccard ≥ 0,45 */
@@ -315,6 +320,8 @@ function build_channels($refreshBudget=15){
     foreach($sel as $c)foreach($c['srcs'] as $s)$out[$k]['srcs'][$s]=1;$out[$k]['srcs']=array_keys($out[$k]['srcs']);
     wr("$DATA/channels/$k.xml.php",channel_xml($k,$ch,$sel,$pubs,$urad));}
   wr("$DATA/channels/index.json.php",json_encode(['built'=>$now,'refreshed'=>$refreshed,'items'=>count($items),'clusters'=>count($cl),'channels'=>$out,'sources'=>$srcStat],JSON_UNESCAPED_UNICODE));
+  /* kanály jsou hotové; teprve teď dočítáme nové zdroje – kdyby hosting běh ukončil, nic se neztratí */
+  if($refreshBudget>18)refresh_stale($refreshBudget-(microtime(true)-$t0),'nove');
   flock($lock,LOCK_UN);return true;
 }
 function channel_xml($k,$ch,$sel,$pubs,$urad){global $REG;$b=base_url();
@@ -341,7 +348,7 @@ $NTV_LATE=false;
 function channels_index_fast(){global $DATA,$NTV_LATE;$j=json_decode((string)rd("$DATA/channels/index.json.php"),true);
   if(!$j)return channels_index(CHANNEL_TTL,8);
   $ceka=0;foreach($j['sources']??[] as $q)if(empty($q['fetched']))$ceka++;   /* dokud čekají nové zdroje, přestavujeme častěji */
-  if(time()-($j['built']??0)>($ceka?120:CHANNEL_TTL))$NTV_LATE=$ceka?50:25;return $j;}
+  if(time()-($j['built']??0)>($ceka?120:CHANNEL_TTL))$NTV_LATE=$ceka?40:18;return $j;}
 function finish_and_rebuild(){global $NTV_LATE;if(!$NTV_LATE)return;
   if(function_exists('fastcgi_finish_request'))fastcgi_finish_request();elseif(function_exists('litespeed_finish_request'))litespeed_finish_request();else{@ob_end_flush();flush();}
   ignore_user_abort(true);build_channels((int)$NTV_LATE);}   /* návštěvník už odpověď má; dokud čekají nové zdroje, načítáme déle */
