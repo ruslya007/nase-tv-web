@@ -1,0 +1,69 @@
+{
+  "jmeno": "Sindre",
+  "hlava": {
+    "stred": [
+      287,
+      164
+    ],
+    "polomer": [
+      104,
+      138
+    ]
+  },
+  "oci": [
+    {
+      "vnejsi": [
+        245,
+        149
+      ],
+      "vnitrni": [
+        273,
+        150
+      ],
+      "horni": 8,
+      "dolni": 6,
+      "duhovka": [
+        257,
+        148,
+        8
+      ]
+    },
+    {
+      "vnejsi": [
+        330,
+        148
+      ],
+      "vnitrni": [
+        300,
+        149
+      ],
+      "horni": 8,
+      "dolni": 6,
+      "duhovka": [
+        314,
+        147,
+        8
+      ]
+    }
+  ],
+  "usta": [
+    289,
+    233
+  ],
+  "krivka": [
+    28,
+    0,
+    0,
+    -5
+  ],
+  "styl": {
+    "hlava": 0.72,
+    "kyvani": 0.6,
+    "dech": 1,
+    "seed": 41,
+    "duraz": 0.2,
+    "pohled": 1,
+    "usmev": 0.42
+  },
+  "meritko": 0.9
+}

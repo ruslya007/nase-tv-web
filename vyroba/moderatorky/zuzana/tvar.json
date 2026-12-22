@@ -1,0 +1,69 @@
+{
+  "jmeno": "Zuzana",
+  "hlava": {
+    "stred": [
+      291,
+      225
+    ],
+    "polomer": [
+      100,
+      142
+    ]
+  },
+  "oci": [
+    {
+      "vnejsi": [
+        238,
+        236
+      ],
+      "vnitrni": [
+        271,
+        243
+      ],
+      "horni": 7,
+      "dolni": 6,
+      "duhovka": [
+        252,
+        238,
+        7
+      ]
+    },
+    {
+      "vnejsi": [
+        343,
+        243
+      ],
+      "vnitrni": [
+        307,
+        247
+      ],
+      "horni": 7,
+      "dolni": 6,
+      "duhovka": [
+        323,
+        244,
+        7
+      ]
+    }
+  ],
+  "usta": [
+    284,
+    305
+  ],
+  "krivka": [
+    28,
+    0,
+    0,
+    -4
+  ],
+  "styl": {
+    "hlava": 0.72,
+    "kyvani": 0.6,
+    "dech": 1,
+    "seed": 42,
+    "duraz": 0.2,
+    "pohled": 1,
+    "usmev": 0.6
+  },
+  "meritko": 0.9
+}
