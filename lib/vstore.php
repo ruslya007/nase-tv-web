@@ -20,7 +20,7 @@ function vs_sig($id, $act) { return substr(hash_hmac('sha256', "$act|$id", vs_se
 
 /* nastavení autopilota (mění se ve studiu) */
 function vs_config() { global $VS; $c = vs_json("$VS/config.json.php", []);
-  return $c + ['enabled' => true, 'every_h' => 2, 'email' => '', 'per_run' => 14, 'last_run' => 0, 'last' => null]; }
+  return $c + ['enabled' => true, 'every_h' => 2, 'email' => '', 'per_run' => 14, 'last_run' => 0, 'last' => null, 'prepis' => 'auto']; }
 function vs_config_save($c) { global $VS; vs_put("$VS/config.json.php", $c); }
 
 /* všechny zápisy do indexu a čekárny pod jedním zámkem */
@@ -70,7 +70,9 @@ function vs_item($x, $old = null) {
   return [$id, ['id' => $id, 'ts' => $old['ts'] ?? vs_ts($x['ts'] ?? null), 'c' => in_array($x['c'] ?? '', $C, true) ? $x['c'] : 'ostatni',
     'p' => vs_slug($x['p'] ?? 'info', 16) ?: 'info', 't' => vs_slug($x['t'] ?? 'neutral', 16) ?: 'neutral', 'title' => $title, 'text' => $text,
     'src' => vs_clean($x['src'] ?? '', 300), 'url' => (preg_match('~^https?://[^\s"<>]+$~i', (string)($x['url'] ?? '')) ? mb_substr((string)$x['url'], 0, 500) : ($old['url'] ?? '')), 'host' => $host, 'brk' => !empty($x['brk']), 'mt' => vs_clean($x['mt'] ?? '', 40),
-    'auto' => !empty($x['auto']), 'reg' => vs_slug($x['reg'] ?? '', 4), 'audio' => $old['audio'] ?? null, 'tr' => $old['tr'] ?? new stdClass()]];
+    'auto' => !empty($x['auto']), 'reg' => vs_slug($x['reg'] ?? '', 4), 'audio' => $old['audio'] ?? null, 'tr' => $old['tr'] ?? new stdClass()]
+    /* 2.71: zpráva z cizího zdroje čeká na přepis vlastními slovy (lib/prepis.php) */
+    + (!empty($x['prepis']) ? ['prepis' => $x['prepis']] : [])];
 }
 function vs_base() { $s = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' ? 'https' : 'http';
   return $s . '://' . ($_SERVER['HTTP_HOST'] ?? 'freecztv.online'); }

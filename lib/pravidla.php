@@ -52,6 +52,7 @@ function pr_defaults() {
       'liberecko' => ['n' => 'Liberecký kraj', 'pocet' => 4, 'rub' => 'region', 'reg' => 'LBK'],
       'svet' => ['n' => 'Ze světa', 'pocet' => 2, 'rub' => 'zahranici'],
       'pocasi' => ['n' => 'Počasí a varování', 'pocet' => 2, 'rub' => 'pocasi'], 'zdravi' => ['n' => 'Zdraví', 'pocet' => 2, 'rub' => 'zdravi'],
+      'urady' => ['n' => 'Úřady a ministerstva', 'pocet' => 3, 'rub' => 'domaci'], 'firmy' => ['n' => 'Firmy a technologie (jen přepsané)', 'pocet' => 2, 'rub' => 'ekonomika'],
       'ekonomika' => ['n' => 'Ekonomika a trhy', 'pocet' => 2, 'rub' => 'ekonomika'], 'sport' => ['n' => 'Sport', 'pocet' => 2, 'rub' => 'sport'],
       'kultura' => ['n' => 'Kultura a umění', 'pocet' => 2, 'rub' => 'kultura'], 'film' => ['n' => 'Film a kino', 'pocet' => 2, 'rub' => 'film'], 'show' => ['n' => 'Show-byznys a hudba', 'pocet' => 2, 'rub' => 'show'],
       'kraj-pha' => ['n' => 'Praha', 'pocet' => 2, 'rub' => 'region', 'reg' => 'PHA'], 'kraj-jhc' => ['n' => 'Jihočeský kraj', 'pocet' => 2, 'rub' => 'region', 'reg' => 'JHC'],

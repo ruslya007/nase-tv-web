@@ -1,0 +1,19 @@
+{
+ "popis": "Úřady, kraje, obce a firmy. Nový zdroj = nový záznam, program se nemění. typ: rss (RSS/Atom) nebo web (stránka se seznamem aktualit bez RSS; nové odkazy pozná program sám). cat: urady | firmy. on: false = vypnuto. Firemní zprávy jdou do vysílání jen přepsané vlastními slovy a s uvedením firmy.",
+ "zdroje": [
+  {"id": "mzd", "name": "Ministerstvo zdravotnictví", "pub": "Ministerstvo zdravotnictví ČR", "url": "https://mzd.gov.cz/feed", "cat": "urady", "lang": "cs", "every": 60},
+  {"id": "mzp", "name": "Ministerstvo životního prostředí", "pub": "Ministerstvo životního prostředí ČR", "url": "https://mzp.gov.cz/cz/rss.xml", "cat": "urady", "lang": "cs", "every": 60},
+  {"id": "csu", "name": "Český statistický úřad", "pub": "Český statistický úřad", "url": "https://csu.gov.cz/rss/produkty?kodVlastnostiVystupu=RI&jazyk=CS", "cat": "urady", "lang": "cs", "every": 60},
+  {"id": "csu-tz", "name": "Český statistický úřad – tiskové zprávy", "pub": "Český statistický úřad", "url": "https://csu.gov.cz/rss/produkty?kodVlastnostiVystupu=TZ&jazyk=CS", "cat": "urady", "lang": "cs", "every": 60},
+  {"id": "upcr", "name": "Úřad práce ČR", "pub": "Úřad práce ČR", "url": "https://up.gov.cz/feed/aktuality", "cat": "urady", "lang": "cs", "every": 60},
+  {"id": "kraj-lbc", "name": "Liberecký kraj – krajský úřad", "pub": "Liberecký kraj", "url": "https://www.kraj-lbc.cz/aktuality", "typ": "web", "cat": "urady", "region": "Liberecký kraj", "lang": "cs", "every": 60},
+  {"id": "skoda-auto", "name": "Škoda Auto (tisková zpráva)", "pub": "Škoda Auto", "url": "https://www.skoda-storyboard.com/cs/tiskove-zpravy-archiv/feed/", "cat": "firmy", "lang": "cs", "every": 120},
+  {"id": "bmw", "name": "BMW Group (tisková zpráva)", "pub": "BMW", "url": "https://www.press.bmwgroup.com/global/rss/topic/803", "cat": "firmy", "lang": "en", "every": 180},
+  {"id": "nestle", "name": "Nestlé (tisková zpráva)", "pub": "Nestlé", "url": "https://www.nestle.com/press-release-rss.xml", "cat": "firmy", "lang": "en", "every": 180},
+  {"id": "openai", "name": "OpenAI (firemní zpráva)", "pub": "OpenAI", "url": "https://openai.com/news/rss.xml", "cat": "firmy", "lang": "en", "every": 120},
+  {"id": "deepmind", "name": "Google DeepMind (firemní zpráva)", "pub": "DeepMind", "url": "https://deepmind.google/blog/rss.xml", "cat": "firmy", "lang": "en", "every": 120},
+  {"id": "nvidia", "name": "NVIDIA (firemní zpráva)", "pub": "NVIDIA", "url": "https://blogs.nvidia.com/feed/", "cat": "firmy", "lang": "en", "every": 120},
+  {"id": "mistral", "name": "Mistral AI (firemní zpráva)", "pub": "Mistral", "url": "https://mistral.ai/news/rss", "cat": "firmy", "lang": "en", "every": 180},
+  {"id": "microsoft-ai", "name": "Microsoft (firemní zpráva)", "pub": "Microsoft", "url": "https://news.microsoft.com/source/topics/ai/feed/", "cat": "firmy", "lang": "en", "every": 180}
+ ]
+}
