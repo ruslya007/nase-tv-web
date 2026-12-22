@@ -9,8 +9,8 @@ const CHANNEL_TTL=600;     /* jak často se kanály přestavují (s) */
 const KEEP_HOURS=48;       /* jak staré zprávy kanály obsahují */
 $BLOCKED=['rt.com','sputniknews','sputnikglobe','ria.ru','iz.ru','rg.ru','voice-of-europe','voiceofeurope'];
 $REG=is_file(__DIR__.'/registry.local.php')?require __DIR__.'/registry.local.php':require __DIR__.'/registry.php';
-/* 2.71: úřady, kraje, obce a firmy jako data (lib/zdroje-uredni.json) */
-foreach((json_decode((string)@file_get_contents(__DIR__.'/zdroje-uredni.json'),true)['zdroje']??[]) as $z){
+/* 2.71: úřady, kraje, obce a firmy jako data (lib/zdroje-uredni.json, lib/zdroje-kraje.json) */
+foreach(['zdroje-uredni','zdroje-kraje'] as $zf)foreach((json_decode((string)@file_get_contents(__DIR__."/$zf.json"),true)['zdroje']??[]) as $z){
   if(isset($z['on'])&&!$z['on']||isset($REG[$z['id']??''])||!preg_match('/^[a-z0-9-]{2,30}$/',(string)($z['id']??''))||!preg_match('~^https://~',(string)($z['url']??'')))continue;
   $REG[$z['id']]=$z+['pub'=>$z['name'],'region'=>'ČR','trust'=>$z['cat']==='firmy'?1:3,'owner'=>$z['cat']==='firmy'?'firma – vlastní sdělení':'úřad / instituce','every'=>60,'typ'=>'rss'];}
 $DATA=__DIR__.'/../data';
@@ -38,18 +38,19 @@ $CHANNELS=[
  'domov'=>['g'=>'Zprávy','n'=>'Z domova','d'=>'Zprávy z Česka z nezávislých a soukromých médií.','cats'=>['zpravy-cr'],'langs'=>['cs']],
  'liberecko'=>['g'=>'Zprávy','n'=>'Liberecký kraj','d'=>'Liberec, Jablonec, Českolipsko, Semilsko a Jizerské hory.','regions'=>['Liberecký kraj','Liberec'],'kw'=>'region','langs'=>['cs']],
  'svet'=>['g'=>'Zprávy','n'=>'Ze světa','d'=>'Zahraniční zpravodajství v původním jazyce zdroje.','cats'=>['svet']],
- 'kraj-pha'=>['g'=>'Kraje','n'=>'Hlavní město Praha','d'=>'Zprávy z kraje.','regions'=>['Hlavní město Praha'],'langs'=>['cs']],
- 'kraj-jhc'=>['g'=>'Kraje','n'=>'Jihočeský kraj','d'=>'Zprávy z kraje.','regions'=>['Jihočeský kraj'],'langs'=>['cs']],
- 'kraj-plk'=>['g'=>'Kraje','n'=>'Plzeňský kraj','d'=>'Zprávy z kraje.','regions'=>['Plzeňský kraj'],'langs'=>['cs']],
- 'kraj-kvk'=>['g'=>'Kraje','n'=>'Karlovarský kraj','d'=>'Zprávy z kraje.','regions'=>['Karlovarský kraj'],'langs'=>['cs']],
- 'kraj-ulk'=>['g'=>'Kraje','n'=>'Ústecký kraj','d'=>'Zprávy z kraje.','regions'=>['Ústecký kraj'],'langs'=>['cs']],
- 'kraj-hkk'=>['g'=>'Kraje','n'=>'Královéhradecký kraj','d'=>'Zprávy z kraje.','regions'=>['Královéhradecký kraj'],'langs'=>['cs']],
- 'kraj-pak'=>['g'=>'Kraje','n'=>'Pardubický kraj','d'=>'Zprávy z kraje.','regions'=>['Pardubický kraj'],'langs'=>['cs']],
- 'kraj-vys'=>['g'=>'Kraje','n'=>'Kraj Vysočina','d'=>'Zprávy z kraje.','regions'=>['Kraj Vysočina'],'langs'=>['cs']],
- 'kraj-jhm'=>['g'=>'Kraje','n'=>'Jihomoravský kraj','d'=>'Zprávy z kraje.','regions'=>['Jihomoravský kraj'],'langs'=>['cs']],
- 'kraj-olk'=>['g'=>'Kraje','n'=>'Olomoucký kraj','d'=>'Zprávy z kraje.','regions'=>['Olomoucký kraj'],'langs'=>['cs']],
- 'kraj-msk'=>['g'=>'Kraje','n'=>'Moravskoslezský kraj','d'=>'Zprávy z kraje.','regions'=>['Moravskoslezský kraj'],'langs'=>['cs']],
- 'kraj-zlk'=>['g'=>'Kraje','n'=>'Zlínský kraj','d'=>'Zprávy z kraje.','regions'=>['Zlínský kraj'],'langs'=>['cs']],
+ 'kraj-pha'=>['g'=>'Kraje','n'=>'Hlavní město Praha','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Hlavní město Praha'],'langs'=>['cs']],
+ 'kraj-stc'=>['g'=>'Kraje','n'=>'Středočeský kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Středočeský kraj'],'langs'=>['cs']],
+ 'kraj-jhc'=>['g'=>'Kraje','n'=>'Jihočeský kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Jihočeský kraj'],'langs'=>['cs']],
+ 'kraj-plk'=>['g'=>'Kraje','n'=>'Plzeňský kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Plzeňský kraj'],'langs'=>['cs']],
+ 'kraj-kvk'=>['g'=>'Kraje','n'=>'Karlovarský kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Karlovarský kraj'],'langs'=>['cs']],
+ 'kraj-ulk'=>['g'=>'Kraje','n'=>'Ústecký kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Ústecký kraj'],'langs'=>['cs']],
+ 'kraj-hkk'=>['g'=>'Kraje','n'=>'Královéhradecký kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Královéhradecký kraj'],'langs'=>['cs']],
+ 'kraj-pak'=>['g'=>'Kraje','n'=>'Pardubický kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Pardubický kraj'],'langs'=>['cs']],
+ 'kraj-vys'=>['g'=>'Kraje','n'=>'Kraj Vysočina','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Kraj Vysočina'],'langs'=>['cs']],
+ 'kraj-jhm'=>['g'=>'Kraje','n'=>'Jihomoravský kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Jihomoravský kraj'],'langs'=>['cs']],
+ 'kraj-olk'=>['g'=>'Kraje','n'=>'Olomoucký kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Olomoucký kraj'],'langs'=>['cs']],
+ 'kraj-msk'=>['g'=>'Kraje','n'=>'Moravskoslezský kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Moravskoslezský kraj'],'langs'=>['cs']],
+ 'kraj-zlk'=>['g'=>'Kraje','n'=>'Zlínský kraj','d'=>'Krajský úřad, města, regionální média a místní výrobci.','regions'=>['Zlínský kraj'],'langs'=>['cs']],
  'britanie'=>['g'=>'Evropa','n'=>'Velká Británie','d'=>'Britská média včetně veřejnoprávní BBC.','regions'=>['Velká Británie']],
  'nemecko'=>['g'=>'Evropa','n'=>'Německo','d'=>'Německá média (Deutsche Welle, Der Spiegel).','regions'=>['Německo']],
  'francie'=>['g'=>'Evropa','n'=>'Francie','d'=>'Francouzská média (France 24).','regions'=>['Francie']],
@@ -65,7 +66,8 @@ $CHANNELS=[
  'ekonomika'=>['g'=>'Témata','n'=>'Ekonomika a trhy','d'=>'Ekonomika, trhy, ceny a firmy.','cats'=>['ekonomika'],'kw'=>'ekonomika'],
  'zdravi'=>['g'=>'Témata','n'=>'Zdraví','d'=>'Zdravotnictví, léky a prevence.','cats'=>['zdravi'],'kw'=>'zdravi'],
  'pocasi'=>['g'=>'Témata','n'=>'Počasí a varování','d'=>'Výstrahy, počasí a doprava v zimě.','cats'=>['pocasi'],'kw'=>'pocasi','langs'=>['cs']],
- 'urady'=>['g'=>'Témata','n'=>'Úřady a ministerstva','d'=>'Zprávy přímo z webů ministerstev, úřadů, krajů a obcí.','cats'=>['urady'],'langs'=>['cs']],
+ 'urady'=>['g'=>'Témata','n'=>'Úřady a ministerstva','d'=>'Zprávy přímo z webů ministerstev a celostátních úřadů. Kraje a obce mají své krajské kanály.','cats'=>['urady'],'jen_cr'=>1,'langs'=>['cs']],
+ 'samosprava'=>['g'=>'Témata','n'=>'Kraje, města a obce','d'=>'Zprávy přímo z webů krajských úřadů a radnic z celého Česka.','cats'=>['urady'],'jen_kraje'=>1,'langs'=>['cs']],
  'firmy'=>['g'=>'Témata','n'=>'Firmy a technologie','d'=>'Tiskové zprávy firem – vlastní sdělení firem, ne nezávislé zpravodajství.','cats'=>['firmy']],
  'sport'=>['g'=>'Sport','n'=>'Sport – vše','d'=>'Všechny sporty, doma i ve světě.','cats'=>['sport'],'kw'=>'sport'],
  'hokej'=>['g'=>'Sport','n'=>'Hokej','d'=>'Extraliga, NHL, reprezentace.','srcs'=>['hokej-cz','ceskenoviny-hokej','nhl'],'kw'=>'hokej'],
@@ -95,15 +97,22 @@ function base_url(){$s=(!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off')||(
 function fetch_one($id,$force=false){
   global $REG,$BLOCKED,$DATA;$dir="$DATA/feedcache";
   if(!isset($REG[$id]))return ['ok'=>false,'id'=>$id,'error'=>'zdroj není v registru povolených kanálů'];
-  $url=$REG[$id]['url'];$every=$REG[$id]['every'];
+  $url=$REG[$id]['url'];
   if(blocked($url,$BLOCKED))return ['ok'=>false,'id'=>$id,'error'=>'zakázané médium'];
   $mf="$dir/$id.meta.php"; $xf="$dir/$id.xml.php";
   $meta=json_decode((string)rd($mf),true)?:[];
-  $age=isset($meta['fetched'])?time()-$meta['fetched']:PHP_INT_MAX;
+  $age=isset($meta['fetched'])?time()-$meta['fetched']:PHP_INT_MAX;$typ=$REG[$id]['typ']??'rss';$every=zdroj_every($id,$meta);
   if(!$force&&is_file($xf)&&$age<$every*60)
     return ['ok'=>true,'id'=>$id,'status'=>'cache','http'=>$meta['http']??200,'fetched'=>gmdate('c',$meta['fetched']),'lastModified'=>$meta['lastmod']??null,'xml'=>rd($xf)];
   if(!$force&&!is_file($xf)&&!empty($meta['err'])&&$age<max(10,$every)*60)
     return ['ok'=>false,'id'=>$id,'http'=>$meta['http']??0,'error'=>$meta['err'].' (další pokus za '.ceil((max(10,$every)*60-$age)/60).' min)'];
+  if($typ!=='rss'){$chyba='';
+    if($typ==='auto'){$N=$meta['nalezeno']??null;
+      if(!$N||(!empty($meta['err'])&&time()-$N['kdy']>86400)){$N=najdi_aktuality($url,(string)($REG[$id]['klic']??''),$chyba);if($N){if(($meta['nalezeno']['url']??'')!==$N['url'])unset($meta['videno'],$meta['etag'],$meta['lastmod']);$meta['nalezeno']=$N;}}
+      if($N){$url=$N['url'];$typ=$N['typ'];}}
+    if($chyba===''&&!robots_ok($url))$chyba='web automatické čtení zakazuje (robots.txt)';
+    if($chyba===''&&blocked($url,$BLOCKED))$chyba='zakázané médium';
+    if($chyba!==''){$meta['fetched']=time();$meta['http']=0;$meta['err']=$chyba;wr($mf,json_encode($meta));return ['ok'=>false,'id'=>$id,'http'=>0,'error'=>$chyba];}}
   $h=['User-Agent: NaseTV-FeedBot/1.0 (nezavisly verejny portal; kontakt pres web)','Accept: application/rss+xml, application/atom+xml, application/xml;q=0.9, text/xml;q=0.8, */*;q=0.5'];
   if(is_file($xf)){if(!empty($meta['etag']))$h[]='If-None-Match: '.$meta['etag'];if(!empty($meta['lastmod']))$h[]='If-Modified-Since: '.$meta['lastmod'];}
   $resp=[];$c=curl_init($url);
@@ -120,23 +129,87 @@ function fetch_one($id,$force=false){
     $o=['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];
     if(is_file($xf)){$o['ok']=true;$o['status']='cache';$o['stale']=true;$o['xml']=rd($xf);$o['lastModified']=$meta['lastmod']??null;}
     return $o;}
-  if(($REG[$id]['typ']??'rss')==='web'){$body=web_na_rss($body,$final?:$url,$meta);if($body===''){$meta['err']='na stránce není seznam aktualit';wr($mf,json_encode($meta));return ['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];}}
+  $auto=($REG[$id]['typ']??'')==='auto';$html=$body;
+  if($typ==='web'){$body=web_na_rss($body,$final?:$url,$meta);if($body===''){$meta['err']='na stránce není seznam aktualit';wr($mf,json_encode($meta));return ['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];}}
   if(!preg_match('/<([a-z0-9]+:)?(rss|feed|RDF|alert)[\s>]/i',substr($body,0,4000))){$meta['err']='odpověď není RSS/Atom';wr($mf,json_encode($meta));return ['ok'=>false,'id'=>$id,'http'=>$code,'error'=>$meta['err']];}
+  if($auto)aktivita_zmer($meta,$typ,$html,$body,$final?:$url);
   unset($meta['err']);$meta['etag']=$resp['etag']??null;$meta['lastmod']=$resp['last-modified']??null;
   wr($xf,$body);wr($mf,json_encode($meta));
   return ['ok'=>true,'id'=>$id,'status'=>'new','http'=>$code,'fetched'=>gmdate('c'),'lastModified'=>$meta['lastmod'],'xml'=>$body];
 }
+/* 2.72 AKTIVITA WEBU: datum poslední novinky z RSS, ze stránky, nebo z nejnovějších článků. Kdo se neobnovuje, spí. */
+function aktivita_pravidla(){static $P;return $P??($P=(json_decode((string)@file_get_contents(__DIR__.'/prevzeti.json'),true)['aktivita']??[])+['firma'=>['max_dni'=>90,'min_za_rok'=>3],'urad'=>['max_dni'=>60,'min_za_rok'=>3],'spici_za_dni'=>7]);}
+/* všechna data uvedená na stránce (den = nejvýš dnešek; budoucí akce, „dnes je…“ a „aktualizováno“ se nepočítají), od nejnovějšího */
+function web_data($html,$jenClanek=false){$h=(string)$html;$D=[];$now=time();$d=function($r,$m,$dd)use(&$D,$now){$r=(int)$r;$m=(int)$m;$dd=(int)$dd;if($m>12&&$dd<=12)[$m,$dd]=[$dd,$m];if(!checkdate($m,$dd,$r))return;$t=gmmktime(12,0,0,$m,$dd,$r);if($t<=$now+43200&&$t>$now-6*365*86400)$D[$t]=1;};
+  if(preg_match_all('~(?:"datePublished"\s*:\s*"|article:published_time"\s+content="|datetime=["\'])(20\d\d)-(\d\d)-(\d\d)~i',$h,$M,PREG_SET_ORDER))foreach($M as $m)$d($m[1],$m[2],$m[3]);
+  if($jenClanek&&$D){krsort($D);return array_keys($D);}
+  $t=preg_replace('~<(script|style|noscript)\b.*?</\1>~is',' ',$h);$t=html_entity_decode(preg_replace('~<[^>]+>~',' ',$t),ENT_QUOTES|ENT_HTML5,'UTF-8');if(!preg_match('//u',$t))$t=mb_convert_encoding($t,'UTF-8','Windows-1250');$t=preg_replace('/[\s\x{00a0}]+/u',' ',mb_strtolower($t,'UTF-8'));
+  $t=preg_replace('/(dnes je|dnes|aktualizováno|aktualizace|poslední změna|platn\S* od|ke dni|today is|last updated?)[^0-9]{0,25}\d{1,2}[.\/ ]+ ?(\d{1,2}|\p{L}+)[.\/ ]+ ?20\d\d/u',' ',$t);$t=preg_replace('/\d{1,2}\. ?(\d{1,2}\.|\p{L}+) ?20\d\d(?=.{0,20}(svátek|jmeniny))/u',' ',$t);
+  if(preg_match_all('~(?<![\d.])(\d{1,2})\s?[./]\s?(\d{1,2})\s?[./]\s?(20\d\d)(?!\d)~u',$t,$M,PREG_SET_ORDER))foreach($M as $m)$d($m[3],$m[2],$m[1]);
+  if(preg_match_all('~(?<!\d)(20\d\d)[/-](\d{1,2})[/-](\d{1,2})(?!\d)~u',$t,$M,PREG_SET_ORDER))foreach($M as $m)$d($m[1],$m[2],$m[3]);
+  $K=['led'=>1,'úno'=>2,'bře'=>3,'dub'=>4,'kvě'=>5,'čer'=>6,'čvn'=>6,'čvc'=>7,'srp'=>8,'zář'=>9,'říj'=>10,'lis'=>11,'pro'=>12,'jan'=>1,'feb'=>2,'mar'=>3,'apr'=>4,'may'=>5,'jun'=>6,'jul'=>7,'aug'=>8,'sep'=>9,'oct'=>10,'nov'=>11,'dec'=>12];
+  $J='(led(?:en|na)?|únor[a]?|úno|březen|března|bře|duben|dubna|dub|květen|května|kvě|červen(?:ec|ce)?|června|července|čvn|čvc|srpen|srpna|srp|září|zář|říjen|října|říj|listopadu?|lis|prosinec|prosince|pro|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+  $mes=function($s)use($K){return strpos($s,'červen')===0&&strpos($s,'červenc')!==0&&$s!=='červenec'?6:(strpos($s,'červenc')===0||$s==='červenec'?7:($K[mb_substr($s,0,3)]??0));};
+  if(preg_match_all("~(?<!\\d)(\\d{1,2})\\.? $J\\.?,? (20\\d\\d)~u",$t,$M,PREG_SET_ORDER))foreach($M as $m)$d($m[3],$mes($m[2]),$m[1]);
+  if(preg_match_all("~(?<!\\p{L})$J\\.? (\\d{1,2}),? (20\\d\\d)~u",$t,$M,PREG_SET_ORDER))foreach($M as $m)$d($m[3],$mes($m[1]),$m[2]);
+  krsort($D);return array_keys($D);}
+function aktivita_zmer(&$meta,$typ,$html,$rss,$base){$now=time();$A=$meta['akt']??[];$A['od']=$A['od']??$now;$D=[];
+  if($typ==='rss'){foreach(parse_items($rss) as $i)if($i['ts']&&$i['ts']<=$now+3600)$D[(int)$i['ts']]=1;krsort($D);$D=array_keys($D);}
+  else{$D=web_data($html);
+    /* seznam bez dat: datum si jednou týdně přečteme ve třech nejnovějších článcích */
+    if(!$D&&$now-($A['cl']??0)>7*86400){$A['cl']=$now;$n=0;foreach(web_odkazy($html,$base) as $h=>$t){if(++$n>3)break;if(!robots_ok($h))continue;$x=web_data(web_get($h),true);if($x)$D[]=$x[0];}rsort($D);if($D)$A['clanky']=1;}
+    elseif($D)unset($A['clanky']);}
+  if($D){$A['n']=max((int)$D[0],!empty($A['clanky'])?(int)($A['n']??0):0);$A['r']=count(array_filter($D,function($t)use($now){return $t>$now-365*86400;}));}elseif(empty($A['clanky']))unset($A['n'],$A['r']);
+  $meta['akt']=$A;}
+/* zivy | sleduje (web data neuvádí, čekáme na první novinku) | spi */
+function zdroj_stav($id,$meta){global $REG;$A=$meta['akt']??null;if(($REG[$id]['typ']??'')!=='auto'||!$A)return ['zivy',0];$P=aktivita_pravidla()[($REG[$id]['cat']??'')==='firmy'?'firma':'urad'];$now=time();$lim=(int)$P['max_dni']*86400;
+  $n=max((int)($A['n']??0),(int)($A['nov']??0));if(!$n)return [$now-(int)$A['od']>$lim?'spi':'sleduje',0];
+  if($now-$n>$lim)return ['spi',$n];if(isset($A['r'])&&empty($A['clanky'])&&empty($A['nov'])&&$A['r']<(int)$P['min_za_rok'])return ['spi',$n];return ['zivy',$n];}
+/* jak často zdroj číst: spící jednou týdně, nefunkční dvakrát denně */
+function zdroj_every($id,$meta){global $REG;$e=(int)$REG[$id]['every'];if(($REG[$id]['typ']??'')!=='auto')return $e;if(!empty($meta['err'])&&empty($meta['nalezeno']))return max($e,720);
+  return zdroj_stav($id,$meta)[0]==='spi'?max($e,1440*(int)(aktivita_pravidla()['spici_za_dni']??7)):$e;}
 /* stránka se seznamem aktualit bez RSS → RSS. Nové = odkaz, který tu minule nebyl; první načtení jen zapamatuje, co už tu visí. */
-function web_get($u){$c=curl_init($u);curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>true,CURLOPT_MAXREDIRS=>2,CURLOPT_TIMEOUT=>6,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_ENCODING=>'',
+function web_get($u,&$k=0,&$kam=''){$c=curl_init($u);curl_setopt_array($c,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_FOLLOWLOCATION=>true,CURLOPT_MAXREDIRS=>2,CURLOPT_TIMEOUT=>6,CURLOPT_CONNECTTIMEOUT=>4,CURLOPT_ENCODING=>'',
     CURLOPT_USERAGENT=>'NaseTV-FeedBot/1.0 (nezavisly verejny portal; kontakt pres web)',CURLOPT_PROTOCOLS=>CURLPROTO_HTTP|CURLPROTO_HTTPS,CURLOPT_REDIR_PROTOCOLS=>CURLPROTO_HTTP|CURLPROTO_HTTPS,
     CURLOPT_NOPROGRESS=>false,CURLOPT_PROGRESSFUNCTION=>function($r,$dt,$d){return $d>MAX_BYTES?1:0;}]);
-  $b=curl_exec($c);$k=curl_getinfo($c,CURLINFO_RESPONSE_CODE);curl_close($c);return $k===200?(string)$b:'';}
+  $b=curl_exec($c);$k=curl_getinfo($c,CURLINFO_RESPONSE_CODE);$kam=(string)curl_getinfo($c,CURLINFO_EFFECTIVE_URL);curl_close($c);return $k===200?(string)$b:'';}
+function web_host($u){return preg_replace('/^www\./','',strtolower((string)parse_url($u,PHP_URL_HOST)));}
+/* robots.txt: pravidla pro našeho robota, jinak pro všechny (*); vyhrává nejdelší shoda. Bez souboru je čtení dovolené, při chybě serveru ne. */
+function robots_pravidla($txt){$sk=[];$ua=[];$psal=false;foreach(preg_split('/\r\n|\r|\n/',(string)$txt) as $r){$r=trim(preg_replace('/#.*/','',$r));if(!preg_match('/^([a-z-]+)\s*:\s*(.*)$/i',$r,$m))continue;$k=strtolower($m[1]);
+    if($k==='user-agent'){if($psal){$ua=[];$psal=false;}$ua[]=strtolower($m[2]);}elseif($k==='allow'||$k==='disallow'){$psal=true;foreach($ua as $a){$sk[$a]=$sk[$a]??[];if($m[2]!=='')$sk[$a][]=[$k==='allow',$m[2]];}}}
+  foreach($sk as $a=>$p)if($a!=='*'&&strpos('nasetv-feedbot',$a)!==false)return $p;return $sk['*']??[];}
+function robots_smi($P,$cesta){$n=-1;$ok=true;foreach($P as [$smi,$vz]){$re='~^'.str_replace(['\\*','\\$'],['.*','$'],preg_quote($vz,'~')).'~';if(preg_match($re,$cesta)&&(strlen($vz)>$n||(strlen($vz)===$n&&$smi))){$n=strlen($vz);$ok=$smi;}}return $ok;}
+function robots_ok($u){global $DATA;static $R=[];$p=parse_url($u);$h=($p['scheme']??'https').'://'.($p['host']??'').(isset($p['port'])?':'.$p['port']:'');$f="$DATA/feedcache/robots-".md5($h).'.json.php';
+  if(!isset($R[$h])){$j=json_decode((string)rd($f),true);if(!$j||time()-$j['kdy']>86400){$t=web_get($h.'/robots.txt',$kod);$j=['kdy'=>time(),'web'=>$h,'p'=>$kod===200&&!preg_match('/<html/i',substr($t,0,500))?robots_pravidla($t):($kod>=500||$kod===429?[[false,'/']]:[])];wr($f,json_encode($j));}$R[$h]=$j['p'];}
+  return robots_smi($R[$h],($p['path']??'/').(isset($p['query'])?'?'.$p['query']:''));}
+/* z úvodní stránky najde RSS, nebo stránku s tiskovými zprávami či aktualitami */
+function web_kam($h,$base){$p=parse_url($base);$root=($p['scheme']??'https').'://'.($p['host']??'').(isset($p['port'])?':'.$p['port']:'');$h=trim(html_entity_decode($h,ENT_QUOTES|ENT_HTML5,'UTF-8'));
+  if($h===''||$h[0]==='#'||preg_match('~^(mailto|tel|javascript|data):~i',$h))return '';if(strpos($h,'//')===0)$h='https:'.$h;elseif($h[0]==='/')$h=$root.$h;elseif($h[0]==='?')$h=$root.($p['path']??'/').$h;elseif(!preg_match('~^https?://~i',$h))$h=$root.preg_replace('~/[^/]*$~','/',$p['path']??'/').$h;
+  return preg_replace('/#.*$/','',$h);}
+function web_rss($d,$base){if(!$d)return '';$K=[];
+  foreach($d->getElementsByTagName('link') as $l)if(stripos($l->getAttribute('rel'),'alternate')!==false&&preg_match('~(rss|atom)\+xml~i',$l->getAttribute('type')))$K[]=[$l->getAttribute('href'),$l->getAttribute('title')];
+  foreach($d->getElementsByTagName('a') as $a)if(preg_match('~\brss\b~i',$a->textContent.' '.$a->getAttribute('title')))$K[]=[$a->getAttribute('href'),$a->textContent];
+  $n=0;foreach($K as [$h,$t]){$u=web_kam($h,$base);if($u===''||web_host($u)!==web_host($base)||preg_match('~koment|comment|desk[ay]|kalend|akce|zakázk|volná~iu',$t.' '.$u))continue;if(++$n>2)break;if(!robots_ok($u))continue;
+    $I=parse_items(web_get($u));$max=0;foreach($I as $i)$max=max($max,(int)$i['ts']);if(count($I)>=2&&$max>time()-90*86400)return $u;}
+  return '';}
+function najdi_aktuality($home,$klic,&$chyba){$chyba='';if(!robots_ok($home)){$chyba='web automatické čtení zakazuje (robots.txt)';return null;}
+  $html=web_get($home,$kod,$kam);if($html===''){$chyba='úvodní stránka neodpovídá'.($kod?" (HTTP $kod)":'');return null;}$home=$kam?:$home;$d=web_dom($html);
+  $bez=function($s){return strtr(mb_strtolower($s,'UTF-8'),['á'=>'a','č'=>'c','ď'=>'d','é'=>'e','ě'=>'e','í'=>'i','ň'=>'n','ó'=>'o','ř'=>'r','š'=>'s','ť'=>'t','ú'=>'u','ů'=>'u','ý'=>'y','ž'=>'z']);};
+  if($klic!==''&&strpos($bez(clean_text($html,200000)),$klic)===false){$chyba='na adrese je jiný web (chybí „'.$klic.'“)';return null;}
+  if($u=web_rss($d,$home))return ['typ'=>'rss','url'=>$u,'kdy'=>time()];
+  $K=[];if($d)foreach($d->getElementsByTagName('a') as $a){$t=$bez(clean_text($a->textContent.' '.$a->getAttribute('title'),120));$u=web_kam($a->getAttribute('href'),$home);if($u===''||mb_strlen($t)>70||web_host($u)!==web_host($home)||preg_match('~\.(pdf|docx?)$~i',$u))continue;
+    $b=preg_match('~tiskov[ey] (zprav|servis|centr)~',$t)?6:(preg_match('~aktualit|aktualne~',$t)?5:(preg_match('~novink~',$t)?4:(preg_match('~pro media|media~',$t)?3:(preg_match('~zpravy~',$t)?2:0))));if($b&&$b>($K[$u]??0))$K[$u]=$b;}
+  arsort($K);$nej=['n'=>count(web_odkazy($html,$home)),'url'=>$home];$i=0;
+  foreach($K as $u=>$b){if(++$i>3)break;if(!robots_ok($u))continue;$h2=web_get($u,$k2,$kam2);if($h2==='')continue;$u=$kam2?:$u;if(web_host($u)!==web_host($home))continue;if($r=web_rss(web_dom($h2),$u))return ['typ'=>'rss','url'=>$r,'kdy'=>time()];
+    if(count(web_odkazy($h2,$u))>=4)return ['typ'=>'web','url'=>$u,'kdy'=>time()];}
+  if($nej['n']>=5)return ['typ'=>'web','url'=>$nej['url'],'kdy'=>time()];$chyba='na webu se nenašly aktuality';return null;}
 function web_dom($html){$d=new DOMDocument();return @$d->loadHTML('<?xml encoding="UTF-8">'.$html,LIBXML_NONET|LIBXML_NOERROR|LIBXML_NOWARNING|LIBXML_COMPACT)?$d:null;}
-function web_odkazy($html,$base){$d=web_dom($html);$o=[];if(!$d)return $o;$p=parse_url($base);$root=($p['scheme']??'https').'://'.($p['host']??'');$cesta=rtrim($p['path']??'/','/');
-  foreach($d->getElementsByTagName('a') as $a){$h=trim($a->getAttribute('href'));$t=clean_text($a->textContent,240);
-    if($h===''||$h[0]==='#'||preg_match('~^(mailto|tel|javascript):~i',$h))continue;
-    if(strpos($h,'//')===0)$h='https:'.$h;elseif($h[0]==='/')$h=$root.$h;elseif(!preg_match('~^https?://~i',$h))$h=$root.preg_replace('~/[^/]*$~','/',$p['path']??'/').$h;
-    $q=parse_url($h);if(($q['host']??'')!==($p['host']??'')||preg_match('/\.(pdf|docx?|xlsx?|zip|jpe?g|png)$/i',$q['path']??''))continue;
+function web_odkazy($html,$base){$d=web_dom($html);$o=[];if(!$d)return $o;$p=parse_url($base);$cesta=rtrim($p['path']??'/','/');
+  foreach($d->getElementsByTagName('a') as $a){$h=web_kam($a->getAttribute('href'),$base);if($h==='')continue;$n=null;foreach(['h1','h2','h3','h4','h5'] as $hh)if($n=$a->getElementsByTagName($hh)->item(0))break;
+    $t=clean_text($n?$n->textContent:$a->textContent,240);   /* titulek bez data na začátku a bez „číst více“ na konci */
+    $t=trim(preg_replace(['~^\d{1,2}\.\s*\d{1,2}\.\s*\d{4}(\s+\d{1,2}[:.]\d{2})?\s*[-–|]?\s*~u','~\s*(číst (více|dál|celé)|více( informací)?|celý článek|zobrazit( více)?|přečíst)\s*[»›→]?$~iu'],'',$t));
+    if(preg_match('~úřední desk|cookie|přístupnost|osobních údajů|mapa stránek|přeskočit|přejít na|úřední hodiny|povinně zveřej|svobodný přístup|kontakty~iu',$t))continue;
+    $q=parse_url($h);if(web_host($h)!==web_host($base)||preg_match('/\.(pdf|docx?|xlsx?|zip|jpe?g|png)$/i',$q['path']??''))continue;
     /* zpráva = delší titulek a adresa hlubší než seznam nebo s číslem */
     if(mb_strlen($t)<25||count(preg_split('/\s+/u',$t))<4)continue;$c=rtrim($q['path']??'','/');
     if($c===$cesta||(strlen($c)<=strlen($cesta)&&!preg_match('/\d/',$c)))continue;
@@ -146,15 +219,16 @@ function web_popis($html){$d=web_dom($html);if(!$d)return '';$og='';foreach($d->
   $og=clean_text($og,600);if(mb_strlen($og)>=80)return $og;
   foreach($d->getElementsByTagName('p') as $x){$t=clean_text($x->textContent,600);if(mb_strlen($t)>=80&&!preg_match('/cookie|souhlas/iu',$t))return $t;}return $og;}
 function web_na_rss($html,$base,&$meta){$L=web_odkazy($html,$base);if(count($L)<3)return '';$V=$meta['videno']??null;$prvni=!is_array($V);$V=$V?:[];$now=time();$st=0;
-  foreach($L as $h=>$t){if(isset($V[$h]))continue;$V[$h]=['ts'=>$prvni?0:$now,'t'=>$t,'d'=>''];if(!$prvni&&$st<4){$V[$h]['d']=web_popis(web_get($h));$st++;}}
+  foreach($L as $h=>$t){if(isset($V[$h]))continue;$V[$h]=['ts'=>$prvni?0:$now,'t'=>$t,'d'=>''];if(!$prvni){$stary=0;if($st<4){if(robots_ok($h)){$cl=web_get($h);$V[$h]['d']=web_popis($cl);$dd=web_data($cl,true);if($dd&&$dd[0]<$now-7*86400)$stary=$dd[0];}$st++;}
+      if($stary)$V[$h]['ts']=$stary;else $meta['akt']['nov']=$now;}}   /* starý článek, který se v seznamu jen objevil znovu, není novinka */
   uasort($V,function($a,$b){return $b['ts']<=>$a['ts'];});$V=array_slice($V,0,300,true);$meta['videno']=$V;
   $s='<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>web</title>';
   foreach($V as $h=>$v)if($v['ts']>$now-KEEP_HOURS*3600)$s.='<item><title>'.x($v['t']).'</title><link>'.x($h).'</link><description>'.x($v['d']).'</description><pubDate>'.gmdate(DATE_RSS,$v['ts']).'</pubDate></item>';
   return $s.'</channel></rss>';}
 /* obnoví zdroje, kterým uplynul interval – nejvýš $budget sekund (pomalé zdroje dojdou příště) */
 function refresh_stale($budget=15){global $REG,$DATA;$t0=microtime(true);$n=0;
-  /* nejdřív ty, které jsou nejdéle nenačtené – ať se na pomalé konce seznamu dostane řada */
-  $age=[];foreach($REG as $id=>$r){$m=json_decode((string)rd("$DATA/feedcache/$id.meta.php"),true)?:[];$age[$id]=$m['fetched']??0;}asort($age);
+  /* nejdřív ty, které jsou nejvíc po termínu – ať mají přednost agentury a na pomalé konce seznamu se také dostane řada */
+  $age=[];foreach($REG as $id=>$r){$m=json_decode((string)rd("$DATA/feedcache/$id.meta.php"),true)?:[];$age[$id]=-(time()-($m['fetched']??0))/max(1,zdroj_every($id,$m)*60);}asort($age);
   foreach(array_keys($age) as $id){if(microtime(true)-$t0>$budget)break;$o=fetch_one($id);if(($o['status']??'')==='new'||($o['status']??'')==='unchanged')$n++;}return $n;}
 
 /* ---------- rozbor RSS / Atom / RDF ---------- */
@@ -194,9 +268,9 @@ function build_channels($refreshBudget=15){
   $refreshed=$refreshBudget>0?refresh_stale($refreshBudget):0;
   $now=time();$min=$now-KEEP_HOURS*3600;$items=[];$srcStat=[];
   foreach($REG as $id=>$r){$xml=rd("$DATA/feedcache/$id.xml.php");$meta=json_decode((string)rd("$DATA/feedcache/$id.meta.php"),true)?:[];
-    $L=parse_items($xml);$cnt=0;
+    $stav=zdroj_stav($id,$meta);$L=$stav[0]==='spi'?[]:parse_items($xml);$cnt=0;
     foreach($L as $it){$ts=$it['ts']??$meta['fetched']??$now;if($ts<$min||$ts>$now+3600)continue;$it['ts']=min($ts,$now);$it['src']=$id;$it['tok']=norm_tokens($it['title']);$items[]=$it;$cnt++;}
-    $srcStat[$id]=['items'=>$cnt,'fetched'=>$meta['fetched']??null,'err'=>$meta['err']??null];}
+    $srcStat[$id]=['items'=>$cnt,'fetched'=>$meta['fetched']??null,'err'=>$meta['err']??null]+(($r['typ']??'')==='auto'?['stav'=>$stav[0],'novinka'=>$stav[1]]:[]);}
   usort($items,function($a,$b){return $b['ts']<=>$a['ts'];});
   /* shluky: stejný jazyk, sdílí ≥3 kmeny a Jaccard ≥ 0,45 */
   $cl=[];$idx=[];
@@ -215,10 +289,10 @@ function build_channels($refreshBudget=15){
   foreach($CHANNELS as $k=>$ch){$sel=[];
     foreach($cl as $c){$m=$REG[$c['main']];$text=$c['title'].' '.$c['desc'];$hit=false;
       if(($ch['rule']??'')==='top'){ if($c['lang']==='cs'&&$m['cat']==='zpravy-cr'&&$now-$c['last']<18*3600)$hit=true; }
-      else{ foreach($c['srcs'] as $s){$r=$REG[$s];if(in_array($r['cat'],$ch['cats']??[],true)||in_array($r['region'],$ch['regions']??[],true)||in_array($s,$ch['srcs']??[],true)){$hit=true;break;}}
+      else{ foreach($c['srcs'] as $s){$r=$REG[$s];if(!empty($ch['jen_cr'])&&$r['region']!=='ČR'||!empty($ch['jen_kraje'])&&$r['region']==='ČR')continue;if(in_array($r['cat'],$ch['cats']??[],true)||in_array($r['region'],$ch['regions']??[],true)||in_array($s,$ch['srcs']??[],true)){$hit=true;break;}}
         if(!$hit&&!empty($ch['kw'])&&kw_hit($text,$KW[$ch['kw']]))$hit=true;
-        if($hit&&!empty($ch['langs'])&&!in_array($c['lang'],$ch['langs'],true))$hit=false;
-        if($hit&&$k==='liberecko'&&$m['cat']!=='region'&&!kw_hit($text,$KW['region']))$hit=false;}
+        if($hit&&!empty($ch['langs'])&&$m['cat']!=='firmy'&&!in_array($c['lang'],$ch['langs'],true))$hit=false;
+        if($hit&&$k==='liberecko'&&!in_array($m['cat'],['region','urady','firmy'],true)&&!kw_hit($text,$KW['region']))$hit=false;}
       if($hit)$sel[]=$c;}
     if(($ch['rule']??'')==='top')usort($sel,function($a,$b)use($pubs,$REG,$now){$sa=$pubs($a)*3+$REG[$a['main']]['trust']-($now-$a['last'])/10800;$sb=$pubs($b)*3+$REG[$b['main']]['trust']-($now-$b['last'])/10800;return $sb<=>$sa;});
     else usort($sel,function($a,$b){return $b['last']<=>$a['last'];});

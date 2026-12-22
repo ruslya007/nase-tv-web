@@ -14,6 +14,8 @@ function px_slovo($text, $slova) { $t = ' ' . mb_strtolower((string)$text, 'UTF-
 function px_rozhodni($sid, $r, $potvrdilo, $urad, $title, $text, $link, $citliva) {
   $P = px_pravidla(); $cat = $r['cat'] ?? ''; $trida = $cat === 'firmy' ? 'firma' : (mb_stripos((string)($r['owner'] ?? ''), 'úřad') !== false ? 'urad' : 'media');
   if (px_slovo($title . ' ' . $text, $P['nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'reklama, soutěž nebo horoskop'];
+  if ($trida === 'urad' && !$citliva && px_slovo($title, $P['urad_nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'provozní oznámení úřadu'];
+  if ($trida === 'firma' && (px_slovo($title, $P['firma_nepouzivat_slova'] ?? []) || px_slovo($title . ' ' . $text, $P['firma_alkohol_slova'] ?? []))) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'prodejní nebo provozní sdělení firmy, nebo alkohol'];
   $v = $P['zdroje'][$sid] ?? ''; if ($v) return ['trida' => $trida, 'uziti' => $v, 'proc' => 'pravidlo pro tento zdroj'];
   if ($trida === 'firma') return ['trida' => $trida, 'uziti' => 'prepis', 'proc' => 'sdělení firmy – jen přepsané a s uvedením firmy'];
   if ($trida === 'urad') return ['trida' => $trida, 'uziti' => $citliva ? 'doslova' : 'prepis', 'proc' => $citliva ? 'citlivé téma – AI do znění úřadu nezasahuje' : 'zpráva úřadu'];
@@ -22,6 +24,8 @@ function px_rozhodni($sid, $r, $potvrdilo, $urad, $title, $text, $link, $citliva
   if ($potvrdilo < (int)($P['media_prepis_od_vydavatelu'] ?? 2) && !$urad) return ['trida' => $trida, 'uziti' => 'odkaz', 'proc' => 'zprávu má jen jeden vydavatel – je to jeho práce'];
   if (trim($text) === '') return ['trida' => $trida, 'uziti' => 'odkaz', 'proc' => 'zdroj uvádí jen titulek'];
   return ['trida' => $trida, 'uziti' => 'prepis', 'proc' => 'událost potvrzují nejméně dva zdroje']; }
+/* 2.72: kolik má firemní zpráva důvodů, aby šla do vysílání i nad běžné množství (skupiny slov v lib/prevzeti.json) */
+function px_firma_body($title, $text) { $n = 0; foreach ((array)(px_pravidla()['firma_dulezite']['skupiny'] ?? []) as $slova) if (px_slovo($title . ' ' . $text, $slova)) $n++; return $n; }
 /* údaje o převzetí; starší zprávy ze zdrojů bez rozhodnutí = jen titulek a odkaz (už namluvené se nemění) */
 function px_info($it) { if (!empty($it['prepis'])) return $it['prepis'] + ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media'];
   if (empty($it['url']) || empty($it['auto']) || !empty($it['audio']) || !empty($it['video'])) return null; return ['stav' => '', 'uziti' => 'odkaz', 'trida' => 'media']; }

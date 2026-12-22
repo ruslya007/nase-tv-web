@@ -5,6 +5,20 @@
  "media_max_slov": 60,
  "media_max_z_jednoho_vydavatele": 3,
  "denni_limit": 40,
+ "denne_na_kraj": 2,
+ "denne_firem_na_kraj": 1,
+ "denne_firem_na_kraj_dulezite": 4,
+ "firma_dulezite": {"popis": "Běžně jedna firemní zpráva na kraj a den; navíc jdou ty, které mají aspoň min_bodu: každá skupina slov, která se ve zprávě najde, je jeden bod.", "min_bodu": 1, "skupiny": {
+  "lidé a práce": ["pracovních míst", "pracovní místa", "propouštěn", "propustí", "propouští", "zaměstná", "stávk", "insolven", "konkurz", "zavírá výrob", "ukončí výrob", "končí s výrob", "ukončuje výrob", "převzal", "převezme", "nový majitel", "fúz", "layoff"],
+  "investice a stavba": ["investic", "investuj", "milionů korun", "milionu korun", "miliard", "milionů eur", "nová hala", "novou halu", "nový závod", "novou linku", "nová linka", "nový provoz", "rozšiřuje výrob", "rozšíří výrob", "staví nov", "zahájil stavb", "zahájila stavb", "zakázk", "million", "new factory", "new plant"],
+  "objev a technika": ["vynález", "patent", "unikátní", "poprvé", "první na světě", "první v česku", "nejmodernějš", "vesmír", "družic", "vývoj nov", "vyvinul", "prototyp", "robotick", "certifik", "breakthrough", "world's first", "first-ever", "satellite", "certified"],
+  "úspěch": ["ocenění", "ocenil", "zvítězil", "vítěz", "firma roku", "výrobce roku", "rekord", "cenu za", "titul", "award", "company of the year"],
+  "region a tradice": ["výročí", "let od založení", "let tradice", "nemocnic", "charit", "škol", "řemesl", "zachrán", "obnovil", "muzeum", "prezident", "anniversary"],
+  "bezpečí": ["požár", "havári", "výbuch", "únik", "stahuje z prodeje", "stažení z trhu", "znečiště", "nehod", "omezení výroby"]}},
+ "aktivita": {"popis": "Web s vlastním hledáním aktualit je živý, když má novinku nejvýš max_dni starou a za poslední rok aspoň min_za_rok novinek. Jinak spí: nic z něj nebereme a zkusíme ho znovu za spici_za_dni.", "firma": {"max_dni": 90, "min_za_rok": 3}, "urad": {"max_dni": 60, "min_za_rok": 3}, "spici_za_dni": 7},
+ "firma_nepouzivat_slova": ["sleva", "slevy", "slevou", "slev ", "black friday", "cyber monday", "výprodej", "akční cen", "zvýhodněn", "dárkov", "vyhrajte", "otevírací dob", "otvírací dob", "provozní dob", "dovolená", "zavřeno", "inventur", "PF 20", "veselé vánoce", "krásné vánoce", "klidné vánoce", "šťastný nový", "přejeme vám", "hledáme", "hledá kolegu", "nabídka práce", "volná místa", "volné místo", "kariéra", "valnou hromadu", "valná hromada", "valné hromady", "dividend", "obchodní podmínky", "ceník", "skladem", "ihned k odběru", "objednáv", "webinář", "webinar", "newsletter", "code of conduct", "season's greetings", "job opening", "we're hiring", "discount", "giveaway", "adventní soutěž", "vánoční soutěž", "bude uzavřen", "budou uzavřen", "cenové podmínky", "cenové a dodací"],
+ "firma_alkohol_slova": ["pivo", "piva", "pivovar", "vinařství", "vinice", "víno", "vína", "likér", "destil", "lihovin", "rum ", "whisky", "vodka", "beer", "brewery", "wine"],
+ "urad_nepouzivat_slova": ["výběrové řízení", "výběrového řízení", "volná místa", "volné pracovní", "volná pracovní", "konkurz", "úřední hodiny", "úřední deska", "ročenka", "pozvánka", "avízo", "zasedání zastupitelstva", "program jednání", "veřejná zakázka", "záměr prodeje", "záměr pronájmu", "zpravodaj", "newsletter", "fotosoutěž", "anketa"],
  "nepouzivat_slova": ["horoskop", "soutěž o", "soutěžte", "komerční sdělení", "advertorial", "placená inzerce", "sponzorovaný", "reklamní sdělení", "slevový", "křížovk"],
  "jen_odkaz_slova": ["komentář", "glosa", "názor:", "rozhovor", "recenze", "reportáž", "esej", "fejeton", "analýza", "podcast", "blog", "exkluzivně", "investigat", "vyšetřování redakce", "zjištění redakce", "jen pro předplatitele", "premium", "příběh", "zpověď", "fotogalerie", "video:", "online:", "živě:"]
 }
