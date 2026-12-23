@@ -106,7 +106,7 @@ function page($title,$body){header('Content-Type: text/html; charset=utf-8');hea
   echo '<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>'.htmlspecialchars($title).'</title>'
   .'<body style="font:17px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 18px;color:#1f2937"><p style="color:#6b7280;margin:0">Naše TV · autopilot vysílání</p>'.$body.'</body></html>';exit;}
 function decide($id,$ok){$res=null;vs_locked(function(&$idx,&$pend)use($id,$ok,&$res){$p=$pend['items'][$id]??null;if(!$p){$res=isset($idx['items'][$id])?'uz':'nic';return false;}
-    unset($pend['items'][$id]);if($ok){[$nid,$item]=vs_item($p['x'],null);$item['ts']=time();$item['schvaleno']=1;$idx['items'][$nid]=$item;}$res=$ok?'ok':'ne';});return $res;}
+    unset($pend['items'][$id]);require_once __DIR__.'/../lib/schvaleni.php';sc_zapamatuj($pend,$p,$ok,time());if($ok){[$nid,$item]=vs_item($p['x'],null);$item['ts']=time();$item['schvaleno']=1;$idx['items'][$nid]=$item;}$res=$ok?'ok':'ne';});return $res;}
 if($a==='schvalit'){
   $id=slug($_GET['id']??'');$no=!empty($_GET['ne']);$sig=(string)($_GET['s']??'');
   if($id===''||!hash_equals(vs_sig($id,$no?'no':'ok'),$sig))page('Neplatný odkaz','<h1>Odkaz neplatí</h1><p>Odkaz je poškozený nebo neúplný. Zprávu můžete schválit ve studiu na Pultu.</p>');
@@ -204,6 +204,16 @@ if($a==='prehled'){
   foreach($idx['items'] as $it){if($it['ts']<time()-PUBLIC_HOURS*3600||!px_ven($it,$idx))continue;$n++;$nej=max($nej,(int)($it['vyd']??$it['ts']));if((int)$it['ts']>=$pul)$dnes++;}
   $F=json_decode((string)rd(__DIR__.'/../data/fronta/fronta.json.php'),true)?:[];$P=vs_json($VS.'/pending.json.php',['items'=>[]]);
   out(['ok'=>true,'now'=>time(),'kanaly'=>zd_stav(vs_config(),min($nej,time()),$n,$F,time()),'ceka'=>count(array_filter($P['items'],function($p){return time()-(int)$p['ts']<PUBLIC_HOURS*3600;})),'dnes'=>$dnes]);
+}
+
+/* 2.83: Studio → Ke schválení */
+if($a==='ke_schvaleni'){
+  if(!$studio)fail('Jen pro studio.');require_once __DIR__.'/../lib/schvaleni.php';$o=[];
+  if($_SERVER['REQUEST_METHOD']==='POST'){$in=body();
+    if(!empty($in['id'])){$r=decide(slug($in['id']),!empty($in['ok']));if($r==='nic'||$r==='uz')$o['zprava']='O této zprávě už bylo rozhodnuto jinde.';}
+    elseif(!empty($in['zpet']))vs_locked(function(&$idx,&$pend)use(&$o){$o['vraceno']=sc_vrat($idx,$pend,time());});
+    elseif(!empty($in['vyradit_stare']))vs_locked(function(&$idx,&$pend)use(&$o){$o['vyrazeno']=sc_vyrad_stare($pend,time());});}
+  out(['ok'=>true]+$o+sc_seznam(vs_json($VS.'/pending.json.php',['items'=>[]]),time()));
 }
 
 if($a==='autopilot'){
