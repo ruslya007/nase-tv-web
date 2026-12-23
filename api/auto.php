@@ -18,7 +18,7 @@ $run = fopen("$VS/auto.lock", 'c'); if (!flock($run, LOCK_EX | LOCK_NB)) done(['
 /* 1) obnovit zdroje a kanály. Dva kroky: hosting běh po 60 s ukončí, a pomalé zdroje by pak vzaly čas na zařazení zpráv.
    Starší kanály se obnoví v jednom běhu, zařazuje až další spuštění. Každý krok se zapíše předem, takže ani ukončený běh nic nezablokuje. */
 $kan = json_decode((string)rd("$DATA/channels/index.json.php"), true); $stari = time() - (int)($kan['built'] ?? 0);
-if ($stari > 1200 && time() - (int)($cfg['obnova'] ?? 0) > 600) { $cfg['obnova'] = time(); vs_config_save($cfg); build_channels(12); done(['ok' => true, 'skip' => 'zdroje obnoveny, zprávy zařadí další spuštění']); }
+if ($stari > 1200 && time() - (int)($cfg['obnova'] ?? 0) > 600) { $cfg['obnova'] = time(); vs_config_save($cfg); build_channels(12); done(['ok' => true, 'krok' => 'zdroje', 'skip' => 'zdroje obnoveny, zprávy zařadí další spuštění']); }
 $cfg['last_run'] = time(); vs_config_save($cfg);   /* hned, ať ho souběžné požadavky nespouští znovu */
 $purged = vs_purge_public();
 
