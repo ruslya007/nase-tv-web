@@ -1366,7 +1366,19 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     return (/[.!?…]$/.test(t) ? (e += 5) : /[,;:–]$/.test(t) && (e += 2.5), e);
   }
   var $ = 0;
+  /* 2.82: v řeči nezní, odkud zpráva je („pro Web.cz“, „podle serveru Web.cz“, „informovala ČTK“). Napsaný titulek a zdroj zůstávají.
+     Firma jako podmět zprávy („Seznam.cz koupil…“) se nemění. */
+  function ntvBezWebu(t) {
+    var w = "[A-Za-zÁ-Žá-ž][A-Za-zÁ-Žá-ž0-9-]*\\.\\s?(?:cz|sk|eu|com|info|net|org|tv)(?![A-Za-zÁ-Žá-ž0-9])",
+      k = "(?:(?:web|server|portál|deník)(?:u|em)? |agentur(?:a|y|ou|u|e) )?",
+      z = "(?:" + w + "|ČTK(?![A-Za-zÁ-Žá-ž]))";
+    return String(t || "")
+      .replace(new RegExp(",? (?:jak )?(?:informoval[aoy]?|informuj[eí]|napsal[aoy]?|píš[eí]|uvedl[aoy]?|uvádí|upozornil[aoy]?|zjistil[aoy]?) " + k + z + "(?=\\s*(?:[.,;!?]|$))", "g"), "")
+      .replace(new RegExp(",? (?:pro|podle) " + k + z, "g"), "")
+      .replace(/((?:řekl|sdělil|potvrdil|uvedl|popsal|vysvětlil|oznámil)[aoiy]?) (?:dnes |agentuře )?ČTK(?![A-Za-zÁ-Žá-ž])/g, "$1");
+  }
   function tt(t) {
+    t = Object.assign({}, t, { text: ntvBezWebu(t.text), rec: ntvBezWebu(t.title) });
     var n = 13.5 / e.rate,
       o = [],
       a = 0,
@@ -1388,7 +1400,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         var s =
             0 === i && t.speakTitle
               ? (t.speakPrefix ? t.speakPrefix.split(/\s+/) : []).concat(
-                  t.title.replace(/[.!?:]$/, "").split(/\s+/),
+                  t.rec.replace(/[.!?:]$/, "").split(/\s+/),
                 )
               : [],
           l = s
@@ -1929,6 +1941,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
           lang: r ? a : "cs",
           mood: Ft(t),
           speakPrefix: r ? "" : Nt(t, e),
+          dur: (r ? r.text : t.text) ? 0 : 9 /* jen titulek: chvíle na přečtení i se zdrojem */,
         };
         if (!r && ntvRezim !== "animace" && t.video && t.video.url && +t.video.dur > 0) {
           /* 2.12: hotové video (čistý obraz) – zvuk i obraz z videa, lišty a označení kreslí přehrávač nad ním */
@@ -11124,8 +11137,6 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
           l[0] +
           ". " +
           l[2] +
-          ". Zdroj: " +
-          l[4] +
           "."
         );
       }
@@ -15120,23 +15131,31 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
               var e = y(A(t.text || ""));
               return {
                 title: t.title,
-                text: (G[t.c] || "Zprávy") + ". " + t.title + ". " + (e[0] || "") + " Zdroj: " + t.src + ".",
+                text: (G[t.c] || "Zprávy") + ". " + t.title + ". " + (e[0] || ""),
               };
             }),
           )).push({
             title: "Konec souhrnu",
-            text: "To byl souhrn dne. Podrobnosti a odkazy na originály najdete v sekci Zprávy. Na shledanou.",
+            text: "To byl souhrn dne. Na shledanou.",
           }),
           (r = "Souhrn dne"))
         : ((n = [{ title: "Titulky dne", text: k + ", titulky dne za minutu." }].concat(
             f.map(function (t, e) {
               return { title: t.title, text: e + 1 + ". " + t.title + "." };
             }),
-          )).push({ title: "Konec", text: "To byly titulky. Více v sekci Zprávy." }),
+          )).push({ title: "Konec", text: "To byly titulky. Na shledanou." }),
           (r = "Titulky dne")),
         (e = "tereza"),
         (i = "zpravy"),
-        (a = "schválené zprávy redakce"));
+        /* zdroje jsou jen napsané na obrazovce, nahlas se nečtou */
+        (a = f
+          .map(function (t) {
+            return String(t.src).split(/,| · /)[0].trim();
+          })
+          .filter(function (t, e, n) {
+            return n.indexOf(t) === e;
+          })
+          .join(", ")));
     } else if ("hokej" === t) {
       var m = Dn(),
         b = m.C,
