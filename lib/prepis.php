@@ -55,10 +55,12 @@ function px_ven($it, $idx, $rezim = null) { if (px_stat_zdroj('', (string)($it['
   $p = px_info($it); if (!$p || $p['uziti'] !== 'prepis' || $p['stav'] === 'hotovo') return true;
   if (!empty($p['jen']) || ($rezim ?? px_rezim()) === 'prisne') return false;
   return !($p['stav'] === 'ceka' && px_ziva($idx)); }   /* přepis právě běží → počkat na něj */
+/* 2.82: jméno webu nebo ČTK v textu → nenahrávat hlas předem; přehrávač ho při živém čtení vynechá (ntvBezWebu) */
+function px_jmenuje_web($it) { return (bool)preg_match('/[\p{L}\d-]+\.(?:cz|sk|eu|com|info|net|org|tv)(?![\p{L}\d])|ČTK/u', $it['title'] . ' ' . $it['text']); }
 /* znění, které jde ven */
 function px_vydej($it) { if (px_stat_zdroj('', (string)($it['src'] ?? ''))) $it['title'] = preg_replace('/^\d{1,2}\.\s*\d{1,2}\.\s*20\d\d\s+/u', '', (string)$it['title']);
   $p = px_info($it); if (!$p || $p['stav'] === 'hotovo' || $p['uziti'] === 'doslova' || $p['trida'] === 'urad') return $it;
-  $z = trim(explode(',', (string)$it['src'])[0]); $it['text'] = 'Informuje o tom ' . $z . '. Celý článek najdete přímo u zdroje.'; $it['jen_odkaz'] = 1; return $it; }
+  $it['text'] = ''; $it['jen_odkaz'] = 1; return $it; }   /* 2.82: jen titulek. Zdroj je napsaný na obrazovce a u odkazu, nahlas se nečte */
 
 function px_ascii($s) { return strtr(mb_strtolower((string)$s, 'UTF-8'), ['á'=>'a','č'=>'c','ď'=>'d','é'=>'e','ě'=>'e','í'=>'i','ň'=>'n','ó'=>'o','ř'=>'r','š'=>'s','ť'=>'t','ú'=>'u','ů'=>'u','ý'=>'y','ž'=>'z','ä'=>'a','ö'=>'o','ü'=>'u','ľ'=>'l','ĺ'=>'l','ô'=>'o']); }
 function px_slova($s) { return preg_split('/[^\p{L}\p{N}]+/u', px_ascii($s), -1, PREG_SPLIT_NO_EMPTY) ?: []; }

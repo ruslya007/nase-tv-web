@@ -134,7 +134,7 @@ if ($wait && filter_var($cfg['email'], FILTER_VALIDATE_EMAIL)) {
   $pend = vs_json("$VS/pending.json.php", ['items' => []]); $b = vs_base();
   $h = '<div style="font:15px/1.5 Arial,sans-serif;color:#1f2937;max-width:640px"><h2 style="margin:0 0 6px">Naše TV: ' . count($wait) . ' ' . (count($wait) === 1 ? 'zpráva čeká' : 'zprávy čekají') . ' na schválení</h2>'
     . '<p style="color:#6b7280;margin:0 0 16px">Tyto zprávy autopilot nezařadil sám, protože se týkají citlivého nebo sporného tématu. Po schválení půjdou hned do vysílání.</p>';
-  foreach ($wait as $id) { $p = $pend['items'][$id] ?? null; if (!$p) continue; $x = px_vydej($p['x']);
+  foreach ($wait as $id) { $p = $pend['items'][$id] ?? null; if (!$p) continue; $x = px_vydej($p['x']); if (!empty($x['jen_odkaz'])) $x['text'] = '(Ve vysílání zazní jen titulek, zdroj bude napsaný na obrazovce.)';
     $ok = $b . '/api/vysilani.php?a=schvalit&id=' . $id . '&s=' . vs_sig($id, 'ok');
     $no = $b . '/api/vysilani.php?a=schvalit&id=' . $id . '&s=' . vs_sig($id, 'no') . '&ne=1';
     $h .= '<div style="border:1px solid #e5e7eb;border-radius:10px;padding:14px 16px;margin:0 0 12px"><b style="font-size:16px">' . htmlspecialchars($x['title']) . '</b>'

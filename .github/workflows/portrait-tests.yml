@@ -26,6 +26,7 @@ jobs:
 
       - run: node tools/test_usta.js
       - run: node tools/test_zpravy.js
+      - run: node tools/test_rec.js
 
       - run: php tools/test_fronta.php
         if: runner.os == 'Linux'
