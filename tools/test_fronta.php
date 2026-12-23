@@ -29,4 +29,10 @@ $Z = fr_zpravy($idx, $k, $now); $tt = array_column($Z, 'titul'); sort($tt); je($
 $a = fr_zpravy($idx, '', $now); $b = fr_zpravy(['items' => []], $k, $now); $f = function ($L) { foreach ($L as $q) if (strpos($q['titul'], 'Vlaky') === 0) return $q['id']; }; je($f($a) === $f($b), 'stejná zpráva má stejné id, i když přejde z kanálu do vysílání');
 /* celek a výdej */
 wr("$DATA/feedcache/chmu-cap.meta.php", json_encode(['cap' => ['kdy' => $now, 'platne' => []]])); fr_sestav(['usgs' => ['ok' => $now, 'pol' => $U], 'gdacs' => ['ok' => $now - 4 * 3600, 'pol' => $G]], $now); $F = fr_vydej($now); je(count($F['polozky']) === 3 && $F['polozky'][0]['st'] === 3 && $F['stav']['chmu'] === $now, 'fronta: staré GDACS vynechá'); je(fr_vydej($now + 2 * 86400)['polozky'] === [], 'prošlé položky nevydá');
+/* stav kanálů (Vysílání teď) */
+require "$T/lib/zdravi.php"; $cz = function ($hot, $spu, $on = true) use ($now) { return ['enabled' => $on, 'every_h' => 2, 'last_run' => $now - $spu, 'last' => ['kdy' => $now - $hot]]; }; $fz = ['sestaveno' => $now - 60, 'stav' => ['chmu' => $now - 60, 'usgs' => $now, 'gdacs' => $now], 'polozky' => []];
+$sz = function ($c, $n = 100, $f = null) use ($fz, $now) { return array_column(zd_stav($c, $now - 600, $n, $f ?? $fz, $now), 'stav'); };
+je($sz($cz(1000, 1008)) === ['ok', 'ok', 'ok'], 'stav: vše v pořádku'); je($sz($cz(10000, 2000))[0] === 'chyba', 'stav: spuštěný, ale nedokončený běh je chyba (výpadek 22. 12.)'); je($sz($cz(10000, 60))[0] !== 'chyba', 'stav: právě běžící autopilot není chyba');
+je($sz($cz(10000, 10008))[0] === 'pozor' && $sz($cz(40000, 40008))[0] === 'chyba' && $sz($cz(100, 108, false))[0] === 'vypnuto' && $sz($cz(100, 108), 4)[0] === 'pozor', 'stav: stáří, vypnutí a málo zpráv');
+je($sz($cz(100, 108), 100, ['sestaveno' => $now, 'stav' => ['chmu' => $now - 4000, 'usgs' => $now, 'gdacs' => $now]] )[1] === 'chyba' && $sz($cz(100, 108), 100, [])[1] === 'pozor', 'stav: panel výstrah');
 exec('rm -rf ' . escapeshellarg($T)); echo "Fronta výstrah v pořádku ($n kontrol)\n";

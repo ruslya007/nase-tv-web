@@ -198,6 +198,14 @@ if($a==='stav'){
   out(['ok'=>true,'polozek'=>$n,'s_hlasem'=>$au,'preklady'=>$tr,'vyrobna'=>$idx['vyrobna'],'stav'=>$st]);
 }
 
+if($a==='prehled'){
+  if(!$studio)fail('Jen pro studio.');require __DIR__.'/../lib/zdravi.php';
+  $idx=read_index();$n=0;$nej=0;$dnes=0;$pul=(new DateTime('today',new DateTimeZone('Europe/Prague')))->getTimestamp();
+  foreach($idx['items'] as $it){if($it['ts']<time()-PUBLIC_HOURS*3600||!px_ven($it,$idx))continue;$n++;$nej=max($nej,(int)($it['vyd']??$it['ts']));if((int)$it['ts']>=$pul)$dnes++;}
+  $F=json_decode((string)rd(__DIR__.'/../data/fronta/fronta.json.php'),true)?:[];$P=vs_json($VS.'/pending.json.php',['items'=>[]]);
+  out(['ok'=>true,'now'=>time(),'kanaly'=>zd_stav(vs_config(),min($nej,time()),$n,$F,time()),'ceka'=>count(array_filter($P['items'],function($p){return time()-(int)$p['ts']<PUBLIC_HOURS*3600;})),'dnes'=>$dnes]);
+}
+
 if($a==='autopilot'){
   if(!$studio)fail('Jen pro studio.');
   $c=vs_config();
@@ -208,7 +216,9 @@ if($a==='autopilot'){
     if(isset($in['per_run']))$c['per_run']=max(1,min(40,(int)$in['per_run']));
     if(isset($in['prepis'])&&in_array($in['prepis'],['auto','prisne'],true))$c['prepis']=$in['prepis'];
     vs_config_save($c);
-    if(!empty($in['run'])){$ch=curl_init(vs_base().'/api/auto.php?force=1&k='.vs_sig('cron','run'));curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>58]);$r=json_decode((string)curl_exec($ch),true);curl_close($ch);
+    if(!empty($in['run'])){$t0=time();   /* 1. běh může jen stáhnout zdroje, zařazení pak udělá druhý */
+      $bez=function($s){$ch=curl_init(vs_base().'/api/auto.php?force=1&k='.vs_sig('cron','run'));curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_TIMEOUT=>$s]);$r=json_decode((string)curl_exec($ch),true);curl_close($ch);return $r;};
+      $r=$bez(35);if(($r['krok']??'')==='zdroje')$r=$bez(max(10,52-(time()-$t0)));elseif(!$r)fail('Zdroje se ještě stahují. Zkuste to znovu za minutu.');elseif(!empty($r['skip']))fail('Autopilot: '.$r['skip'].'.');
       $c=vs_config();if(!$r||empty($r['ok']))fail('Autopilot neproběhl: '.($r['error']??'žádná odpověď'));}
     if(!empty($in['decide'])){$r=decide(slug($in['decide']),!empty($in['ok']));if($r==='nic')fail('Zpráva už není ve frontě.');}
   }

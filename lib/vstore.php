@@ -35,7 +35,7 @@ function vs_locked($fn) { global $VS; $lock = fopen("$VS/index.lock", 'c'); floc
       elseif ($it['ts'] < $acut && !empty($it['audio'])) { $idx['items'][$id]['audio'] = null; @unlink("$VS/hlas/$id.mp3.php"); } }
     if (count($idx['items']) > VS_MAX_ITEMS) { uasort($idx['items'], function ($a, $b) { return $b['ts'] <=> $a['ts']; });
       foreach (array_slice(array_keys($idx['items']), VS_MAX_ITEMS) as $id) { unset($idx['items'][$id]); @unlink("$VS/hlas/$id.mp3.php"); } }
-    foreach ($pend['items'] as $id => $p) if ($p['ts'] < $cut) unset($pend['items'][$id]);
+    foreach ($pend['items'] as $id => $p) if ($p['ts'] < time() - 7 * 86400) unset($pend['items'][$id]);   /* neschválené po 7 dnech zmizí, jak slibuje e-mail */
     foreach ($pend['seen'] as $k => $t) if ($t < $cut) unset($pend['seen'][$k]);
     vs_put("$VS/index.json.php", $idx); vs_put("$VS/pending.json.php", $pend);
   }
