@@ -2028,6 +2028,51 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     return { kind: "bumper", type: t, title: e || SvgClip.BUMPERS[t].title };
   }
   var Ot = 0;
+  /* 2.80: kdy zpráva naposledy běžela. Do 25 minut se nevrací; když čerstvé dojdou, kolo doplní tematický pořad. */
+  var ntvBezela = {},
+    NTV_ODSTUP = 15e5,
+    ntvTemaPoradi = 0,
+    ntvHralo = {};
+  /* kolo se skládá dopředu: co mezitím zaznělo v jiném pořadu, přeskočí */
+  function ntvPreskoc() {
+    for (var t; (t = jt[Mt + 1]) && "news" === t.kind && t.title.length > 24 && Date.now() - (ntvHralo[t.title] || 0) < 12e5;) Mt++;
+  }
+  function ntvKlic(t) {
+    return t.title;
+  }
+  function ntvNedavno(k) {
+    return Date.now() - (ntvBezela[k] || 0) < NTV_ODSTUP;
+  }
+  function ntvVolne(N) {
+    return N.filter(function (t) {
+      return !ntvNedavno(ntvKlic(t));
+    });
+  }
+  /* další tematický pořad, ze kterého zbývají aspoň dvě zprávy, které teď neběžely */
+  function ntvDoplnek() {
+    for (var K = ["region", "ekonomika", "politika", "kultura", "mladez", "charita", "senior"], i = 0; i < K.length; i++) {
+      var T = ntvTema(K[ntvTemaPoradi++ % K.length]),
+        L = T && T.items.slice(1).filter(function (t) {
+          return !ntvNedavno(t.title);
+        });
+      if (L && L.length > 1) {
+        L.forEach(function (t) {
+          ntvBezela[t.title] = Date.now();
+        });
+        return [T.items[0]].concat(L);
+      }
+    }
+    return [];
+  }
+  /* napřed ta, která běžela nejdávněji (nebo ještě vůbec), potom novější */
+  function ntvVyber(t, e) {
+    return t
+      .slice()
+      .sort(function (t, e) {
+        return (ntvBezela[ntvKlic(t)] || 0) - (ntvBezela[ntvKlic(e)] || 0) || t.h - e.h;
+      })
+      .slice(0, e);
+  }
   function qt(t, e, n) {
     if (
       (t = t.slice().sort(function (t, e) {
@@ -2127,7 +2172,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   }
   function Bt() {
     var t = [Kt("zpravy")],
-      N = ntvZpravy(),
+      N = ntvVolne(ntvZpravy()),
       e = SvgClip.persona("tereza"),
       n = Ot++,
       o = N.filter(function (t) {
@@ -2199,13 +2244,15 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       "sport",
       "pocasi",
     ].forEach(function (e) {
-      var o = qt(
+      var o = ntvVyber(
         N.filter(function (t) {
           return t.c === e;
         }),
         "region" === e ? 4 : 3,
-        n,
       );
+      o.forEach(function (t) {
+        ntvBezela[ntvKlic(t)] = Date.now();
+      });
       if (
         o.length &&
         (t.push(Kt(s[e])),
@@ -2243,9 +2290,21 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
             });
       }
     });
+    if (N.length < 14) {
+      t.push.apply(t, ntvDoplnek());
+      N.length < 7 && t.push.apply(t, ntvDoplnek());
+    }
+    /* není vůbec co nového: radši nejdéle nevysílané zprávy dne než prázdné kolo */
+    t.length < 5 &&
+      ntvVyber(ntvZpravy(), 6).forEach(function (e, n) {
+        ntvBezela[ntvKlic(e)] = Date.now();
+        t.push(Dt(e, n));
+      });
     try {
-      var l = Hn(n % 2 == 0 ? "vtentoden" : "hokej").items;
-      l && l.length > 2 && t.push.apply(t, l.slice(0, n % 2 == 0 ? 3 : 4));
+      /* V tento den a hokejová liga nejvýš jednou za 40 minut */
+      var K = Date.now() - (ntvBezela["*den"] || 0) > 24e5 ? "vtentoden" : Date.now() - (ntvBezela["*hokej"] || 0) > 24e5 ? "hokej" : "",
+        l = K && Hn(K).items;
+      l && l.length > 2 && ((ntvBezela["vtentoden" === K ? "*den" : "*hokej"] = Date.now()), t.push.apply(t, l.slice(0, "vtentoden" === K ? 3 : 4)));
     } catch (t) {}
     return (
       t.push({
@@ -2653,6 +2712,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   ntvRezimUkaz();
   function he(t, e) {
     ntvPosl = [t, e];
+    "news" === t.kind && t.title && (ntvBezela[t.title] = ntvHralo[t.title] = Date.now());   /* i zprávy z pořadů podle programu */
     (zt && (zt.stop(), (zt = null)), (wt = null));
     try {
       speechSynthesis.cancel();
@@ -2773,7 +2833,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
     }
   }
   function pe() {
-    (++Mt >= jt.length && ((jt = Bt()), (Mt = 0)), he(jt[Mt], pe));
+    (ntvPreskoc(), ++Mt >= jt.length && ((jt = Bt()), (Mt = 0)), he(jt[Mt], pe));
   }
   function fe(t) {
     if (t.d) return t.d;
@@ -3081,7 +3141,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       (Mt = -1),
       (jt = jt),
       (pe = function () {
-        (++Mt >= jt.length && ((jt = Bt()), (Mt = 0), (pe = Me)), he(jt[Mt], pe));
+        (ntvPreskoc(), ++Mt >= jt.length && ((jt = Bt()), (Mt = 0), (pe = Me)), he(jt[Mt], pe));
       })());
   }
   (o("bWatch").addEventListener("click", function () {

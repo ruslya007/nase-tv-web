@@ -15,11 +15,12 @@ $cfg = vs_config();
 if (empty($cfg['enabled']) && empty($_GET['force'])) done(['ok' => true, 'skip' => 'vypnuto']);
 if (empty($_GET['force']) && time() - (int)$cfg['last_run'] < max(1, (float)$cfg['every_h']) * 3600 - 120) done(['ok' => true, 'skip' => 'ještě není čas']);
 $run = fopen("$VS/auto.lock", 'c'); if (!flock($run, LOCK_EX | LOCK_NB)) done(['ok' => true, 'skip' => 'právě běží']);
+/* 1) obnovit zdroje a kanály. Dva kroky: hosting běh po 60 s ukončí, a pomalé zdroje by pak vzaly čas na zařazení zpráv.
+   Starší kanály se obnoví v jednom běhu, zařazuje až další spuštění. Každý krok se zapíše předem, takže ani ukončený běh nic nezablokuje. */
+$kan = json_decode((string)rd("$DATA/channels/index.json.php"), true); $stari = time() - (int)($kan['built'] ?? 0);
+if ($stari > 1200 && time() - (int)($cfg['obnova'] ?? 0) > 600) { $cfg['obnova'] = time(); vs_config_save($cfg); build_channels(12); done(['ok' => true, 'skip' => 'zdroje obnoveny, zprávy zařadí další spuštění']); }
 $cfg['last_run'] = time(); vs_config_save($cfg);   /* hned, ať ho souběžné požadavky nespouští znovu */
-
-/* 1) obnovit zdroje a kanály */
 $purged = vs_purge_public();
-build_channels(20);
 
 /* 2) kandidáti z kanálů (jen česky psané zprávy – cizí jazyk by moderátor četl česky) */
 require_once __DIR__ . '/../lib/pravidla.php';
