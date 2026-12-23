@@ -252,6 +252,21 @@ function pr_varovani($title, $text = '') { $t = ' ' . mb_strtolower((string)$tit
 /* štítek smí mít zpráva se skutečným varováním, nebo se slovem, které si majitel přidal sám ve Studiu (to platí vždy) */
 function pr_varovani_smi($title, $text = '', $R = null) { if (pr_varovani($title, $text)) return true; $R = $R ?? pr_load();
   $vl = array_values(array_diff($R['varovani'] ?? [], pr_defaults()['varovani'])); if (!$vl) return false; $n = pr_norm($title . ' ' . $text); return (bool)pr_hits($vl, $n, pr_tokens($n)); }
+/* 2.84: citlivé slovo se hledá jako začátek slova bez háčků, proto „premiér“ našlo i filmovou premiéru, „popra“ slovo popřál a „poslan“ poslání.
+   Vrací true, jen když KAŽDÝ výskyt má prokazatelně jiný význam; při pochybnosti zpráva dál čeká na schválení. */
+function pr_jiny_vyznam($stem, $all) {
+  $t = mb_strtolower((string)$all, 'UTF-8'); $k = pr_norm($stem); if (!in_array($k, ['premier', 'popra', 'poslan'], true)) return false;
+  if ($k === 'premier') $t = preg_replace('/(?<![\p{L}\p{N}])premier league(?![\p{L}\p{N}])/u', ' ', $t);
+  $sl = preg_split('/[^\p{L}\p{N}]+/u', $t, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+  $umeni = (bool)preg_match('/(?<![\p{L}\p{N}])(film|kin(o|a|ech|ům|u)(?!\p{L})|divad|seriál|inscenac|muzikál|režis|opern|opera|opeře|balet|komedi)/u', $t);
+  foreach ($sl as $i => $w) { if (strncmp(pr_norm($w), $k, strlen($k)) !== 0) continue;
+    if ($k === 'popra') { if (preg_match('/^(popř[áe]|poprask|popraš|popravdě$)/u', $w)) continue; return false; }
+    if ($k === 'poslan') { if (preg_match('/^(poslání|posláních?|posláním|poslán[aoy]?|poslan[ýáéíou]\p{L}*)$/u', $w)) continue; return false; }
+    if (preg_match('/^premiér(u|ou|ách|ám|ami|ov(ý|á|é|ou|ého|ém|ému|ých|ým|ými|aný|aná|ané))$/u', $w) || $w === 'premiéře') continue;   /* tyto tvary má jen premiéra díla */
+    /* „premiéra“, „premiéry“ může být i politik: uznáme jen v textu o filmu nebo divadle a ne před jménem */
+    if ($umeni && preg_match('/^premiér(a|y)$/u', $w) && !preg_match('/(?<!\p{L})[Pp]remiér(a|y)\s+(?:\p{Lu}\p{Ll}+\s+)?\p{Lu}\p{Ll}+/u', (string)$all)) continue;
+    return false; }
+  return true; }
 /* ---------- třídění jedné zprávy (s vysvětlením) ---------- */
 function pr_classify($title, $text, $def = 'domaci', $o = []) {
   $R = pr_load(); $B = $R['body'];
@@ -275,7 +290,7 @@ function pr_classify($title, $text, $def = 'domaci', $o = []) {
   $warn = pr_hits($R['varovani'], $na, $ta); $joy = pr_hits($R['radost'], $na, $ta);
   if ($warn && !pr_varovani_smi($title, $text, $R)) $warn = [];
   $p = $warn ? 'varovani' : ($joy ? 'radost' : 'info');
-  $sens = pr_hits($R['citliva'], $na, $ta);
+  $sens = array_values(array_filter(pr_hits($R['citliva'], $na, $ta), function ($k) use ($all) { return !pr_jiny_vyznam($k, $all); }));
   if ($R['zkratky_stran']) { $re = '/(?<![\p{L}\p{N}])(' . implode('|', array_map(function ($z) { return preg_quote($z, '/'); }, $R['zkratky_stran'])) . ')(?![\p{L}\p{N}])/u'; if (preg_match($re, $all, $m)) $sens[] = $m[1]; }
   /* moderátor */
   $host = $byId[$best]['host'] ?? 'tereza';
