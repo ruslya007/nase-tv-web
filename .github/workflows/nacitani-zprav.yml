@@ -1,0 +1,29 @@
+# Pravidelné načítání zpráv: každou hodinu otevře veřejnou adresu vysílání jako divák.
+# Autopilot na serveru sám pozná, jestli už uplynuly 2 hodiny. Žádný klíč ani heslo tu není.
+# Když web neodpoví, běh skončí chybou a GitHub pošle majiteli e-mail.
+name: Načítání zpráv
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/nacitani-zprav.yml"]
+permissions: {}
+concurrency:
+  group: nacitani-zprav
+  cancel-in-progress: false
+jobs:
+  nacist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Otevřít vysílání dvakrát (stažení zdrojů, potom zařazení zpráv)
+        run: |
+          set -euo pipefail
+          U="https://freecztv.online/api/vysilani.php?a=seznam"
+          for krok in 1 2; do
+            curl --fail --silent --show-error --location --max-time 60 --retry 3 --retry-delay 20 --retry-all-errors --user-agent "NaseTV-cron" --output o.json "$U"
+            jq -e '.ok == true' o.json > /dev/null
+            jq -r '"Zpráv ve vysílání: \(.items | length), nejnovější vyšla před \(((.now - ([.items[].vyd] | max // 0)) / 60) | floor) min"' o.json
+            if [ "$krok" = 1 ]; then sleep 100; fi
+          done
