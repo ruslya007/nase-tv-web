@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanály živě – Naše TV</title>
+<meta name="description" content="Oficiální živé vysílání zpravodajských televizí na jednom místě a odkazy na živé vysílání českých televizí.">
+<meta name="referrer" content="strict-origin-when-cross-origin"><link rel="canonical" href="https://freecztv.online/kanaly/">
+<style>
+:root{--m:#2457b8;--t:#13305e;--l:#c3d5ee;--p:#eaf2fb}
+*{box-sizing:border-box}body{margin:0;background:var(--p);color:var(--t);font:18px/1.5 "Segoe UI",system-ui,sans-serif}
+a{color:var(--m)}.w{max-width:1160px;margin:0 auto;padding:0 16px}
+header{background:#fff;border-bottom:1px solid var(--l)}header .w{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px}header a{font-weight:700;text-decoration:none}
+h1{font-size:30px;line-height:1.2;margin:26px 0 6px}h2{font-size:23px;margin:34px 0 4px}p{margin:0 0 14px;max-width:75ch}
+#o{position:relative;aspect-ratio:16/9;max-height:74vh;width:100%;background:#dbe8f8;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+#o iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#s{min-height:54px;padding:10px 2px;margin:0;max-width:none}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:0;margin:12px 0;list-style:none}
+.g button,.g a{display:block;width:100%;height:100%;min-height:84px;text-align:left;font:inherit;color:var(--t);background:#fff;border:2px solid var(--l);border-radius:10px;padding:10px 14px;cursor:pointer;text-decoration:none}
+.g b{display:block;font-size:19px}.g small{font-size:15px;color:#3f5a86}
+.g button:hover,.g a:hover{border-color:var(--m)}.g button[aria-pressed=true]{background:var(--m);border-color:var(--m);color:#fff}.g button[aria-pressed=true] small{color:#e3eefb}
+:focus-visible{outline:3px solid #f0b93a;outline-offset:2px}footer{margin:36px 0;font-size:16px;color:#3f5a86}
+</style></head><body>
+<header><div class="w"><a href="../">← Naše TV</a><span>Kanály živě</span></div></header>
+<main class="w">
+<h1>Kanály živě</h1>
+<p>Oficiální živé vysílání, které samy televize dovolují přehrávat i na jiných webech. Vyberte stanici.</p>
+<div id="o"><span id="n">Vysílání se spustí po výběru stanice.<br>Přehrávač patří YouTube. Teprve spuštěním se k němu připojíte a YouTube může uložit svá data ve vašem zařízení.</span></div>
+<p id="s" role="status"></p>
+<ul class="g" id="k"></ul>
+<h2>České televize na jejich webu</h2>
+<p>Tyto stanice vysílají živě na vlastních stránkách. Odkaz se otevře v novém okně, některé mohou chtít registraci.</p>
+<ul class="g" id="c"></ul>
+<footer>Naše TV tyto stanice neprovozuje, jejich signál neukládá ani neupravuje a za obsah odpovídají jejich provozovatelé. U každé uvádíme, kdo za ní stojí.</footer>
+</main>
+<script>!function(){"use strict";var e=[["France 24","anglicky","Francie, platí stát","UCQfwfsi5VrQ8yKZ-UWmAEFg"],["DW News","anglicky","Německo, platí stát","UCknLrEdhRCp1aegoMqRaCZg"],["WELT","německy","Německo, soukromá","UCZMsvbAhhRblVGXmEXW8TSA"],["France 24 (FR)","francouzsky","Francie, platí stát","UCCCPCZNChQdGa9EkATeye4g"],["DW Español","španělsky","Německo, platí stát","UCT4Jg8h03dD0iN3Pb5L0PMA"],["Nastojaščeje Vremja","rusky","Rádio Svobodná Evropa, Praha","UCBG57608Hukev3d0d-gvLhQ"],["NHK World","anglicky","Japonsko, veřejnoprávní","UCSPEjw8F2nQDtmUKPFNF7_A"],["ABC News Australia","anglicky","Austrálie, veřejnoprávní","UCVgO39Bk5sMo66-6o6Spn6Q"],["CNA","anglicky","Singapur, vlastní stát","UC83jt4dlz1Gjl58fzQrrKZg"],["Al Jazeera English","anglicky","Katar, platí stát","UCNye-wNBqNL5ZzHSJj3l8Bg"]],t=function(e){return document.getElementById(e)},n=null,o="",r=0;function a(e,t,n){var o=document.createElement(e),r=document.createElement("b"),a=document.createElement("small"),i=document.createElement("li");return r.textContent=t,a.textContent=n,o.appendChild(r),o.appendChild(a),i.appendChild(o),[i,o]}function i(e,n,o){if(t("s").textContent=n,o){var r=document.createElement("a");r.href="https://www.youtube.com/channel/"+e[3]+"/live",r.target="_blank",r.rel="noopener",r.textContent="Otevřít na YouTube",t("s").append(" ",r)}}addEventListener("message",function(t){if(/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(t.origin)&&n&&t.source===n.contentWindow)try{var r=JSON.parse(t.data),a=e.find(function(e){return e[3]===o});"onError"===r.event&&a&&i(a,a[0]+" teď živě nevysílá, nebo přehrávání zde nepovoluje.",1)}catch(e){}}),e.forEach(function(e){var c=a("button",e[0],e[1]+" · "+e[2]);c[1].type="button",c[1].setAttribute("aria-pressed","false"),c[1].dataset.k=e[3],c[1].onclick=function(){!function(e,a){document.querySelectorAll("#k button").forEach(function(e){e.setAttribute("aria-pressed",e===a)}),n&&n.remove(),clearInterval(r),o=e[3],(n=document.createElement("iframe")).title="Živé vysílání "+e[0],n.allow="autoplay; encrypted-media; fullscreen; picture-in-picture",n.allowFullscreen=!0,n.referrerPolicy="strict-origin-when-cross-origin",n.src="https://www.youtube-nocookie.com/embed/live_stream?channel="+e[3]+"&autoplay=1&enablejsapi=1&origin="+encodeURIComponent(location.origin);var c=n,l=0;c.onload=function(){r=setInterval(function(){if(++l>15||c!==n)return clearInterval(r);c.contentWindow.postMessage(JSON.stringify({event:"listening",id:e[3],channel:"widget"}),"*")},700)},t("o").appendChild(c),i(e,e[0]+" · "+e[1]+" · "+e[2]+".",1),t("o").scrollIntoView({block:"nearest"});try{history.replaceState(null,"","#"+e[3])}catch(e){}}(e,c[1])},t("k").appendChild(c[0])}),[["ČT24","zprávy, veřejnoprávní","https://www.ceskatelevize.cz/zive/ct24/"],["ČT1","veřejnoprávní","https://www.ceskatelevize.cz/zive/ct1/"],["ČT2","veřejnoprávní","https://www.ceskatelevize.cz/zive/ct2/"],["ČT sport","sport, veřejnoprávní","https://www.ceskatelevize.cz/zive/sport/"],["ČT :D","pro děti, veřejnoprávní","https://www.ceskatelevize.cz/zive/decko/"],["TN Live","zprávy TV Nova, soukromá","https://tn.nova.cz/tnlive"],["CNN Prima News","zprávy, soukromá","https://cnn.iprima.cz/vysilani"],["Prima","všechny kanály, soukromá","https://www.iprima.cz/zive"],["TV Noe","křesťanská, platí ji dárci","https://www.tvnoe.cz/zive/noe"]].forEach(function(e){var n=a("a",e[0]+" ↗",e[1]);n[1].href=e[2],n[1].target="_blank",n[1].rel="noopener",t("c").appendChild(n[0])})}();</script></body></html>
