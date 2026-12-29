@@ -62,6 +62,29 @@ def vyroci():
     js='window.VYROCI='+json.dumps({k:sorted(D[k]) for k in sorted(D)},ensure_ascii=False,separators=(',',':'))+';'
     (R/'assets/vyroci.js').write_text(js,encoding='utf-8');v=hashlib.md5(js.encode()).hexdigest()[:8]
     print('assets/vyroci.js',len(js.encode()),'B,',sum(map(len,D.values())),'událostí, v='+v);return v
+def souvislosti():
+    """src/souvislosti.txt + src/assets/souvislosti.js -> assets/souvislosti.js; hlídá délku textů, podklady a zdvojení"""
+    D=[];chyby=[];vid=set()
+    for n,l in enumerate((R/'src/souvislosti.txt').read_text(encoding='utf-8').split('\n'),1):
+        if not l.strip() or l[0]=='#':continue
+        if l[:2]=='= ':
+            k,p,r=[x.strip() for x in l[2:].split(' | ',2)]
+            velka=re.findall(r'\(\?-i:([^)]*)\)((?:\(\?![^)]*\))?)',r)   # zkratky psané jen velkými písmeny zvlášť
+            r=re.sub(r'\|?\(\?-i:[^)]*\)(?:\(\?![^)]*\))?\|?','|',r).strip('|')
+            if not all((R/f'assets/podklady/{p}-{i}.webp').exists() for i in(1,2)):chyby.append(f'řádek {n}: chybí podklad {p}')
+            D.append([k,p,r,'|'.join(a+b for a,b in velka),[]]);continue
+        t=l.strip()
+        if not D:chyby.append(f'řádek {n}: text bez tématu');continue
+        if not(170<=len(t)<=420):chyby.append(f'řádek {n}: délka {len(t)}')
+        if t[-1]!='.' or not t[0].isupper():chyby.append(f'řádek {n}: věta')
+        if re.search(r'\w\.(?:cz|sk|eu|com|net|org)\b|https?:',t):chyby.append(f'řádek {n}: název webu nesmí znít')
+        if t in vid:chyby.append(f'řádek {n}: dvakrát')
+        vid.add(t);D[-1][4].append(t)
+    chyby+=[f'{d[0]}: bez textu' for d in D if not d[4]]
+    if D[-1][0]!='obecne' or len({d[0] for d in D})!=len(D):chyby.append('poslední musí být obecne a klíče jedinečné')
+    if chyby:sys.exit('Chyba v src/souvislosti.txt: '+'; '.join(chyby[:14]))
+    js=mini((R/'src/assets/souvislosti.js').read_text(encoding='utf-8').replace('__SOUVISLOSTI__',json.dumps(D,ensure_ascii=False)))
+    (R/'assets/souvislosti.js').write_text(js,encoding='utf-8');print('assets/souvislosti.js',len(js.encode()),'B,',len(D),'témat,',len(vid),'textů');return hashlib.md5(js.encode()).hexdigest()[:8]
 POLI={'prislovi':2,'hadanka':2,'nepatri':2,'skupina':2,'protiklad':2,'pisnicka':2,'vzpominka':1,'pohyb':3,'pranostika':3}
 def senior():
     """src/senior/obsah.txt + jmena.json -> assets/senior.js; hlídá počet polí, zdvojení a úplnost"""
@@ -83,6 +106,7 @@ def senior():
 def sestav():
     se=senior()
     vy=vyroci()
+    so=souvislosti()
     M=json.loads((R/'assets/moderatori.json').read_text(encoding='utf-8'))['moderatori']
     for s in('specialni-projekty','dovolena','propusteni'):   # neaktivní: stav určuje složka
         for f in sorted((R/'assets/moderatori/neaktivni'/s).glob('*.json')):M.append({**json.loads(f.read_text(encoding='utf-8')),'stav':s})
@@ -93,6 +117,7 @@ def sestav():
         s=each_script((R/'src'/p).read_text(encoding='utf-8'),mini)
         s=re.sub(r'svgplayer\.js\?v=[0-9a-f]+','svgplayer.js?v='+hv,s);s=re.sub(r'vyroci\.js\?v=[0-9a-f]+','vyroci.js?v='+vy,s)
         s=re.sub(r'studio3d\.js\?v=[0-9a-f]+','studio3d.js?v='+hashlib.md5((R/'assets/studio3d.js').read_bytes()).hexdigest()[:8],s)
+        s=re.sub(r'souvislosti\.js\?v=[0-9a-f]+','souvislosti.js?v='+so,s)
         s=re.sub(r'senior\.js\?v=[0-9a-f]+','senior.js?v='+se,s)
         s=re.sub(r'mapa\.js\?v=[0-9a-f]+','mapa.js?v='+hashlib.md5((R/'assets/mapa.js').read_bytes()).hexdigest()[:8],s)
         (R/p).parent.mkdir(exist_ok=True);(R/p).write_text(s,encoding='utf-8');print(p,len(s.encode()),'B')
