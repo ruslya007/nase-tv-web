@@ -1,0 +1,7 @@
+{
+ "name": "ntv-studio3d",
+ "private": true,
+ "description": "Naše TV – 3D studio pro animované vysílání. Sestavení: python3 tools/studio3d.py",
+ "dependencies": { "three": "0.188.0" },
+ "devDependencies": { "esbuild": "0.28.0" }
+}

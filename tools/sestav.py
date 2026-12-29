@@ -92,6 +92,7 @@ def sestav():
     for p in PAGES:
         s=each_script((R/'src'/p).read_text(encoding='utf-8'),mini)
         s=re.sub(r'svgplayer\.js\?v=[0-9a-f]+','svgplayer.js?v='+hv,s);s=re.sub(r'vyroci\.js\?v=[0-9a-f]+','vyroci.js?v='+vy,s)
+        s=re.sub(r'studio3d\.js\?v=[0-9a-f]+','studio3d.js?v='+hashlib.md5((R/'assets/studio3d.js').read_bytes()).hexdigest()[:8],s)
         s=re.sub(r'senior\.js\?v=[0-9a-f]+','senior.js?v='+se,s)
         s=re.sub(r'mapa\.js\?v=[0-9a-f]+','mapa.js?v='+hashlib.md5((R/'assets/mapa.js').read_bytes()).hexdigest()[:8],s)
         (R/p).parent.mkdir(exist_ok=True);(R/p).write_text(s,encoding='utf-8');print(p,len(s.encode()),'B')

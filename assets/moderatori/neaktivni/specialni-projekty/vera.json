@@ -2,12 +2,11 @@
  "id": "vera",
  "name": "Věra Lipenská",
  "g": "f",
- "age": 61,
- "skin": "#f0c9ad",
- "hair": "#b9b2ab",
- "hs": "updo",
- "glasses": true,
- "eye": "#4f6d8a",
+ "age": 44,
+ "skin": "#eec7ab",
+ "hair": "#cbb08a",
+ "hs": "bob",
+ "eye": "#5f7f9a",
  "role": "Kultura, historie a pořady pro seniory",
  "blocks": [
   "Kultura",
@@ -23,5 +22,35 @@
  "vlastni": [
   "kultura",
   "historie"
- ]
+ ],
+ "foto": {
+  "cut": "foto/vera-cut.webp",
+  "depth": "foto/vera-hloubka.png",
+  "eyes": [
+   [
+    0.4313,
+    0.2928,
+    0.0349,
+    0.0126
+   ],
+   [
+    0.5687,
+    0.2874,
+    0.036,
+    0.0137
+   ]
+  ],
+  "mouth": [
+   0.511,
+   0.4245,
+   0.0527,
+   0.0,
+   0.0059
+  ],
+  "focus": [
+   0.5,
+   0
+  ],
+  "pomer": "898/1000"
+ }
 }

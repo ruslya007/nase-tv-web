@@ -21,17 +21,47 @@
    "rate": 1,
    "bio": "Hlavní tvář večerních zpráv. Mluví klidně a věcně, u sporných témat vždy připomene, kdo co tvrdí a jak to ověřit.",
    "motto": "Fakta první, názory označené.",
-   "vyroba": true
+   "vyroba": true,
+   "foto": {
+    "cut": "foto/tereza-cut.webp",
+    "depth": "foto/tereza-hloubka.png",
+    "eyes": [
+     [
+      0.4286,
+      0.316,
+      0.0427,
+      0.011
+     ],
+     [
+      0.5933,
+      0.3102,
+      0.0448,
+      0.0112
+     ]
+    ],
+    "mouth": [
+     0.5167,
+     0.4696,
+     0.0654,
+     0.0,
+     0.005
+    ],
+    "focus": [
+     0.5,
+     0
+    ],
+    "pomer": "887/1000"
+   }
   },
   {
    "id": "adela",
    "name": "Adéla Jizerská",
    "g": "f",
    "age": 29,
-   "skin": "#f3d0b2",
-   "hair": "#c9a063",
-   "hs": "bob",
-   "eye": "#3f6f73",
+   "skin": "#f0c4a6",
+   "hair": "#b4532a",
+   "hs": "long",
+   "eye": "#5f7f5a",
    "role": "Počasí, příroda a region",
    "blocks": [
     "Počasí",
@@ -41,7 +71,37 @@
    "rate": 1.04,
    "bio": "Provází předpovědí počasí a regionálními zprávami. Vysvětluje výstrahy srozumitelně a s praktickými radami.",
    "motto": "Počasí vysvětlené tak, aby se podle něj dalo jednat.",
-   "vyroba": true
+   "vyroba": true,
+   "foto": {
+    "cut": "foto/adela-cut.webp",
+    "depth": "foto/adela-hloubka.png",
+    "eyes": [
+     [
+      0.435,
+      0.2786,
+      0.0394,
+      0.0132
+     ],
+     [
+      0.5774,
+      0.275,
+      0.039,
+      0.0128
+     ]
+    ],
+    "mouth": [
+     0.5112,
+     0.4066,
+     0.0606,
+     0.0,
+     0.0093
+    ],
+    "focus": [
+     0.5,
+     0
+    ],
+    "pomer": "894/1000"
+   }
   },
   {
    "id": "daniel",
@@ -262,7 +322,7 @@
    "g": "m",
    "age": 52,
    "skin": "#efc3a0",
-   "hair": "#2b2420",
+   "hair": "#6f6d6a",
    "gray": true,
    "hs": "side",
    "glasses": true,
@@ -275,7 +335,37 @@
    "pitch": 0.88,
    "rate": 0.96,
    "bio": "Ekonomický komentátor a průvodce šachovým deníkem. Vysvětluje inflaci, rozpočty i zahájení partií na příkladech.",
-   "motto": "Složité věci jednoduše, ale ne zjednodušeně."
+   "motto": "Složité věci jednoduše, ale ne zjednodušeně.",
+   "foto": {
+    "cut": "foto/ondrej-cut.webp",
+    "depth": "foto/ondrej-hloubka.png",
+    "eyes": [
+     [
+      0.3444,
+      0.2982,
+      0.0643,
+      0.0111
+     ],
+     [
+      0.6068,
+      0.3039,
+      0.0596,
+      0.0116
+     ]
+    ],
+    "mouth": [
+     0.4701,
+     0.4696,
+     0.112,
+     0.0,
+     0.0048
+    ],
+    "focus": [
+     0.5,
+     0
+    ],
+    "pomer": "615/1000"
+   }
   },
   {
    "id": "lucie",
@@ -347,17 +437,47 @@
    "pitch": 1,
    "rate": 1.08,
    "bio": "Mladý moderátor vzdělávacích pořadů a mediální gramotnosti. Ukazuje, jak poznat dezinformace a ověřit zdroj.",
-   "motto": "Nevěř, ověř."
+   "motto": "Nevěř, ověř.",
+   "foto": {
+    "cut": "foto/krystof-cut.webp",
+    "depth": "foto/krystof-hloubka.png",
+    "eyes": [
+     [
+      0.3816,
+      0.3746,
+      0.0298,
+      0.0145
+     ],
+     [
+      0.5,
+      0.3645,
+      0.0291,
+      0.0135
+     ]
+    ],
+    "mouth": [
+     0.4515,
+     0.51,
+     0.0515,
+     -0.0971,
+     0.0025
+    ],
+    "focus": [
+     0.5,
+     0
+    ],
+    "pomer": "1133/1000"
+   }
   },
   {
    "id": "simona",
    "name": "Simona Nisová",
    "g": "f",
    "age": 31,
-   "skin": "#f4d2b8",
-   "hair": "#a8532a",
-   "hs": "ponytail",
-   "eye": "#3e7a5e",
+   "skin": "#ecc3a3",
+   "hair": "#b58a5a",
+   "hs": "long",
+   "eye": "#5f7f9a",
    "smile": true,
    "dress": {
     "col": 7,
@@ -374,7 +494,37 @@
    "rate": 1.04,
    "bio": "Provází víkendovým vysíláním: pozvánky na koncerty, výstavy a akce v kraji, dobré zprávy a rozhovory s lidmi, kteří něco dokázali. Mluví vesele, ale vždy řekne, kdo akci pořádá a kolik stojí vstupné.",
    "motto": "Víkend patří lidem a dobrým zprávám.",
-   "vyroba": true
+   "vyroba": true,
+   "foto": {
+    "cut": "foto/simona-cut.webp",
+    "depth": "foto/simona-hloubka.png",
+    "eyes": [
+     [
+      0.425,
+      0.3229,
+      0.0355,
+      0.014
+     ],
+     [
+      0.555,
+      0.3132,
+      0.0345,
+      0.014
+     ]
+    ],
+    "mouth": [
+     0.5009,
+     0.4671,
+     0.0573,
+     -0.0085,
+     0.0165
+    ],
+    "focus": [
+     0.5,
+     0
+    ],
+    "pomer": "1066/1000"
+   }
   }
  ]
 }

@@ -1,0 +1,68 @@
+{
+ "jmeno": "Kryštof",
+ "hlava": {
+  "stred": [
+   360,
+   170
+  ],
+  "polomer": [
+   125,
+   145
+  ]
+ },
+ "oci": [
+  {
+   "vnejsi": [
+    300,
+    226
+   ],
+   "vnitrni": [
+    339,
+    227
+   ],
+   "horni": 10,
+   "dolni": 5,
+   "duhovka": [
+    320,
+    221,
+    6
+   ]
+  },
+  {
+   "vnejsi": [
+    419,
+    218
+   ],
+   "vnitrni": [
+    381,
+    224
+   ],
+   "horni": 10,
+   "dolni": 4,
+   "duhovka": [
+    400,
+    216,
+    6
+   ]
+  }
+ ],
+ "usta": [
+  367,
+  306
+ ],
+ "krivka": [
+  35,
+  0,
+  -6,
+  -1.5
+ ],
+ "styl": {
+  "hlava": 0.6,
+  "kyvani": 0.55,
+  "dech": 1,
+  "seed": 37,
+  "duraz": 0.2,
+  "pohled": 1,
+  "usmev": 0.35
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "jmeno": "Ondřej",
+ "hlava": {
+  "stred": [
+   375,
+   340
+  ],
+  "polomer": [
+   270,
+   350
+  ]
+ },
+ "oci": [
+  {
+   "vnejsi": [
+    217,
+    374
+   ],
+   "vnitrni": [
+    312,
+    374
+   ],
+   "horni": 15,
+   "dolni": 9,
+   "duhovka": [
+    276,
+    370,
+    15
+   ]
+  },
+  {
+   "vnejsi": [
+    510,
+    380
+   ],
+   "vnitrni": [
+    422,
+    381
+   ],
+   "horni": 15,
+   "dolni": 10,
+   "duhovka": [
+    463,
+    377,
+    15
+   ]
+  }
+ ],
+ "usta": [
+  361,
+  586
+ ],
+ "krivka": [
+  86,
+  0,
+  0,
+  -6
+ ],
+ "styl": {
+  "hlava": 0.6,
+  "kyvani": 0.55,
+  "dech": 1,
+  "seed": 31,
+  "duraz": 0.2,
+  "pohled": 1,
+  "usmev": 0.35
+ }
+}
