@@ -130,8 +130,13 @@ main{position:relative;min-height:0;display:flex;flex-direction:column;justify-c
     K.push({ ot: ["Přeji vám hezké dopoledne.", "Přeji vám hezké odpoledne.", "Přeji vám klidný večer."][o], od: "Když něco potřebujete, zavolejte personál.", mysli: 4, cti: 7 });
     return K.filter(Boolean).map(function (k) { k.ver = 1; if (k.bezcary === undefined && k.mysli < 8) k.bezcary = 1; k.nad = k.nad || "Věra Lipenská, virtuální moderátorka"; return k; });
   }
+  /* 2.86: Věra má stejnou podobu jako ve zprávách a ve videích */
   function postavVeru() {
-    try { var p = Object.assign({}, window.SvgClip.persona("vera"), { smile: true, dress: { col: 2, neck: 4, sleeve: 2, belt: 0, necklace: 0 } }); if (p.id !== "vera") return; VERA = window.SvgClip.Portrait($("ver"), p, { bg1: "#cfe4f8", bg2: "#f6fbff" }, 3); var s = $("ver").querySelector("svg"); s.setAttribute("viewBox", "60 8 480 502"); s.setAttribute("preserveAspectRatio", "xMidYMax meet"); [].slice.call(s.children).forEach(function (e) { if (e.tagName === "rect" || e.tagName === "circle") e.remove(); }); } catch (e) { VERA = null; $("ver").textContent = ""; }   /* bez postavy běží úvod jako text */
+    try {
+      var p = window.SvgClip.persona("vera"), F = p.foto; if (p.id !== "vera" || !F) return;
+      var e = document.createElement("div"); e.style.cssText = "position:absolute;left:0;right:0;bottom:0;aspect-ratio:" + F.pomer; $("ver").textContent = ""; $("ver").appendChild(e);
+      VERA = window.Portrait3D(e, { cut: "../assets/" + F.cut, depth: "../assets/" + F.depth, eyes: F.eyes, mouth: F.mouth, focus: [0.5, 0], live: true, blink: true, badge: false, alt: "Věra Lipenská – postava vytvořená umělou inteligencí" });
+    } catch (e) { VERA = null; window.console && console.warn("Věra:", e.message); }
   }
   /* ústa podle hlásek: odhad délky slov, který dolaďují hlášení prohlížeče o začátku slova */
   function usta(veta) {
