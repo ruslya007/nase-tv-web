@@ -3,6 +3,7 @@
 src/index.html          -> index.html          (vložené <script> se minifikují)
 src/studio/index.php    -> studio/index.php
 src/panel/index.html    -> panel/index.html   (panel výstrah; mapu vytváří tools/mapa.py)
+src/kanaly/index.html   -> kanaly/index.html  (oficiální živé kanály)
 src/senior/             -> senior/index.html, assets/senior.js
 src/assets/svgplayer.js -> assets/svgplayer.js (+ ?v=otisk do obou stránek)
 Použití: python3 tools/sestav.py   (potřebuje Node: npm i terser v adresáři tools/ nebo globálně)
@@ -22,7 +23,7 @@ def pretty(js):return run([tool('prettier'),'--parser','babel','--print-width','
 def mini(js):return run([tool('terser'),'-c','-m'],js).rstrip(';\n')+';' if js.strip() else js
 def each_script(html,fn):
     return SCRIPT.sub(lambda m:m[1]+(fn(m[2]) if m[2].strip() else m[2])+m[3],html)
-PAGES=['index.html','studio/index.php','panel/index.html','senior/index.html']
+PAGES=['index.html','studio/index.php','panel/index.html','senior/index.html','kanaly/index.html']
 def zdroj():
     for p in PAGES:
         s=(R/p).read_text(encoding='utf-8');o=R/'src'/p;o.parent.mkdir(parents=True,exist_ok=True)
