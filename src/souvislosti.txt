@@ -54,23 +54,25 @@ Když se mluví o meziročním růstu cen, porovnává se stejný měsíc letos 
 = urok | penize | úrok|sazb[yau]|hypoté|čnb|národní bank|úvěr|půjč
 Základní úrokovou sazbu určuje bankovní rada České národní banky. Když sazba roste, půjčky a hypotéky se obvykle prodražují a spoření vynáší víc. Smyslem je ovlivnit ceny v celé ekonomice, změna se ale projeví až po mnoha měsících.
 
-= investice | ekonomika | investi|dluhopis|akci[eíi](?!\p{L})|burz|fond[ůyu]?(?!\p{L})|kryptom|bitcoin|sázk[ya]|sázek|polymarket
+= investice | ekonomika | investi|dluhopis|akci[eíi](?!\p{L})|burz|podílov\p{L}* fond|investiční fond|kryptom|bitcoin|sázk[ya]|sázek|polymarket
 Dluhopis je v podstatě půjčka státu nebo firmě, akcie je podíl ve firmě. Obojí může vydělat i prodělat a minulé výnosy nic nezaručují. Obecné pravidlo říká nevkládat všechny peníze na jedno místo a rozumět tomu, co kupuji.
 Na trzích, kde se sází na budoucí události, se může projevit i zneužití neveřejných informací. Na burzách je takové jednání zakázané a trestné. U nových internetových platforem se teprve hledá, jaká pravidla na ně mají platit a kdo je má hlídat.
 
-= mzda | penize | mzd|plat[yůu]?(?!\p{L})|odměňov|minimální mzd|nezaměstnan|zaměstnan|pracovní trh|kolik bere
+= mzda | penize | mzd|plat[yůu]?(?!\p{L})|odměňov|minimální mzd|nezaměstnan|zaměstnan|pracovní trh|uchazeč|pracovn\p{L}* (?:míst|síl)|kancelářsk\p{L}* míst|kolik bere
 Průměrnou mzdu zvyšuje menší počet lidí s vysokými příjmy. Lepší představu dává takzvaný medián, tedy hodnota přesně uprostřed: polovina zaměstnanců bere víc a polovina méně. Evropská pravidla navíc směřují k tomu, aby odměňování bylo průhlednější.
 
-= recese | ekonomika | rece[sc]|hdp|ekonomi|hospodářs|firm[ayou](?!\p{L})|průmysl|export|podnik
+= recese | ekonomika | rece[sc]|hdp|ekonomi|hospodářs|firm[ayou](?!\p{L})|průmysl|export
 O recesi se obvykle mluví, když výkon ekonomiky klesá dvě čtvrtletí za sebou. Lidé ji poznají hlavně podle toho, že firmy méně investují a hůř se hledá práce. Pro celkový obraz je ale potřeba sledovat i ceny, mzdy a zaměstnanost.
 Výkon ekonomiky měří hrubý domácí produkt, tedy hodnota všeho, co se v zemi za určitou dobu vyrobí a poskytne. První odhady se později zpřesňují podle úplnějších údajů. Proto se čísla z jednoho čtvrtletí vyplatí brát s rezervou.
 
 = rozpocet | politika | rozpoč|schodek|schodk|státní dluh|miliard
 Státní rozpočet navrhuje vláda a schvaluje ho Poslanecká sněmovna, Senát o něm nehlasuje. Největší část výdajů tvoří důchody a další sociální dávky, potom platy a zdravotnictví či školství. Když jsou výdaje vyšší než příjmy, vzniká schodek a stát si musí půjčit.
 
-= bydleni | bydleni | nemovitost|byt[yůu]?(?!\p{L})|dom[yůu](?!\p{L})|garáž|nájem|nájm|bydlen|nábyt|stavb\p{L}* (?:dom|byt)|stavebn|developer
-Ceny nemovitostí ovlivňuje poloha, úroky hypoték, náklady na stavbu i to, kolik se staví nových bytů. Velká města jsou výrazně dražší než menší obce. U každého srovnání záleží na tom, zda jde o nabídkové ceny, nebo o skutečně uzavřené prodeje.
+= nabytek | bydleni | nábyt|zařizov|skříň|skříně|interiér
 Při zařizování bytu dnes lidé často hledají věci, které se dají přizpůsobit nebo přestavět. U nábytku se vyplatí ověřit rozměry, stabilitu a možnost koupit náhradní díly. Vysoké skříně by měly být připevněné ke zdi, zejména tam, kde jsou malé děti.
+
+= bydleni | bydleni | nemovitost|byt[yůu]?(?!\p{L})|dom[yůu](?!\p{L})|garáž|nájem|nájm|bydlen|stavb\p{L}* (?:dom|byt)|stavebn|developer
+Ceny nemovitostí ovlivňuje poloha, úroky hypoték, náklady na stavbu i to, kolik se staví nových bytů. Velká města jsou výrazně dražší než menší obce. U každého srovnání záleží na tom, zda jde o nabídkové ceny, nebo o skutečně uzavřené prodeje.
 
 = energie | energie | energi|elektř|elektrár|plyn[uem]?(?!\p{L})|teplár|solár|fotovolt|větrn|jadern|temelín|dukovan
 Elektřinu v Česku vyrábějí hlavně jaderné a uhelné elektrárny, podíl slunce a větru postupně roste. Domácnost v ceně neplatí jen samotnou energii, ale také její dopravu po síti a daně. Proto se vyplatí porovnávat celkovou cenu, ne jen jednu položku.
@@ -87,7 +89,7 @@ Respirační infekce přicházejí hlavně v chladných měsících, kdy jsou li
 = leky | lekarna | lék[yůu]?(?!\p{L})|léků|lékárn|farmac|antibiot|recept[uy]?(?!\p{L})
 Stejná účinná látka se může prodávat pod několika obchodními názvy. Kdo si vezme dva takové léky najednou, může dostat dvojnásobnou dávku, aniž by to věděl. Proto se vyplatí číst složení na krabičce a o kombinaci se poradit s lékárníkem nebo lékařem.
 
-= dusevni | priroda | duševn|psychi|psycholog|trauma|depres|úzkost|stres|závist|rivalit|autism|terapi
+= dusevni | priroda | duševn|psychi|psycholog|trauma|depres|úzkost|stres|závist|rivalit|hádk|rodičovsk|autism|terapi
 O duševní zdraví je potřeba pečovat stejně jako o tělesné. Pomáhá spánek, pohyb a někdo, komu se dá svěřit. Kdo potřebuje pomoc hned, může kdykoli a zdarma zavolat Linku první psychické pomoci, číslo je 116 123, děti Linku bezpečí 116 111.
 
 = senior | nemocnice | senior|geriatr|stárnut|stáří|domov\p{L}* důchod|následn\p{L}* péč|paliativ|domácí péč|pečov
@@ -114,8 +116,11 @@ Fotografie, hlas i celý životní příběh se dnes dají vytvořit uměle běh
 = podvod | policie | podvod|podvád|falešn|kyber|hacker|phishing|napálil
 Podvodníci tlačí na rychlost a na emoce. Banka ani policie po vás nikdy nebudou chtít heslo, kód ze zprávy nebo převod peněz na bezpečný účet. Nejlepší obrana je zavěsit a zavolat zpátky na číslo, které si sami najdete.
 
-= robot | technika | robot|rubik|automatiz|stroj[eůi]?(?!\p{L})
+= rubik | technika | rubik
 Rubikovu kostku vymyslel v roce 1974 maďarský architekt Ernő Rubik. Má přes 43 trilionů možných poloh, a přesto se dá z každé složit nejvýš dvaceti tahy. Právě proto je oblíbenou zkouškou pro rychlé kamery, motory a řídicí programy robotů.
+
+= robot | technika | robot|automatiz|stroj[eůi]?(?!\p{L})
+Robot je stroj, který podle programu vnímá okolí a sám vykonává práci. Nejvíc jich pracuje v továrnách, přibývá jich ale i ve skladech, nemocnicích a při hlídání objektů. Slovo robot dal světu český spisovatel Karel Čapek ve hře R.U.R. z roku 1920, vymyslel ho jeho bratr Josef.
 
 = technika | technika | technolog|počítač|internet|mobil|aplikac|digitál|wi-?fi|telefon|software|elektromobil|bateri|klimatizac
 Veřejná bezdrátová síť je pohodlná, ale není to místo pro bankovnictví a důležitá hesla. Bezpečnější je počkat na vlastní připojení nebo použít mobilní data. V každém zařízení se vyplatí mít zapnuté automatické aktualizace.
@@ -158,18 +163,17 @@ Grandslamové turnaje jsou v tenise čtyři: v Austrálii, v Paříži, ve Wimbl
 = orientace | priroda | orientační\p{L}* běh|maraton|běžec|běžk[yí]n
 Při orientačním běhu hledá závodník kontroly v terénu jen s mapou a buzolou. Nestačí být rychlý, je potřeba dobře číst krajinu a rozhodovat se za běhu. Sport vznikl ve Skandinávii a dá se mu věnovat od dětství až do vysokého věku.
 
-= sport | sport | sport|závod|mistrovstv|olymp|medail|trenér|zápas|vítězstv|zvítěz|atlet|cyklist|zlato|soupeř|lig[auy](?!\p{L})
+= sport | sport | sport|lezec|lezen|formul\p{L}* 1|závod|mistrovstv|olymp|medail|trenér|zápas|vítězstv|zvítěz|atlet|cyklist|zlato|soupeř|lig[auy](?!\p{L})
 Ve vrcholovém sportu rozhodují drobnosti: spánek, regenerace, technika a klid v hlavě. Pro zdraví ale stačí mnohem méně. Dospělým se doporučuje aspoň dvě a půl hodiny svižného pohybu týdně, klidně rozdělené do kratších procházek.
 Za každým výkonem na hřišti stojí celý tým lidí: trenéři, lékaři, fyzioterapeuti i rodina. Fanoušci většinou vidí jen výsledek. Sportovci sami často říkají, že nejvíc se naučili z porážek, které dokázali v klidu rozebrat.
 
-= ohnostroj | oslava | pyrotech|ohňostr|petard|silvest|nový rok|nového roku|novoroč|pf \d
+= ohnostroj | oslava | pyrotech|ohňostr|petard|rachejtl
 Hluk petard trápí malé děti, nemocné lidi i zvířata. V České republice platí pro pyrotechniku přísná pravidla a města ji mohou na svém území dále omezit. Nevybuchlou petardu nikdy znovu nezapalujte a při popálení rychle chlaďte ránu studenou vodou.
-Silvestr má jméno podle papeže Silvestra, který zemřel 31. prosince roku 335. Nový rok vítají jako první obyvatelé ostrovů v Tichém oceánu a oslava postupně obejde celou zeměkouli. K nám dorazí o mnoho hodin později.
 
 = trikral | oslava | tříkrál|tři král|tři krále|koled[nuya]
 Tříkrálovou sbírku pořádá Charita a koledníci při ní chodí dům od domu. Poznáte je podle zapečetěné pokladničky a průkazky vedoucího skupinky. Na dveře píší písmena K, M a B, která se vykládají jako prosba, aby Kristus požehnal tomuto domu.
 
-= vanoce | oslava | vánoc|vánoč|advent|štědr|stromeč|dárek|dárk|svátk
+= vanoce | oslava | vánoc|vánoč|advent|štědr|stromeč|svátk
 Zdobení vánočního stromku se do českých zemí rozšířilo v devatenáctém století. Prodejny po svátcích zlevňují a zboží koupené přes internet se dá vrátit do čtrnácti dnů i bez udání důvodu. V kamenném obchodě to záleží na dobré vůli prodejce.
 
 = zoo | zvirata | zoo(?!\p{L})|zvíř|veterin|kočk|koček|koně?(?!\p{L})|koni|pes(?!\p{L})|ps[iůya](?!\p{L})|psů|slon|žiraf|útulk|chovatel
@@ -244,7 +248,7 @@ Volit může v Česku každý občan od osmnácti let. Poslanecká sněmovna má
 Vládu tvoří předseda a ministři a potřebuje důvěru Poslanecké sněmovny. Zákon musí projít třemi čteními ve Sněmovně, potom Senátem a nakonec ho podepisuje prezident. Díky tomu má veřejnost čas návrh připomínkovat a sledovat, jak se mění.
 U politických výroků se vyplatí rozlišovat, co je ověřený fakt, co slib a co názor. Pomáhá podívat se na čísla, na dobu, za kterou se měří, a na to, co říká druhá strana. My proto u sporných témat připomínáme, že jde o věc, na kterou jsou různé pohledy.
 
-= media | knihy | čtk(?!\p{L})|televiz|rozhlas|novinář|médi[aí]|rad[aěyu] čtk|vysílán|tisk[ou]?(?!\p{L})
+= media | knihy | čtk(?!\p{L})|česk\p{L}* televiz|veřejnoprávn\p{L}* (?:medi|médi)|rozhlas|novinář|médi[aí]|rad[aěyu] čtk|vysílán|tisk[ou]?(?!\p{L})
 Veřejnoprávní média v Česku kontrolují rady, jejichž členy volí Poslanecká sněmovna, u televize a rozhlasu také Senát. Mají dohlížet na hospodaření a plnění zákona, ne určovat obsah zpráv. Nezávislost redakcí je důležitá proto, aby si lidé mohli udělat vlastní názor z ověřených informací.
 
 = program | film | televizní program|estrád|pořad[ůyu]?(?!\p{L})|seriál|netflix|streaming|hbo
@@ -277,7 +281,7 @@ Povinná školní docházka trvá v Česku devět let. Její základ položila u
 = mhd | doprava | mhd(?!\p{L})|autobus|tramvaj|trolejbus|vlak|železni|jízdn|spoj[eůí](?!\p{L})|spojení
 Veřejná doprava ušetří místo ve městě: jeden plný autobus nahradí desítky aut. Cestující nejvíc oceňují přímé spojení bez přestupu, pravidelný jízdní řád a návaznost. Změny začínají platit často s novým rokem, proto se vyplatí zkontrolovat svůj spoj předem.
 
-= silnice | doprava | silnic|dálnic|uzavír|doprav|most[uyů]?(?!\p{L})|parkov|kolon|objížď|křižovat|tunel
+= silnice | doprava | silnic|dálnic(?!e do)|uzavír|doprav|most[uyů]?(?!\p{L})|parkov|kolon|objížď|křižovat|tunel
 Uzavírka znamená komplikace, ale bez pravidelných oprav by silnice a mosty stárly rychleji. Objížďku je lepší naplánovat ještě před jízdou, navigace ji nemusí znát hned. V zúženém místě funguje zipování: auta se střídají až těsně u překážky.
 
 = obchod | obchod | obchod|nákup|prodej|zákazn|slev[ya]|e-?shop|potravin|restaurac|elektro|mód[ay]
@@ -295,8 +299,11 @@ Městské zpravodaje a weby radnic jsou často nejrychlejší cestou k praktick�
 = jidlo | jidlo | jídl|jíst|kuchař|vaření|recepty|ovoce|zelenin|pečiv|výživ|nealko
 Pestrá strava nemusí být drahá. Základem je zelenina, ovoce, luštěniny a celozrnné pečivo, k pití hlavně voda. Podle Státního zdravotního ústavu lidé u nás jedí méně zeleniny, než se doporučuje, a naopak příliš soli.
 
-= rozlouceni | knihy | rozlouč|opustili nás|pohř[eb]|zemřel|úmrt|zesnul|vzpomín
+= rozlouceni | knihy | rozlouč|opustili nás|pohř[eb]|zemřel(?!ých)|úmrt|zesnul|vzpomín
 Ztráta blízkého člověka je jedna z nejtěžších chvil v životě. Pomáhá, když na ni pozůstalí nejsou sami, stačí obyčejná přítomnost nebo pomoc s vyřizováním. Smutek nemá daný čas a každý ho prožívá po svém.
+
+= silvestr | oslava | silvest|nový rok|nového roku|pf \d
+Silvestr má jméno podle papeže Silvestra, který zemřel 31. prosince roku 335. Nový rok vítají jako první obyvatelé ostrovů v Tichém oceánu a oslava postupně obejde celou zeměkouli. K nám dorazí o mnoho hodin později.
 
 = rocni | svet | rok 20\d\d|rok[ue] 20\d\d|přehled roku|letos|vyhlídk|budoucn
 Ohlédnutí za rokem ukazuje, jak rychle se mění to, čemu věnujeme pozornost. Velké události zůstávají v paměti, drobné dobré zprávy se snadno ztratí. Obě skupiny k obrazu roku patří, a proto do vysílání zařazujeme i to, co se podařilo.
