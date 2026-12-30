@@ -1,0 +1,929 @@
+v00001|Černý táhne jezdcem na dé dva, mat.
+v00002|Bílý táhne dámou na há dva, mat.
+v00003|Zítra v Hradci Králové bude zataženo a chladno.
+v00004|Černý bere střelcem na há osm, šach.
+v00005|Partie začala jako Caro-Kannova obrana a brzy se zostřila.
+v00006|Černý bere králem na ef šest, šach.
+v00007|V úterý ráno bude kolem mínus osm stupňů.
+v00008|Ve středu ráno bude kolem mínus čtyři stupňů.
+v00009|Divadlo uvede premiéru nové komedie v sobotu večer.
+v00010|Bílý táhne pěšcem na ef tři.
+v00011|Akce se koná třicátého dubna.
+v00012|Zítra v Trutnově bude převážně jasno a beze srážek.
+v00013|V úterý vystoupí teploty až na sedm stupňů.
+v00014|V pátek vystoupí teploty až na tři stupňů.
+v00015|Dohromady je to dokonalá konstrukce, které si ale často všimneme teprve, když začne bolet.
+v00016|Zítra v Jablonci nad Nisou hrozí bouřky s kroupami.
+v00017|Zítra v Olomouci očekáváme sněžení a náledí na silnicích.
+v00018|Jana Knedlíková byla uvedena do Síně slávy Evropské házenkářské federace.
+v00019|Bílý bere pěšcem na há čtyři, šach.
+v00020|Doby, kdy bylo kupované cukroví ostudou hospodyně, jsou už pryč.
+v00021|Černý bere dámou na é sedm, šach.
+v00022|V sobotu vystoupí teploty až na dva stupňů.
+v00023|Bílý bere střelcem na cé sedm, šach.
+v00024|Jak vyléčit vážné potíže s chodidlem a kdy je nutná operace?
+v00025|Černý bere věží na á šest, šach.
+v00026|Bílý táhne pěšcem na ef dva, mat.
+v00027|Černý táhne králem na gé čtyři.
+v00028|Bílý táhne dámou na á šest, mat.
+v00029|Zítra v Praze přijde déšť a silný vítr.
+v00030|V sobotu ráno bude kolem mínus čtyři stupňů.
+v00031|Černý táhne jezdcem na á pět.
+v00032|Zítra v Plzni přijde déšť a silný vítr.
+v00033|Akce se koná třetího srpna.
+v00034|Akce se koná prvního července.
+v00035|V pátek ráno bude kolem mínus čtyři stupňů.
+v00036|Ve čtvrtek vystoupí teploty až na deset stupňů.
+v00037|V pondělí vystoupí teploty až na tři stupňů.
+v00038|Ve čtvrtek vystoupí teploty až na jedenáct stupňů.
+v00039|V pátek ráno bude kolem mínus jedenáct stupňů.
+v00040|Nyní je už zpátky doma u své pětileté majitelky.
+v00041|V neděli vystoupí teploty až na dva stupňů.
+v00042|V sobotu vystoupí teploty až na dvanáct stupňů.
+v00043|Vypadl v semifinále, přesto zazářil až za oceánem.
+v00044|Akce se koná dvacátého září.
+v00045|V pátek vystoupí teploty až na čtyři stupňů.
+v00046|Zítra v Turnově teploty klesnou pod bod mrazu.
+v00047|Zítra v Liberci očekáváme sněžení a náledí na silnicích.
+v00048|Akce se koná prvního května.
+v00049|Černý táhne dámou na ef pět.
+v00050|Černý táhne králem na cé osm, mat.
+v00051|Zítra v Děčíně ráno bude mlha, odpoledne se vyjasní.
+v00052|Zítra v Karlových Varech bude převážně jasno a beze srážek.
+v00053|Bílý táhne králem na cé pět, mat.
+v00054|Bílý táhne jezdcem na á pět.
+v00055|Černý táhne věží na cé šest, mat.
+v00056|V neděli ráno bude kolem mínus dva stupňů.
+v00057|Ve středu vystoupí teploty až na osm stupňů.
+v00058|Bílý táhne střelcem na dé osm, mat.
+v00059|Černý bere dámou na bé tři, šach.
+v00060|Akce se koná prvního března.
+v00061|Bílý táhne králem na dé jedna.
+v00062|Černý bere dámou na á pět, šach.
+v00063|Bílý táhne věží na dé dva.
+v00064|Bílý táhne věží na bé osm.
+v00065|V neděli vystoupí teploty až na pět stupňů.
+v00066|V neděli vystoupí teploty až na jedna stupňů.
+v00067|Bílý táhne pěšcem na gé dva, mat.
+v00068|Bílý táhne králem na á dva, mat.
+v00069|Černý táhne věží na dé tři.
+v00070|Zítra v Trutnově bude zataženo a chladno.
+v00071|Černý táhne králem na ef sedm.
+v00072|Černý táhne střelcem na bé čtyři.
+v00073|Zítra v Děčíně teploty klesnou pod bod mrazu.
+v00074|Zítra v Děčíně bude polojasno a místy přeháňky.
+v00075|Akce se koná třicátého září.
+v00076|Akce se koná dvacátého dubna.
+v00077|Akce se koná dvacátého ledna.
+v00078|V neděli vystoupí teploty až na sedm stupňů.
+v00079|V pondělí ráno bude kolem mínus osm stupňů.
+v00080|Zítra v Frýdlantu hrozí bouřky s kroupami.
+v00081|Všimla si ho i sportovní redakce amerického deníku The New York Times.
+v00082|Zítra v Plzni na horách napadne až dvacet centimetrů sněhu.
+v00083|Bílý táhne střelcem na á jedna, mat.
+v00084|Černý bere dámou na gé sedm, šach.
+v00085|V pátek ráno bude kolem mínus dva stupňů.
+v00086|Ve středu vystoupí teploty až na deset stupňů.
+v00087|V sobotu vystoupí teploty až na devět stupňů.
+v00088|Matera v regionu Basilicata proslula unikátními jeskynními obydlími, kamennými domy vystavěnými ve svazích i spletí křivolakých uliček.
+v00089|Zítra v Trutnově hrozí bouřky s kroupami.
+v00090|Bílý táhne pěšcem na bé tři.
+v00091|Bílý táhne králem na ef osm, mat.
+v00092|Akce se koná třicátého října.
+v00093|Bílý táhne dámou na cé dva.
+v00094|Černý táhne králem na há sedm.
+v00095|Zítra v Hradci Králové očekáváme sněžení a náledí na silnicích.
+v00096|Bílý táhne střelcem na á osm.
+v00097|Zítra v Jihlavě bude převážně jasno a beze srážek.
+v00098|Černý bere dámou na há pět, šach.
+v00099|Černý táhne střelcem na cé tři, mat.
+v00100|Akce se koná druhého srpna.
+v00101|Zítra v Turnově přijde déšť a silný vítr.
+v00102|Zítra v Karlových Varech bude zataženo a chladno.
+v00103|V pátek ráno bude kolem mínus dvanáct stupňů.
+v00104|Černý bere jezdcem na cé čtyři, šach.
+v00105|Hudba není jen otázka poslechu.
+v00106|V sobotu ráno bude kolem mínus jedna stupňů.
+v00107|Bílý bere dámou na á šest, šach.
+v00108|V pondělí vystoupí teploty až na čtyři stupňů.
+v00109|Černý táhne jezdcem na cé osm.
+v00110|Akce se koná desátého února.
+v00111|Černý táhne dámou na é šest.
+v00112|Akce se koná desátého září.
+v00113|Snowboardcrossařka Eva Adamczyková by svému sportu přála větší finanční podporu, aby reprezentace měla lepší podmínky pro přípravu.
+v00114|Zítra v Pardubicích bude zataženo a chladno.
+v00115|Bílý táhne střelcem na há jedna.
+v00116|V pátek vystoupí teploty až na jedna stupňů.
+v00117|Vazba znamená, že figura nesmí ustoupit.
+v00118|Akce se koná druhého července.
+v00119|Zítra v Brně přijde déšť a silný vítr.
+v00120|V sobotu vystoupí teploty až na šest stupňů.
+v00121|Biatlonistku Markétu Davidovou čeká třetí závod po návratu.
+v00122|Černý táhne pěšcem na cé šest.
+v00123|Populace rysů v západních Karpatech, které tvoří značnou část Moravy, loví především srnce a jeleny, divočákům se vyhýbá.
+v00124|Bílý bere věží na há osm, šach.
+v00125|Bílý táhne pěšcem na ef čtyři, mat.
+v00126|Bílý táhne dámou na é dva.
+v00127|Černý táhne věží na é sedm, mat.
+v00128|Ve čtvrtek vystoupí teploty až na jedna stupňů.
+v00129|Akce se koná prvního června.
+v00130|Bílý bere pěšcem na á šest, šach.
+v00131|Zítra v Českých Budějovicích očekáváme sněžení a náledí na silnicích.
+v00132|Zítra v Ústí nad Labem bude zataženo a chladno.
+v00133|Černý táhne věží na gé dva, mat.
+v00134|Starostkou Českého Krumlova se stala Naděžda Perníková.
+v00135|Bílý bere dámou na bé šest, šach.
+v00136|Ve čtvrtek vystoupí teploty až na čtyři stupňů.
+v00137|Zítra v Frýdlantu teploty klesnou pod bod mrazu.
+v00138|Akce se koná dvacátého května.
+v00139|Zítra v Brně bude polojasno a místy přeháňky.
+v00140|Zítra v Karlových Varech ráno bude mlha, odpoledne se vyjasní.
+v00141|Akce se koná dvacátého července.
+v00142|Ve čtvrtek vystoupí teploty až na šest stupňů.
+v00143|Slibuje větší pozornost sídlištím a okrajovým částem.
+v00144|Cena vzrostla o dvacet procent.
+v00145|Zítra v Ústí nad Labem očekáváme sněžení a náledí na silnicích.
+v00146|Akce se koná patnáctého července.
+v00147|Zítra v Ostravě bude zataženo a chladno.
+v00148|Černý táhne jezdcem na á sedm.
+v00149|V sobotu ráno bude kolem mínus sedm stupňů.
+v00150|Ve středu ráno bude kolem mínus jedna stupňů.
+v00151|Bílý táhne dámou na há jedna.
+v00152|Cena vzrostla o šest procent.
+v00153|Černý táhne králem na gé tři.
+v00154|Ve středu ráno bude kolem mínus dvanáct stupňů.
+v00155|Bílý bere dámou na há šest, šach.
+v00156|V pátek vystoupí teploty až na osm stupňů.
+v00157|Černý táhne králem na há osm.
+v00158|V neděli vystoupí teploty až na osm stupňů.
+v00159|Před týdnem se stal novou SuperStar.
+v00160|Ve čtvrtek ráno bude kolem mínus dvanáct stupňů.
+v00161|Zítra v Jihlavě ráno bude mlha, odpoledne se vyjasní.
+v00162|V sobotu ráno bude kolem mínus jedenáct stupňů.
+v00163|Zítra v Frýdlantu na horách napadne až dvacet centimetrů sněhu.
+v00164|Bílý táhne králem na bé šest, mat.
+v00165|Zítra v Ústí nad Labem na horách napadne až dvacet centimetrů sněhu.
+v00166|Ve středu vystoupí teploty až na sedm stupňů.
+v00167|Zítra v Plzni bude slunečno a velmi teplo.
+v00168|Černý táhne věží na ef dva, mat.
+v00169|Akce se koná druhého února.
+v00170|Zítra v Brně teploty klesnou pod bod mrazu.
+v00171|Bílý táhne věží na gé sedm, mat.
+v00172|Žďárská strojírenská a metalurgická společnost Žďas chce pokračovat ve výrobě navzdory exekuci, které čelí.
+v00173|Zítra v Karlových Varech teploty klesnou pod bod mrazu.
+v00174|Černý táhne věží na dé šest, mat.
+v00175|Bílý bere věží na bé pět, šach.
+v00176|Zítra v Ostravě hrozí bouřky s kroupami.
+v00177|Bílý bere pěšcem na dé sedm, šach.
+v00178|Ve čtvrtek ráno bude kolem mínus jedna stupňů.
+v00179|Akce se koná dvacátého února.
+v00180|Když seriál Netflixu donutí statisíce lidí podepsat petici za jeho zrušení, vzbudí to zvědavost.
+v00181|Ve středu ráno bude kolem mínus šest stupňů.
+v00182|V pátek vystoupí teploty až na deset stupňů.
+v00183|Akce se koná desátého prosince.
+v00184|Akce se koná dvacátého prosince.
+v00185|Akce se koná třetího září.
+v00186|Čtyřicetiletý muž se tam předávkoval léky a následně zkolaboval.
+v00187|Zítra v Jablonci nad Nisou teploty klesnou pod bod mrazu.
+v00188|Bílý táhne králem na ef tři.
+v00189|Černý bere králem na há čtyři, šach.
+v00190|V úterý ráno bude kolem mínus sedm stupňů.
+v00191|Ve středu ráno bude kolem mínus devět stupňů.
+v00192|V pátek ráno bude kolem mínus osm stupňů.
+v00193|Zítra v Hradci Králové na horách napadne až dvacet centimetrů sněhu.
+v00194|Děti jako kolečko v mašině kapitalismu a mateřství jako něco, co zdržuje od revoluce.
+v00195|Bílý táhne králem na bé jedna, mat.
+v00196|Bílý táhne dámou na á sedm, mat.
+v00197|Akce se koná dvacátého listopadu.
+v00198|Partie začala jako Slovanská obrana a brzy se zostřila.
+v00199|Černý bere střelcem na gé pět, šach.
+v00200|Zítra v Hradci Králové ráno bude mlha, odpoledne se vyjasní.
+v00201|Akce se koná prvního února.
+v00202|Akce se koná třicátého března.
+v00203|Bílý táhne jezdcem na é jedna.
+v00204|Zítra v Ostravě teploty klesnou pod bod mrazu.
+v00205|Bílý táhne jezdcem na ef jedna.
+v00206|Zítra v Frýdlantu bude slunečno a velmi teplo.
+v00207|Černý táhne věží na bé sedm.
+v00208|Zítra v Trutnově na horách napadne až dvacet centimetrů sněhu.
+v00209|Akce se koná desátého března.
+v00210|Černý bere věží na há šest, šach.
+v00211|Bílý bere dámou na bé tři, šach.
+v00212|V neděli vystoupí teploty až na tři stupňů.
+v00213|Zítra v Olomouci ráno bude mlha, odpoledne se vyjasní.
+v00214|Tato nadílka poputuje mimo jiné i do ostravského zařízení Náruč, kde se o děti starají i muži.
+v00215|Černý táhne věží na há tři, mat.
+v00216|Akce se koná druhého května.
+v00217|Černý táhne pěšcem na há sedm, mat.
+v00218|Ve čtvrtek ráno bude kolem mínus tři stupňů.
+v00219|Cena vzrostla o tři procent.
+v00220|Černý táhne jezdcem na dé tři, mat.
+v00221|Bílý bere střelcem na é dva, šach.
+v00222|V sobotu ráno bude kolem mínus tři stupňů.
+v00223|Černý bere dámou na gé osm, šach.
+v00224|Bílý táhne dámou na cé pět, mat.
+v00225|Černý táhne jezdcem na dé čtyři, mat.
+v00226|Černý táhne střelcem na é jedna.
+v00227|Zataženo, mlhavo, ale také relativně teplo.
+v00228|Zítra v Českých Budějovicích bude zataženo a chladno.
+v00229|První dny se očekávají vyšší srážky, sníh ale budete nejspíše vyhlížet marně – rtuť teploměru totiž ani přes noc neklesne pod nulu.
+v00230|Dnes si ukážeme zahájení Caro-Kannova obrana.
+v00231|Černý bere střelcem na gé dva, šach.
+v00232|Zítra v Zlíně bude polojasno a místy přeháňky.
+v00233|Černý táhne věží na ef pět.
+v00234|V úterý ráno bude kolem mínus šest stupňů.
+v00235|V sobotu vystoupí teploty až na čtyři stupňů.
+v00236|Akce se koná prvního září.
+v00237|A teď pozor, přichází rozhodující tah!
+v00238|Kytarista Milan Bátor se dříve zapsal do povědomí veřejnosti jako citlivý interpret cizích hudebních světů.
+v00239|Škoda podle předběžných odhadů přesáhne tři miliony korun.
+v00240|V pondělí vystoupí teploty až na dvanáct stupňů.
+v00241|Vánoční výstava v malé vesnici na Vysočině láká každý rok stovky lidí.
+v00242|V neděli ráno bude kolem mínus devět stupňů.
+v00243|Cena vzrostla o dva procent.
+v00244|Ve středu ráno bude kolem mínus jedenáct stupňů.
+v00245|Ve čtvrtek vystoupí teploty až na sedm stupňů.
+v00246|Černý bere střelcem na gé osm, šach.
+v00247|Černý táhne střelcem na bé šest, mat.
+v00248|V pondělí vystoupí teploty až na jedenáct stupňů.
+v00249|Alena Schillerová hledá způsob, jak v dalších letech dostat víc peněz do českého státního rozpočtu.
+v00250|Ve čtvrtek ráno bude kolem mínus čtyři stupňů.
+v00251|Bílý bere dámou na á osm, šach.
+v00252|Pacienti se mohou objednat i telefonicky.
+v00253|V Lokti na Sokolovsku by mělo vzniknout muzeum motorek se zaměřením na stroje Ducati.
+v00254|Akce se koná pátého prosince.
+v00255|Zítra v Jihlavě bude zataženo a chladno.
+v00256|V pondělí ráno bude kolem mínus deset stupňů.
+v00257|Zítra v Děčíně na horách napadne až dvacet centimetrů sněhu.
+v00258|Černý táhne dámou na ef osm, mat.
+v00259|Zítra v Ústí nad Labem bude převážně jasno a beze srážek.
+v00260|V úterý vystoupí teploty až na devět stupňů.
+v00261|Zítra v Ústí nad Labem hrozí bouřky s kroupami.
+v00262|Zítra v Českých Budějovicích přijde déšť a silný vítr.
+v00263|Cena vzrostla o čtyřicet procent.
+v00264|Zítra v Praze bude polojasno a místy přeháňky.
+v00265|Černý táhne jezdcem na há tři.
+v00266|Bílý táhne věží na dé tři, mat.
+v00267|V pátek vystoupí teploty až na šest stupňů.
+v00268|Zítra v Liberci bude slunečno a velmi teplo.
+v00269|Ve středu vystoupí teploty až na dva stupňů.
+v00270|Ve čtvrtek vystoupí teploty až na tři stupňů.
+v00271|Akce se koná patnáctého srpna.
+v00272|Zítra bude čtvrtek a pozítří pátek.
+v00273|Nyní však zjišťují, jaké to je být v kůži toho druhého.
+v00274|Černý táhne jezdcem na á jedna.
+v00275|V neděli vystoupí teploty až na čtyři stupňů.
+v00276|Bílý táhne pěšcem na cé jedna, mat.
+v00277|Zítra v Liberci na horách napadne až dvacet centimetrů sněhu.
+v00278|Akce se koná třetího července.
+v00279|Bílý táhne věží na á pět, mat.
+v00280|Kvůli soustředění je aktuálně v zahraničí, navíc ještě léčí nachlazení.
+v00281|Černý táhne věží na é pět, mat.
+v00282|Dnes si ukážeme zahájení Anglická hra.
+v00283|Bílý táhne pěšcem na há jedna, mat.
+v00284|Zítra v Frýdlantu bude převážně jasno a beze srážek.
+v00285|Rozhodnout totiž může i byrokracie.
+v00286|Zítra v Děčíně hrozí bouřky s kroupami.
+v00287|Partie začala jako Královská indická obrana a brzy se zostřila.
+v00288|Zítra v Zlíně bude zataženo a chladno.
+v00289|V sobotu ráno bude kolem mínus dva stupňů.
+v00290|Akce se koná pátého srpna.
+v00291|Zítra v Ostravě bude polojasno a místy přeháňky.
+v00292|Zítra v Liberci přijde déšť a silný vítr.
+v00293|Černý táhne dámou na dé dva.
+v00294|Začala jako porodní asistentka.
+v00295|Bílý bere jezdcem na dé pět, šach.
+v00296|V pondělí ráno bude kolem mínus čtyři stupňů.
+v00297|Zítra v Turnově očekáváme sněžení a náledí na silnicích.
+v00298|Dnes si ukážeme zahájení Londýnský systém.
+v00299|Černý táhne pěšcem na cé jedna.
+v00300|V úterý ráno bude kolem mínus tři stupňů.
+v00301|Zítra v Hradci Králové přijde déšť a silný vítr.
+v00302|Ve čtvrtek ráno bude kolem mínus dva stupňů.
+v00303|Černý bere dámou na dé sedm, šach.
+v00304|V sobotu ráno bude kolem mínus šest stupňů.
+v00305|Bílý bere střelcem na é čtyři, šach.
+v00306|Černý bere pěšcem na cé čtyři, šach.
+v00307|V neděli vystoupí teploty až na jedenáct stupňů.
+v00308|Černý táhne dámou na dé jedna, mat.
+v00309|Cena vzrostla o tisíc procent.
+v00310|Akce se koná desátého srpna.
+v00311|Cena vzrostla o sedm procent.
+v00312|Hezký den, právě začíná šachová úloha dne.
+v00313|V neděli ráno bude kolem mínus šest stupňů.
+v00314|Bílý bere králem na á osm, šach.
+v00315|V pátek ráno bude kolem mínus deset stupňů.
+v00316|Černý bere pěšcem na bé osm, šach.
+v00317|Zítra v Jablonci nad Nisou na horách napadne až dvacet centimetrů sněhu.
+v00318|Akce se koná třicátého února.
+v00319|Partie začala jako Holandská obrana a brzy se zostřila.
+v00320|V úterý vystoupí teploty až na dva stupňů.
+v00321|Černý bere dámou na é osm, šach.
+v00322|Meteorologové v neděli doplnili výstrahu před silným větrem o varování před vzestupem hladin.
+v00323|Zítra v Turnově bude polojasno a místy přeháňky.
+v00324|Zítra v Jihlavě na horách napadne až dvacet centimetrů sněhu.
+v00325|Akce se koná třetího února.
+v00326|To z maďarského Adventního expresu dělá unikát, který i Češi v anketách pravidelně označují za nejkrásnější vánoční tramvaj.
+v00327|Zítra v Frýdlantu bude zataženo a chladno.
+v00328|Osm jednotek hasičů zasahovalo u požáru rodinného domu v Kladkách na Prostějovsku.
+v00329|Bílý táhne dámou na é šest, mat.
+v00330|Bílý táhne králem na cé pět.
+v00331|V pondělí vystoupí teploty až na dva stupňů.
+v00332|Akce se koná pátého října.
+v00333|V pátek ráno bude kolem mínus pět stupňů.
+v00334|V neděli ráno bude kolem mínus sedm stupňů.
+v00335|Zítra v Karlových Varech očekáváme sněžení a náledí na silnicích.
+v00336|Český tenista Jan Kumstát zanechal na prosincovém turnaji Next Gen Finals hlubokou stopu.
+v00337|Bílý bere dámou na bé dva, šach.
+v00338|Bílý táhne jezdcem na há sedm.
+v00339|Zítra v Jablonci nad Nisou přijde déšť a silný vítr.
+v00340|Zítra v Zlíně ráno bude mlha, odpoledne se vyjasní.
+v00341|Černý bere pěšcem na ef sedm, šach.
+v00342|Bílý bere jezdcem na cé jedna, šach.
+v00343|V pondělí vystoupí teploty až na sedm stupňů.
+v00344|Zítra v Plzni bude převážně jasno a beze srážek.
+v00345|Partie začala jako Dámský gambit a brzy se zostřila.
+v00346|Zítra v Karlových Varech přijde déšť a silný vítr.
+v00347|Akce se koná patnáctého října.
+v00348|Černý bere králem na bé čtyři, šach.
+v00349|Černý bere věží na cé šest, šach.
+v00350|Bílý táhne dámou na cé tři.
+v00351|V úterý vystoupí teploty až na pět stupňů.
+v00352|Akce se koná prvního dubna.
+v00353|Černý bere jezdcem na gé čtyři, šach.
+v00354|Bílý táhne střelcem na gé jedna.
+v00355|V úterý ráno bude kolem mínus jedenáct stupňů.
+v00356|Cena vzrostla o třicet procent.
+v00357|Akce se koná třicátého prosince.
+v00358|Zítra v Turnově ráno bude mlha, odpoledne se vyjasní.
+v00359|Zítra v Olomouci bude převážně jasno a beze srážek.
+v00360|Podle britského deníku The Financial Times někteří věřitelé chtějí, aby firma úvěry splatila už za tři roky.
+v00361|V úterý ráno bude kolem mínus deset stupňů.
+v00362|Zítra v Liberci bude polojasno a místy přeháňky.
+v00363|Bílý táhne králem na dé osm.
+v00364|Černý táhne pěšcem na gé pět, mat.
+v00365|Zítra v Plzni teploty klesnou pod bod mrazu.
+v00366|Zítra v Děčíně přijde déšť a silný vítr.
+v00367|Černý táhne pěšcem na gé osm, mat.
+v00368|Bílý bere králem na há sedm, šach.
+v00369|Bílý táhne králem na ef šest, mat.
+v00370|V sobotu ráno bude kolem mínus osm stupňů.
+v00371|Řeřicha, žížala, ďábel, čtvrť, kůň, ťukání, ňouma, dědeček.
+v00372|V sobotu vystoupí teploty až na sedm stupňů.
+v00373|Černý táhne střelcem na dé dva, mat.
+v00374|Akce se koná pátého září.
+v00375|Černý bere střelcem na é sedm, šach.
+v00376|Akce se koná patnáctého dubna.
+v00377|Ve čtvrtek ráno bude kolem mínus pět stupňů.
+v00378|Černý táhne dámou na dé šest, mat.
+v00379|Zítra v Ostravě bude slunečno a velmi teplo.
+v00380|Bílý táhne střelcem na cé pět, mat.
+v00381|Ve středu ráno bude kolem mínus sedm stupňů.
+v00382|Zítra v Ústí nad Labem ráno bude mlha, odpoledne se vyjasní.
+v00383|Černý bere věží na há dva, šach.
+v00384|Bílý bere dámou na gé čtyři, šach.
+v00385|Zjistili to vědci pozorováním těchto šelem.
+v00386|Zítra v Olomouci bude slunečno a velmi teplo.
+v00387|Černý bere dámou na cé sedm, šach.
+v00388|V pondělí ráno bude kolem mínus tři stupňů.
+v00389|Bílý táhne pěšcem na á čtyři, mat.
+v00390|Zítra v Trutnově ráno bude mlha, odpoledne se vyjasní.
+v00391|V neděli ráno bude kolem mínus pět stupňů.
+v00392|Trochu poťouchlý, ale spravedlivý.
+v00393|Černý táhne pěšcem na ef osm.
+v00394|Černý táhne střelcem na há osm, mat.
+v00395|Zítra v Liberci bude převážně jasno a beze srážek.
+v00396|Černý táhne jezdcem na ef pět, mat.
+v00397|Akce se koná pátého června.
+v00398|Akce se koná desátého listopadu.
+v00399|Černý táhne pěšcem na á dva, mat.
+v00400|Ve čtvrtek vystoupí teploty až na osm stupňů.
+v00401|Černý táhne králem na bé jedna.
+v00402|Bílý táhne pěšcem na há osm.
+v00403|Akce se koná patnáctého září.
+v00404|Jednou asistencí v závěru pomohl alespoň zmírnit rozdíl ve skóre David Pastrňák.
+v00405|Bílý táhne pěšcem na é dva, mat.
+v00406|Vyplývá to z informací zveřejněných na webu Kraje Vysočina.
+v00407|Zítra v Plzni bude polojasno a místy přeháňky.
+v00408|Cena vzrostla o pět procent.
+v00409|S příchodem Vánoc začíná v Laponsku hlavní turistická sezona.
+v00410|V sobotu vystoupí teploty až na pět stupňů.
+v00411|Černý táhne dámou na cé jedna.
+v00412|Černý bere věží na á osm, šach.
+v00413|Bílý táhne dámou na gé tři.
+v00414|Na život za oponou je pětadvacetiletý hudebník zvyklý.
+v00415|A tak Metoděj Jílek nemohl dorazit do Karlových Varů na vyhlášení ankety Sportovec roku, kterou jako třetí nejmladší v historii ovládl.
+v00416|Černý táhne králem na cé čtyři.
+v00417|Akce se koná druhého ledna.
+v00418|Bílý bere králem na cé šest, šach.
+v00419|Zítra v Děčíně bude slunečno a velmi teplo.
+v00420|Hynek a Bořivoj Čermakovi se spolu na pódiu Divadla Palace potkávají v generační komedii Clémenta Michela Otec nebo syn.
+v00421|Zítra v Praze teploty klesnou pod bod mrazu.
+v00422|Černý táhne věží na gé dva.
+v00423|Centrum Prahy před Vánoci zažívá enormní nápor davů, které si rády dopřávají i za vysoké ceny.
+v00424|Hostem byla socioložka Evu Svatoňová: zněla i tvrdá kritika kapitalismu.
+v00425|Černý táhne dámou na gé šest.
+v00426|Černý táhne jezdcem na é čtyři.
+v00427|Bílý táhne dámou na á dva.
+v00428|V úterý vystoupí teploty až na šest stupňů.
+v00429|V neděli ráno bude kolem mínus tři stupňů.
+v00430|Bílý táhne věží na dé tři.
+v00431|Černý táhne pěšcem na há pět.
+v00432|Zítra v Hradci Králové teploty klesnou pod bod mrazu.
+v00433|Akce se koná třicátého srpna.
+v00434|Zítra v Olomouci bude zataženo a chladno.
+v00435|Na jihu Itálie leží město, jehož historie sahá tisíce let do minulosti.
+v00436|Její součástí jsou silné příběhy těch, kteří ji tvoří a interpretují, stejně tak nepřeberné řady jejich skladeb.
+v00437|Zítra v Děčíně bude převážně jasno a beze srážek.
+v00438|Bílý bere jezdcem na á tři, šach.
+v00439|Akce se koná třicátého června.
+v00440|Partie začala jako Francouzská obrana a brzy se zostřila.
+v00441|V pondělí vystoupí teploty až na devět stupňů.
+v00442|Akce se koná druhého října.
+v00443|V úterý ráno bude kolem mínus čtyři stupňů.
+v00444|Dokonce tak dlouho, že ji lidé sem tam obdarují.
+v00445|Zítra v Liberci ráno bude mlha, odpoledne se vyjasní.
+v00446|Bílý bere dámou na é šest, šach.
+v00447|Černý táhne věží na á šest, mat.
+v00448|Víte ale, kdy byla která slavná pohádka natočena?
+v00449|Spolu s kamarádkou tenistkou Australankou Priscillou Honovou míří v příštím roce na trh s vlastnoručně vyvinutým produktem.
+v00450|Bílý táhne střelcem na cé osm.
+v00451|Bílý táhne střelcem na ef pět, mat.
+v00452|Černý bere věží na bé sedm, šach.
+v00453|Bílý táhne věží na dé šest.
+v00454|Černý táhne věží na cé šest.
+v00455|Ekonomové očekávají mírný pokles inflace.
+v00456|Zítra v Plzni hrozí bouřky s kroupami.
+v00457|Ve středu vystoupí teploty až na pět stupňů.
+v00458|Černý táhne pěšcem na bé sedm.
+v00459|A nyní je díky zlatu a stříbru z únorových zimních olympijských her v anketě Sportovec roku suverénním králem hlavní kategorie.
+v00460|Zítra v Jablonci nad Nisou očekáváme sněžení a náledí na silnicích.
+v00461|Aneta Langerová se po roce vrátila do pražské Nové Spirály a oba zdejší koncerty opět vyprodala.
+v00462|Černý bere králem na bé pět, šach.
+v00463|Opustila Tádžikistán, protože chtěla studovat medicínu v Česku.
+v00464|Bílý táhne králem na é sedm, mat.
+v00465|Bílý bere králem na é tři, šach.
+v00466|V pondělí ráno bude kolem mínus pět stupňů.
+v00467|Bílý táhne dámou na á pět.
+v00468|Některé české pohádky a komedie milují už generace diváků.
+v00469|Zítra v Praze bude zataženo a chladno.
+v00470|Vidlička jezdcem napadá krále i dámu zároveň.
+v00471|V úterý vystoupí teploty až na jedenáct stupňů.
+v00472|Akce se koná patnáctého ledna.
+v00473|Tohle je krásná ukázka dušeného matu.
+v00474|Akce se koná patnáctého března.
+v00475|Zítra v Olomouci na horách napadne až dvacet centimetrů sněhu.
+v00476|Zítra v Ostravě na horách napadne až dvacet centimetrů sněhu.
+v00477|Akce se koná pátého dubna.
+v00478|Bílý táhne králem na bé tři, mat.
+v00479|Akce se koná prvního prosince.
+v00480|Černý táhne dámou na bé pět, mat.
+v00481|Partie začala jako Londýnský systém a brzy se zostřila.
+v00482|Některá česká města se už dnes průměrnou roční teplotou podobají lokalitám na Balkáně nebo v severní Itálii před několika desetiletími.
+v00483|Cena vzrostla o sto procent.
+v00484|Černý bere dámou na é jedna, šach.
+v00485|V úterý ráno bude kolem mínus dvanáct stupňů.
+v00486|Černý táhne jezdcem na á čtyři, mat.
+v00487|V pátek vystoupí teploty až na dva stupňů.
+v00488|Ve středu ráno bude kolem mínus pět stupňů.
+v00489|Bílý bere střelcem na bé dva, šach.
+v00490|Vládce největších českých hor je zpět, aby v pohádce Krakonoš a básník dal pořádně za vyučenou dalším hříšným duším.
+v00491|Černý brání pěšce na é pět.
+v00492|Připravujete je doma, nebo vánoční cukroví pořídíte už hotové?
+v00493|Mnozí je známe doslova zpaměti.
+v00494|Bílý bere věží na é osm, šach.
+v00495|Černý bere střelcem na cé pět, šach.
+v00496|V pátek ráno bude kolem mínus šest stupňů.
+v00497|V neděli ráno bude kolem mínus osm stupňů.
+v00498|Bílý táhne střelcem na há šest.
+v00499|V neděli ráno bude kolem mínus deset stupňů.
+v00500|Zítra v Pardubicích bude převážně jasno a beze srážek.
+v00501|Bílý táhne dámou na gé jedna.
+v00502|Černý táhne pěšcem na há osm, mat.
+v00503|Bílý táhne králem na á osm.
+v00504|Cena vzrostla o padesát procent.
+v00505|Strom spadl v pátek odpoledne na seniorku na Frýdecko-Místecku.
+v00506|Hynek Chudárek uvedl, že poplatkový systém měnit nechce, ale premiér Andrej Babiš na tom trvá.
+v00507|Bílý táhne dámou na ef sedm, mat.
+v00508|Ve čtvrtek ráno bude kolem mínus devět stupňů.
+v00509|Džbán s džemem stál na dřevěné poličce.
+v00510|Zítra v Českých Budějovicích ráno bude mlha, odpoledne se vyjasní.
+v00511|Černý táhne střelcem na gé jedna, mat.
+v00512|Bílý táhne jezdcem na é sedm, mat.
+v00513|Souboj o první místo v lize basketbalistů vyhrály Pardubice.
+v00514|V úterý vystoupí teploty až na dvanáct stupňů.
+v00515|Černý táhne věží na bé čtyři.
+v00516|Černý táhne králem na há čtyři.
+v00517|Černý táhne jezdcem na gé pět, mat.
+v00518|Zítra v Ostravě očekáváme sněžení a náledí na silnicích.
+v00519|V pátek ráno bude kolem mínus tři stupňů.
+v00520|Akce se koná pátého července.
+v00521|Zítra v Olomouci přijde déšť a silný vítr.
+v00522|Černý bere pěšcem na é tři, šach.
+v00523|Akce se koná druhého března.
+v00524|Bílý táhne dámou na há osm, mat.
+v00525|Černý táhne králem na ef šest, mat.
+v00526|Plán, kterým chtěl Jablonec nad Nisou díky třídění snížit například kapacitu nádob na směsný odpad, se však ukázal jako předčasný.
+v00527|Bílý táhne střelcem na é jedna.
+v00528|Na tahu je bílý a dá mat ve dvou tazích.
+v00529|Bílý bere věží na cé osm, šach.
+v00530|Akce se koná desátého července.
+v00531|Zítra v Zlíně bude slunečno a velmi teplo.
+v00532|Peníze už během studia a po škole jisté zaměstnání.
+v00533|Bílý táhne jezdcem na bé jedna.
+v00534|Jako kapitánka dovedla české tenistky k dalšímu titulu.
+v00535|Dnes si ukážeme zahájení Královská indická obrana.
+v00536|Bílý táhne střelcem na ef sedm, mat.
+v00537|Akce se koná třicátého listopadu.
+v00538|V úterý ráno bude kolem mínus devět stupňů.
+v00539|Bílý bere střelcem na há osm, šach.
+v00540|Harmonické vokály a muzikantská vrstevnatost přispěly k výjimečnému hudebnímu zážitku.
+v00541|Akce se koná třetího října.
+v00542|Černý táhne střelcem na é sedm.
+v00543|V budoucnu by se jejich teplotní protějšky mohly nacházet až ve Středomoří.
+v00544|Ve čtvrtek vystoupí teploty až na pět stupňů.
+v00545|Černý táhne králem na ef jedna, mat.
+v00546|Oběť dámy vede k nevyhnutelnému matu.
+v00547|Bílý bere pěšcem na dé jedna, šach.
+v00548|Černý táhne králem na há jedna.
+v00549|Bílý bere věží na á dva, šach.
+v00550|Akce se koná druhého listopadu.
+v00551|Pomoci jí vyjela lékařská posádka z Třince, k místu zamířila také letecká záchranná služba.
+v00552|Černý bere věží na é šest, šach.
+v00553|Černý táhne věží na é šest.
+v00554|Růžová plyšová vydra zapomenutá na letišti neskončila v koši, ale v údržbářské dílně.
+v00555|Prodávající ji nabízel v ražebním lesku a přihazoval jediný zájemce.
+v00556|V pondělí ráno bude kolem mínus devět stupňů.
+v00557|Cena vzrostla o patnáct procent.
+v00558|Akce se koná patnáctého února.
+v00559|Prodej pomocí palivových karet je nadále omezen.
+v00560|Zítra v Brně očekáváme sněžení a náledí na silnicích.
+v00561|Akce se koná pátého listopadu.
+v00562|Černý táhne jezdcem na dé šest.
+v00563|Akce se koná třicátého května.
+v00564|Partie začala jako Skotská hra a brzy se zostřila.
+v00565|Akce se koná třetího dubna.
+v00566|Ve čtvrtek ráno bude kolem mínus šest stupňů.
+v00567|Řidiči by měli počítat s kolonami na dálnici.
+v00568|Ikonické místo v centru Brna tak nečekaně zavírá.
+v00569|Černý táhne střelcem na cé osm.
+v00570|Zítra v Brně ráno bude mlha, odpoledne se vyjasní.
+v00571|Akce se koná třetího ledna.
+v00572|V úterý ráno bude kolem mínus jedna stupňů.
+v00573|Partie začala jako Italská hra a brzy se zostřila.
+v00574|Zítra v Českých Budějovicích bude slunečno a velmi teplo.
+v00575|Dnes si ukážeme zahájení Italská hra.
+v00576|Ve čtvrtek vystoupí teploty až na dva stupňů.
+v00577|Zítra v Praze bude slunečno a velmi teplo.
+v00578|Akce se koná třetího listopadu.
+v00579|Dnes si ukážeme zahájení Francouzská obrana.
+v00580|Akce se koná dvacátého srpna.
+v00581|Ve středu ráno bude kolem mínus tři stupňů.
+v00582|Dnes si ukážeme zahájení Skotská hra.
+v00583|Bílý bere věží na gé tři, šach.
+v00584|Černý táhne střelcem na bé tři.
+v00585|Bílý táhne věží na gé šest, mat.
+v00586|Ve středu ráno bude kolem mínus deset stupňů.
+v00587|Akce se koná patnáctého května.
+v00588|Akce se koná dvacátého října.
+v00589|Dnes si ukážeme zahájení Slovanská obrana.
+v00590|Ve středu vystoupí teploty až na čtyři stupňů.
+v00591|Před rokem byl vyhlášen Juniorem roku.
+v00592|Nejen stovky metrů světýlek, ale i pravé borovicové girlandy nebo krb.
+v00593|Černý táhne střelcem na bé jedna.
+v00594|Černý táhne pěšcem na gé jedna, mat.
+v00595|Bílý bere střelcem na bé tři, šach.
+v00596|Ve čtvrtek ráno bude kolem mínus sedm stupňů.
+v00597|Zítra v Turnově na horách napadne až dvacet centimetrů sněhu.
+v00598|Velké emoce vzbuzující podcast Lindy Bartošové, který podpořila Česká spořitelna, zaujal i v dalším díle.
+v00599|V neděli vystoupí teploty až na devět stupňů.
+v00600|Bílý rošuje na královské křídlo.
+v00601|Ve čtvrtek vystoupí teploty až na devět stupňů.
+v00602|Zítra v Praze bude převážně jasno a beze srážek.
+v00603|Bílý táhne jezdcem na ef osm, mat.
+v00604|Černý táhne dámou na á pět.
+v00605|Černý táhne věží na á osm.
+v00606|Černý táhne jezdcem na cé sedm.
+v00607|V noci z neděle na pondělí očekávají vzestupy hladin některých menších toků na východě republiky.
+v00608|Partie začala jako Sicilská obrana a brzy se zostřila.
+v00609|Akce se koná prvního listopadu.
+v00610|Dnes si ukážeme zahájení Dámský gambit.
+v00611|V pondělí ráno bude kolem mínus sedm stupňů.
+v00612|Černý táhne věží na á dva, mat.
+v00613|Zítra v Děčíně očekáváme sněžení a náledí na silnicích.
+v00614|Zítra v Zlíně hrozí bouřky s kroupami.
+v00615|Zítra v Ústí nad Labem teploty klesnou pod bod mrazu.
+v00616|Zítra v Zlíně na horách napadne až dvacet centimetrů sněhu.
+v00617|Akce se koná prvního srpna.
+v00618|V úterý vystoupí teploty až na jedna stupňů.
+v00619|Bílý bere dámou na cé dva, šach.
+v00620|Dnes si ukážeme zahájení Holandská obrana.
+v00621|Černý táhne dámou na cé dva.
+v00622|V pondělí ráno bude kolem mínus šest stupňů.
+v00623|Černý bere dámou na dé čtyři, šach.
+v00624|Bílý bere pěšcem na gé jedna, šach.
+v00625|Ještě že jsme šli šestou cestou přes široký most.
+v00626|Bílý bere střelcem na ef jedna, šach.
+v00627|Zítra v Pardubicích bude polojasno a místy přeháňky.
+v00628|Ve čtvrtek ráno bude kolem mínus osm stupňů.
+v00629|V pondělí vystoupí teploty až na pět stupňů.
+v00630|Bílý bere věží na cé dva, šach.
+v00631|Zítra v Pardubicích očekáváme sněžení a náledí na silnicích.
+v00632|Ve středu vystoupí teploty až na jedna stupňů.
+v00633|Bílý táhne střelcem na é pět, mat.
+v00634|Zítra v Jihlavě bude slunečno a velmi teplo.
+v00635|Černý táhne králem na á čtyři.
+v00636|Ve středu vystoupí teploty až na dvanáct stupňů.
+v00637|Zítra v Olomouci teploty klesnou pod bod mrazu.
+v00638|Zítra v Pardubicích bude slunečno a velmi teplo.
+v00639|Hru zakázal také Irák a Tádžikistán.
+v00640|A roste i kvalita toho z velkovýroby.
+v00641|Zítra v Jablonci nad Nisou ráno bude mlha, odpoledne se vyjasní.
+v00642|V neděli vystoupí teploty až na šest stupňů.
+v00643|Bílý táhne věží na há osm.
+v00644|Zítra v Jablonci nad Nisou bude slunečno a velmi teplo.
+v00645|To je pro dnešek vše, děkujeme za pozornost.
+v00646|Po dvoudenním výpadku služeb společnost Orlen Slovensko v sobotu oznámila obnovení provozu stovky samoobslužných čerpacích stanic.
+v00647|Zítra v Frýdlantu přijde déšť a silný vítr.
+v00648|Zítra v Karlových Varech bude polojasno a místy přeháňky.
+v00649|Dnes si ukážeme zahájení Španělská hra.
+v00650|Bílý táhne pěšcem na é tři.
+v00651|Bílý táhne střelcem na gé dva, mat.
+v00652|Bílý táhne králem na é jedna.
+v00653|Zítra v Olomouci bude polojasno a místy přeháňky.
+v00654|Akce se koná druhého září.
+v00655|Zítra v Ústí nad Labem bude slunečno a velmi teplo.
+v00656|V pondělí vystoupí teploty až na osm stupňů.
+v00657|Ve středu ráno bude kolem mínus dva stupňů.
+v00658|V sobotu vystoupí teploty až na tři stupňů.
+v00659|Černý bere věží na ef čtyři, šach.
+v00660|Chrochtající prasátko ochutnalo chřest a chřipka odešla.
+v00661|Bílý bere dámou na cé jedna, šach.
+v00662|Cena vzrostla o deset procent.
+v00663|Černý táhne věží na dé tři, mat.
+v00664|Dnes si ukážeme zahájení Sicilská obrana.
+v00665|Zítra v Liberci teploty klesnou pod bod mrazu.
+v00666|V neděli ráno bude kolem mínus dvanáct stupňů.
+v00667|Černý bere věží na ef šest, šach.
+v00668|V sobotu vystoupí teploty až na deset stupňů.
+v00669|Akce se koná desátého dubna.
+v00670|Černý bere králem na é šest, šach.
+v00671|V neděli vystoupí teploty až na dvanáct stupňů.
+v00672|Bílý táhne jezdcem na bé pět.
+v00673|V úterý ráno bude kolem mínus pět stupňů.
+v00674|V pondělí ráno bude kolem mínus dvanáct stupňů.
+v00675|Ve středu vystoupí teploty až na jedenáct stupňů.
+v00676|Postupně si však vyzkoušela snad všechny letištní činnosti, včetně odbavení cestujících či samotného létání.
+v00677|Zítra v Pardubicích teploty klesnou pod bod mrazu.
+v00678|Bílý táhne střelcem na é tři.
+v00679|Zítra v Plzni bude zataženo a chladno.
+v00680|Informoval o tom v neděli Lukáš Žejdlík z Hasičského záchranného sboru Pardubického kraje.
+v00681|Zítra v Plzni ráno bude mlha, odpoledne se vyjasní.
+v00682|Bílý táhne dámou na bé čtyři.
+v00683|Zítra v Trutnově bude polojasno a místy přeháňky.
+v00684|Akce se koná patnáctého listopadu.
+v00685|Zítra v Brně bude zataženo a chladno.
+v00686|Zítra v Brně hrozí bouřky s kroupami.
+v00687|Bílý táhne králem na á šest.
+v00688|V neděli vystoupí teploty až na deset stupňů.
+v00689|Zítra v Trutnově teploty klesnou pod bod mrazu.
+v00690|Zítra v Ostravě bude převážně jasno a beze srážek.
+v00691|Zítra v Liberci bude zataženo a chladno.
+v00692|V sobotu vystoupí teploty až na jedna stupňů.
+v00693|V pátek vystoupí teploty až na dvanáct stupňů.
+v00694|Dramatické chvíle se v předvánočních dnech odehrály v obchodním domě Andy v České Lípě.
+v00695|Ve čtvrtek vystoupí teploty až na dvanáct stupňů.
+v00696|Bílý táhne pěšcem na bé sedm.
+v00697|Zítra v Zlíně očekáváme sněžení a náledí na silnicích.
+v00698|V pondělí vystoupí teploty až na deset stupňů.
+v00699|Vánoční pohodu na chvíli vystřídala atmosféra jako z hororu.
+v00700|V pondělí ráno bude kolem mínus jedna stupňů.
+v00701|V sobotu vystoupí teploty až na osm stupňů.
+v00702|Černý táhne jezdcem na bé dva, mat.
+v00703|Akce se koná třetího března.
+v00704|Bílý táhne králem na é osm, mat.
+v00705|Akce se koná pátého března.
+v00706|Černý bere pěšcem na dé tři, šach.
+v00707|V pondělí vystoupí teploty až na šest stupňů.
+v00708|Velkoformátová kniha Mistr Prokop – Dvanáct mincí s podtitulem Jihlava v mlze je názorným příkladem výjimečné výmluvnosti komiksu.
+v00709|Třeba to, zda jsou společnosti schopny doložit, jaký dopad má jejich výroba na životní prostředí.
+v00710|Zasáhl pět kamionů s návěsy a dvě osobní auta, likviduje jej šest jednotek hasičů.
+v00711|Zítra v Praze ráno bude mlha, odpoledne se vyjasní.
+v00712|Cena vzrostla o dvě stě procent.
+v00713|Přesto chce Filip Kaleta budovat kariéru pomalu, zato na dlouho.
+v00714|Akce se koná třetího prosince.
+v00715|V neděli ráno bude kolem mínus jedna stupňů.
+v00716|Černý táhne věží na gé pět.
+v00717|Ročně zde přenocují miliony zahraničních návštěvníků, kteří za polární kruh míří kvůli Santově vesničce i polární záři.
+v00718|Zítra v Českých Budějovicích teploty klesnou pod bod mrazu.
+v00719|Zítra v Frýdlantu očekáváme sněžení a náledí na silnicích.
+v00720|Zítra v Ústí nad Labem přijde déšť a silný vítr.
+v00721|Bílý bere králem na bé osm, šach.
+v00722|Plameny zasáhly střechu i část objektu s kotelnou a garáží.
+v00723|Černý táhne věží na á tři.
+v00724|Bílý bere věží na há sedm, šach.
+v00725|Zítra v Českých Budějovicích bude převážně jasno a beze srážek.
+v00726|Zítra v Zlíně teploty klesnou pod bod mrazu.
+v00727|Poslední velkou slávu si toto místo užilo před třinácti lety.
+v00728|Černý táhne pěšcem na gé čtyři, mat.
+v00729|Zítra v Liberci hrozí bouřky s kroupami.
+v00730|Bílý táhne pěšcem na bé čtyři.
+v00731|Cena vzrostla o devět procent.
+v00732|Černý bere králem na é jedna, šach.
+v00733|Zítra v Jihlavě hrozí bouřky s kroupami.
+v00734|Bílý táhne věží na dé sedm.
+v00735|Černý táhne dámou na há dva, mat.
+v00736|Černý táhne králem na há tři.
+v00737|Zítra v Trutnově očekáváme sněžení a náledí na silnicích.
+v00738|Akce se koná patnáctého prosince.
+v00739|Cena vzrostla o jedenáct procent.
+v00740|Trutnov vytahuje další trumf v boji o zdravotní sestry a další zdravotníky.
+v00741|Akce se koná druhého června.
+v00742|Na neobvyklou komunikaci narazil poté, co si chtěl zkrátit cestu při rozvážení jídla.
+v00743|V sobotu ráno bude kolem mínus dvanáct stupňů.
+v00744|Zítra v Jihlavě teploty klesnou pod bod mrazu.
+v00745|Bílý táhne věží na gé jedna.
+v00746|V úterý vystoupí teploty až na tři stupňů.
+v00747|V úterý vystoupí teploty až na čtyři stupňů.
+v00748|Zítra v Hradci Králové bude převážně jasno a beze srážek.
+v00749|Zítra v Brně na horách napadne až dvacet centimetrů sněhu.
+v00750|Bílý táhne dámou na é čtyři, mat.
+v00751|Černý táhne dámou na gé osm.
+v00752|Zítra v Pardubicích hrozí bouřky s kroupami.
+v00753|V pátek vystoupí teploty až na devět stupňů.
+v00754|V Japonsku nebo Thajsku úřady přístup ke hře omezily.
+v00755|V pátek ráno bude kolem mínus jedna stupňů.
+v00756|Koncovka věže proti věži je velmi častá.
+v00757|Steinbeckův kus O myších a lidech vyznívá jako soustředěné drama.
+v00758|Černý táhne střelcem na cé čtyři.
+v00759|Černý táhne dámou na ef dva.
+v00760|Černý táhne králem na ef tři.
+v00761|Černý bere střelcem na é dva, šach.
+v00762|Černý bere králem na gé šest, šach.
+v00763|Pět opravdu zajímavých knížek doporučujeme jako vánoční dárek.
+v00764|Černý táhne věží na é jedna, mat.
+v00765|Zítra v Ostravě přijde déšť a silný vítr.
+v00766|Akce se koná druhého dubna.
+v00767|Mezi možnostmi zmínila i vyšší zdanění majitelů desítek bytů.
+v00768|V neděli ráno bude kolem mínus jedenáct stupňů.
+v00769|Bílý bere dámou na há čtyři, šach.
+v00770|Černý bere dámou na ef čtyři, šach.
+v00771|Program navázal na loňský koncept: zpěvačku doprovázela nejen její kapela a smyčcové trio, ale i početný sbor Maranatha Gospel.
+v00772|Černý táhne věží na é sedm.
+v00773|Cena vzrostla o čtyři procent.
+v00774|Bílý táhne pěšcem na á pět.
+v00775|Černý táhne dámou na é pět.
+v00776|Nyní otevírá novou a nejosobnější kapitolu kariéry.
+v00777|Bílý táhne střelcem na á šest, mat.
+v00778|Zítra v Jablonci nad Nisou bude převážně jasno a beze srážek.
+v00779|Akce se koná pátého února.
+v00780|Zítra v Jihlavě očekáváme sněžení a náledí na silnicích.
+v00781|Ve čtvrtek ráno bude kolem mínus jedenáct stupňů.
+v00782|Bílý táhne jezdcem na há čtyři.
+v00783|Studenti se připravují na maturitní zkoušky.
+v00784|Partie začala jako Anglická hra a brzy se zostřila.
+v00785|Černý táhne střelcem na á osm.
+v00786|Zítra v Jablonci nad Nisou bude polojasno a místy přeháňky.
+v00787|V pátek ráno bude kolem mínus sedm stupňů.
+v00788|Černý bere pěšcem na ef dva, šach.
+v00789|Vítejte v éře rychlobruslařského šampiona Metoděje Jílka!
+v00790|Zítra v Zlíně bude převážně jasno a beze srážek.
+v00791|Černý táhne střelcem na dé pět, mat.
+v00792|Bílý táhne střelcem na dé šest.
+v00793|Černý táhne jezdcem na á jedna, mat.
+v00794|Příliš žluťoučký kůň úpěl ďábelské ódy.
+v00795|Zítra v Frýdlantu bude polojasno a místy přeháňky.
+v00796|Bílý táhne pěšcem na cé šest.
+v00797|Bílý bere králem na dé pět, šach.
+v00798|Hasiči zasahovali u požáru rodinného domu.
+v00799|Bílý bere věží na á tři, šach.
+v00800|Zítra v Turnově bude zataženo a chladno.
+v00801|Černý táhne králem na á sedm, mat.
+v00802|Zítra v Karlových Varech na horách napadne až dvacet centimetrů sněhu.
+v00803|Akce se koná třetího června.
+v00804|Akce se koná pátého května.
+v00805|Bílý bere králem na gé dva, šach.
+v00806|V pondělí ráno bude kolem mínus jedenáct stupňů.
+v00807|Ve středu ráno bude kolem mínus osm stupňů.
+v00808|Akce se koná prvního října.
+v00809|Zítra v Jablonci nad Nisou bude zataženo a chladno.
+v00810|Černý bere věží na gé dva, šach.
+v00811|Bílý bere králem na dé šest, šach.
+v00812|Karlovarský kraj by mohl mít další magnet na turisty.
+v00813|Akce se koná třicátého července.
+v00814|Zítra v Pardubicích přijde déšť a silný vítr.
+v00815|Ve středu vystoupí teploty až na devět stupňů.
+v00816|Zlato je po staletí považováno za symbol bohatství, stability a bezpečného uchovatele hodnoty.
+v00817|Zítra v Českých Budějovicích hrozí bouřky s kroupami.
+v00818|Bílý táhne pěšcem na á osm, mat.
+v00819|Bílý táhne střelcem na dé tři.
+v00820|Ve středu vystoupí teploty až na tři stupňů.
+v00821|Zítra v Trutnově bude slunečno a velmi teplo.
+v00822|Černý táhne pěšcem na bé dva.
+v00823|Bílý táhne střelcem na ef tři, mat.
+v00824|V pátek vystoupí teploty až na jedenáct stupňů.
+v00825|Zítra v Karlových Varech bude slunečno a velmi teplo.
+v00826|Bílý táhne jezdcem na há sedm, mat.
+v00827|Přerov se stal českým rekordmanem ve využívání sdílených kol společnosti Nextbike.
+v00828|Akce se koná desátého ledna.
+v00829|Ve staré stodole najdou keramiku, skleněné ozdoby, drátované dekorace i ovocné křížaly.
+v00830|Karlovy Vary - Rychlobruslař Metoděj Jílek poprvé vyhrál anketu o nejlepšího českého sportovce roku.
+v00831|Zítra v Hradci Králové bude polojasno a místy přeháňky.
+v00832|V sobotu ráno bude kolem mínus pět stupňů.
+v00833|V úterý ráno bude kolem mínus dva stupňů.
+v00834|Akce se koná třetího května.
+v00835|Akce se koná desátého října.
+v00836|Zítra v Brně bude převážně jasno a beze srážek.
+v00837|Centrem Trutnova se v sobotu večer prošli děsiví Krampusové a předvedli pořádně divokou show.
+v00838|Černý bere jezdcem na á osm, šach.
+v00839|Ve středu vystoupí teploty až na šest stupňů.
+v00840|V pátek ráno bude kolem mínus devět stupňů.
+v00841|V sobotu vystoupí teploty až na jedenáct stupňů.
+v00842|Černý bere dámou na há sedm, šach.
+v00843|Akce se koná pátého ledna.
+v00844|Bílý táhne dámou na gé šest.
+v00845|Koncert filharmonie začne přesně v osm hodin.
+v00846|Černý táhne věží na cé tři, mat.
+v00847|Ve čtvrtek ráno bude kolem mínus deset stupňů.
+v00848|Zítra v Ústí nad Labem bude polojasno a místy přeháňky.
+v00849|Černý táhne králem na dé pět, mat.
+v00850|Zaběhla dva maratony, navíc ve výborných časech - a do toho bylo Barboře Strýcové letos čtyřicet.
+v00851|Bílý táhne jezdcem na á osm.
+v00852|Práce nikdy nemá málo, ale teď jí je mnohem víc.
+v00853|Zítra v Jihlavě bude polojasno a místy přeháňky.
+v00854|Zítra v Pardubicích ráno bude mlha, odpoledne se vyjasní.
+v00855|Černý bere pěšcem na ef pět, šach.
+v00856|Akce se koná prvního ledna.
+v00857|Zítra v Pardubicích na horách napadne až dvacet centimetrů sněhu.
+v00858|Akce se koná desátého června.
+v00859|Černý táhne dámou na bé pět.
+v00860|Zítra v Hradci Králové hrozí bouřky s kroupami.
+v00861|Černý táhne králem na há tři, mat.
+v00862|Bílý táhne pěšcem na ef osm, mat.
+v00863|Zítra v Zlíně přijde déšť a silný vítr.
+v00864|Podívejte se, kde přípravná utkání české dvacítky sledovat živě a jaký je její další program.
+v00865|Zítra v Ostravě ráno bude mlha, odpoledne se vyjasní.
+v00866|Bílý táhne střelcem na ef jedna, mat.
+v00867|Přestože mohou firmy nabízet kvalitní výrobky za dobré ceny, nemusejí v konkurenci uspět.
+v00868|Zítra v Děčíně bude zataženo a chladno.
+v00869|Bílý bere králem na é dva, šach.
+v00870|Zítra v Plzni očekáváme sněžení a náledí na silnicích.
+v00871|Černý táhne dámou na dé pět, mat.
+v00872|Rostoucí počet zájezdů však přináší i svá úskalí, ať už v podobě bytové krize či špatných pracovních podmínek.
+v00873|Černý táhne pěšcem na ef pět.
+v00874|V pondělí vystoupí teploty až na jedna stupňů.
+v00875|Zítra v Turnově hrozí bouřky s kroupami.
+v00876|Černý bere jezdcem na bé osm, šach.
+v00877|Bílý táhne jezdcem na há šest.
+v00878|Černý táhne věží na cé čtyři, mat.
+v00879|Zítra v Turnově bude převážně jasno a beze srážek.
+v00880|Černý táhne střelcem na há osm.
+v00881|Černý táhne dámou na cé pět, mat.
+v00882|Bílý táhne králem na dé tři, mat.
+v00883|Cena vzrostla o dvanáct procent.
+v00884|V sobotu ráno bude kolem mínus deset stupňů.
+v00885|Meteorologové varují před silným větrem na horách.
+v00886|Černý táhne věží na dé dva, mat.
+v00887|Akce se koná třicátého ledna.
+v00888|Přivolaní strážníci zahájili resuscitaci a pokračovali v ní až do příjezdu záchranářů.
+v00889|Učitelka Anna Štukhejlová ji pořádá hlavně proto, aby dala prostor drobným řemeslníkům a nabídla návštěvníkům chvíli bez předvánočního shonu.
+v00890|Bílý táhne králem na cé dva.
+v00891|Cena vzrostla o jedna procent.
+v00892|Zítra v Karlových Varech hrozí bouřky s kroupami.
+v00893|Cena vzrostla o osm procent.
+v00894|Zítra v Českých Budějovicích na horách napadne až dvacet centimetrů sněhu.
+v00895|Bílý bere střelcem na há tři, šach.
+v00896|Černý bere králem na cé dva, šach.
+v00897|Zítra v Praze hrozí bouřky s kroupami.
+v00898|Akce se koná dvacátého března.
+v00899|Akce se koná desátého května.
+v00900|Zítra v Jihlavě přijde déšť a silný vítr.
+v00901|Zítra v Olomouci hrozí bouřky s kroupami.
+v00902|Zítra v Praze na horách napadne až dvacet centimetrů sněhu.
+v00903|V úterý vystoupí teploty až na deset stupňů.
+v00904|Černý táhne dámou na ef dva, mat.
+v00905|Blanka Motyčková už roky rozváží balíky v Ústí nad Labem.
+v00906|Zítra v Frýdlantu ráno bude mlha, odpoledne se vyjasní.
+v00907|V neděli ráno bude kolem mínus čtyři stupňů.
+v00908|V sobotu ráno bude kolem mínus devět stupňů.
+v00909|Zítra v Hradci Králové bude slunečno a velmi teplo.
+v00910|Černý bere věží na ef pět, šach.
+v00911|Akce se koná patnáctého června.
+v00912|Od té doby jen chátrá.
+v00913|Zítra v Českých Budějovicích bude polojasno a místy přeháňky.
+v00914|Akce se koná dvacátého června.
+v00915|Partie začala jako Španělská hra a brzy se zostřila.
+v00916|Zítra v Trutnově přijde déšť a silný vítr.
+v00917|Akce se koná druhého prosince.
+v00918|Zítra v Turnově bude slunečno a velmi teplo.
+v00919|V pátek vystoupí teploty až na sedm stupňů.
+v00920|Výborně, to byl správný tah.
+v00921|Zkuste to nejdřív sami, řešení přijde za chvíli.
+v00922|V pondělí ráno bude kolem mínus dva stupňů.
+v00923|Bílý táhne králem na há jedna, mat.
+v00924|Na tahu je černý a najde nejlepší pokračování.
+v00925|V pátek vystoupí teploty až na pět stupňů.
+v00926|A to zcela mimořádní.
+v00927|Zítra v Brně bude slunečno a velmi teplo.
+v00928|Zítra v Praze očekáváme sněžení a náledí na silnicích.
+v00929|V úterý vystoupí teploty až na osm stupňů.
