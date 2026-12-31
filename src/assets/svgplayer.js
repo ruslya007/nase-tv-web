@@ -4780,15 +4780,18 @@
           : q(n.persona, { mode: "live", badge: !1, view: [0.12, 0, 0.9, 1.22], mood: n.mood || "neutral" });
     // 2.65: postava s fotkou (persona.foto) – Portrait3D: výřez postavy, mrkání, ústa podle hlasu, dýchání
     var FO = c.avatar && !n.klip && !l.sceneOnly && n.persona && n.persona.foto && t.Portrait3D ? n.persona.foto : null;
+    var STRIH = null;
     if (FO) {
       T = null;
       var L0 = ((document.querySelector('script[src*="svgplayer"]') || {}).src || "assets/").replace(/[^\/]*$/, "");
       /* 2.86: moderátor sedí za stolem. Velikost podle vzdálenosti očí a úst, aby měli všichni stejně velkou hlavu; oči ve stejné výšce. */
-      var pom = (FO.pomer || "700/1024").split("/"),
+      var foto = function (kdo, kam) {
+        var FO = kdo.foto;
+      var E, pom = (FO.pomer || "700/1024").split("/"),
         oy = (FO.eyes[0][1] + FO.eyes[1][1]) / 2,
         vy = Math.max(8.6 / (FO.mouth[1] - oy), 39 / (1 - oy)),
         si = (vy * 0.5625 * pom[0]) / pom[1];
-      (E = a("", d)).style.cssText =
+      (E = a("", kam)).style.cssText =
         "position:absolute;left:" + (18.5 - FO.mouth[0] * si).toFixed(2) + "cqw;top:" + (35 - oy * vy).toFixed(2) + "%;height:" + vy.toFixed(2) + "%;width:" + si.toFixed(2) + "cqw;pointer-events:none";
       var FR = t.Portrait3D(E, {
           cut: L0 + FO.cut,
@@ -4800,9 +4803,26 @@
           live: !0,
           blink: !0,
           badge: !1,
-          alt: n.persona.name + " – postava vytvořená umělou inteligencí",
+          alt: kdo.name + " – postava vytvořená umělou inteligencí",
         });
-      L = RIG(FR, n.persona);
+      return { el: E, rig: RIG(FR, kdo) };
+      };
+      /* rozhovor: každý moderátor má vlastní fotku a obraz se stříhá na toho, kdo právě mluví */
+      if (n.cast && n.cast.length > 1 && n.cast.every(function (k) { return k.foto; })) {
+        var obal = a("", d);
+        obal.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none";
+        STRIH = n.cast.map(function (k, i) {
+          var x = foto(k, obal);
+          if (i) x.el.style.visibility = "hidden";
+          return x;
+        });
+        E = obal;
+        L = STRIH[0].rig;
+      } else {
+        var jeden = foto(n.persona, d);
+        E = jeden.el;
+        L = jeden.rig;
+      }
     } else if (T) {
       (E = a("", d)).style.cssText =
         "position:absolute;left:-2cqw;top:-2cqw;bottom:0;width:" +
@@ -5300,6 +5320,13 @@
             t.look(t.ly + 0.08 * Math.sin(0.5 * e + i), a ? 0 : 0.1));
         }));
       } else if (L) {
+        if (STRIH) {
+          var mluvi = 0 | n.segments[a].who;
+          STRIH.forEach(function (x, i) {
+            x.el.style.visibility = i === mluvi ? "visible" : "hidden";
+          });
+          L = (STRIH[mluvi] || STRIH[0]).rig;
+        }
         (U69.hraj(L, 0, e, bt, n.env.charAt(Math.floor(e * n.fps)) || "0"),
           L.look(0.4 * Math.sin(0.45 * e) + 0.1 * Math.sin(1.3 * e), 0.25 * Math.sin(0.6 * e)),
           L.head.setAttribute(
