@@ -1,0 +1,268 @@
+{
+ "id": "rok-2026-12",
+ "serie": "rok",
+ "n": "U okna: rok 2026",
+ "d": "Silvestrovské ohlédnutí za celým rokem.",
+ "schvaleno": true,
+ "premiera": "2026-12-31",
+ "udaje": "31. 12. 2026",
+ "vysilani": [
+  "2026-12-31 20:00",
+  "2026-12-31 22:30",
+  "2027-01-01 12:00",
+  "2027-01-01 18:00"
+ ],
+ "cast": [
+  "tereza",
+  "ondrej"
+ ],
+ "jmena": [
+  "Tereza Lipová",
+  "Marek Oulický"
+ ],
+ "role": [
+  "virtuální moderátorka · AI",
+  "vymyšlený host · AI"
+ ],
+ "stitek": "ROK 2026",
+ "src": "Český rozhlas, Wikipedia, ČNB, Seznam Zprávy, PID, Deadline, přehledy trhů; údaje k 31. 12. 2026",
+ "radky": [
+  {
+   "who": 0,
+   "text": "Dobrý večer, tady je U okna a dnes je Silvestr. Ohlédneme se za celým rokem 2026. Naproti mně sedí Marek Oulický, vymyšlený host našeho pořadu.",
+   "karta": {
+    "n": "U okna: rok 2026",
+    "r": [
+     [
+      "Česko",
+      "svět"
+     ],
+     [
+      "Peníze",
+      "věda"
+     ],
+     [
+      "Sport",
+      "film"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Dobrý večer. Byl to rok, ve kterém bylo pořád co sledovat."
+  },
+  {
+   "who": 0,
+   "text": "Začněme doma. Co se v Česku změnilo?",
+   "karta": {
+    "n": "Česko 2026",
+    "r": [
+     [
+      "Začátek roku",
+      "konec těžby černého uhlí"
+     ],
+     [
+      "Jaro",
+      "Dvorecký most v Praze"
+     ],
+     [
+      "Říjen",
+      "komunální a senátní volby"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Na začátku roku skončila těžba černého uhlí. Na jaře se v Praze otevřel Dvorecký most. A v říjnu jsme volili obecní zastupitelstva a třetinu Senátu. V senátních volbách uspělo nejlépe hnutí STAN."
+  },
+  {
+   "who": 0,
+   "text": "Teď svět. Ten byl mnohem neklidnější.",
+   "karta": {
+    "n": "Svět 2026",
+    "r": [
+     [
+      "Únor",
+      "začala válka s Íránem"
+     ],
+     [
+      "Duben",
+      "změna vlády v Maďarsku"
+     ],
+     [
+      "Červenec",
+      "nový britský premiér"
+     ],
+     [
+      "Prosinec",
+      "nový izraelský premiér"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Na konci února zaútočily Spojené státy a Izrael na Írán a začala válka, která zasáhla i ceny ropy. V dubnu prohrál Viktor Orbán volby v Maďarsku. V Británii nastoupil v červenci Andy Burnham a v Izraeli v prosinci Gadi Eisenkot."
+  },
+  {
+   "who": 0,
+   "text": "Válka se dotkla peněženek. Jak rok dopadl na trzích?",
+   "karta": {
+    "n": "Trhy za rok (údaje k 30. 12.)",
+    "r": [
+     [
+      "Ropa Brent",
+      "téměř o polovinu výš"
+     ],
+     [
+      "Index S&P 500",
+      "asi +7 %"
+     ],
+     [
+      "Zlato",
+      "zhruba −18 %"
+     ],
+     [
+      "Bitcoin",
+      "přes −40 %"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Ropa zdražila téměř o polovinu. Americké akcie přidaly zhruba sedm procent. Zlato kleslo asi o osmnáct procent, a to po velmi silném roce předtím. Bitcoin ztratil přes čtyřicet procent."
+  },
+  {
+   "who": 0,
+   "text": "To je dobrá připomínka, že ani zlato není jistota."
+  },
+  {
+   "who": 1,
+   "text": "Přesně tak. A nic z toho, co říkáme, není doporučení, co koupit nebo prodat."
+  },
+  {
+   "who": 0,
+   "text": "A česká ekonomika?",
+   "karta": {
+    "n": "Česká ekonomika",
+    "r": [
+     [
+      "Repo sazba ČNB",
+      "4 %"
+     ],
+     [
+      "Inflace v listopadu",
+      "2,4 %"
+     ],
+     [
+      "HDP ve 3. čtvrtletí",
+      "+0,6 % mezičtvrtletně"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Česká národní banka nechala v prosinci sazbu na čtyřech procentech. Inflace byla v listopadu dvě celé čtyři desetiny procenta. Ekonomika ve třetím čtvrtletí mezičtvrtletně vzrostla o šest desetin."
+  },
+  {
+   "who": 0,
+   "text": "Pojďme k radostnějším věcem. Věda a vesmír.",
+   "karta": {
+    "n": "Artemis II",
+    "r": [
+     [
+      "Start a návrat",
+      "1.–10. dubna"
+     ],
+     [
+      "Posádka",
+      "čtyři astronauti"
+     ],
+     [
+      "Rekord",
+      "nejdál od Země v dějinách"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "V dubnu obletěli čtyři astronauti Měsíc v misi Artemis II. Byl to první let lidí za nízkou oběžnou dráhu od roku 1972 a dostali se dál od Země než kdokoli před nimi."
+  },
+  {
+   "who": 0,
+   "text": "A sport? Ten nám letos dělal radost.",
+   "karta": {
+    "n": "Český sport 2026",
+    "r": [
+     [
+      "Zimní olympiáda",
+      "2 zlata, 2 stříbra, 1 bronz"
+     ],
+     [
+      "Zlato",
+      "Maděrová, Jílek"
+     ],
+     [
+      "Wimbledon",
+      "Linda Nosková"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Ze zimní olympiády v Miláně a Cortině přivezli naši pět medailí. Zlato vybojovali Zuzana Maděrová a Metoděj Jílek. A ve Wimbledonu vyhrála Linda Nosková české finále s Karolínou Muchovou."
+  },
+  {
+   "who": 0,
+   "text": "A fotbal?"
+  },
+  {
+   "who": 1,
+   "text": "Mistrovství světa vyhrálo Španělsko, ve finále porazilo Argentinu jedna nula. Český tým se na šampionát vrátil po dvaceti letech, ale ze skupiny nepostoupil."
+  },
+  {
+   "who": 0,
+   "text": "Zbývá film.",
+   "karta": {
+    "n": "Kino 2026",
+    "r": [
+     [
+      "Spider-Man: Brand New Day",
+      "asi 2,5 mld. USD"
+     ],
+     [
+      "Avengers: Doomsday",
+      "přes 1,5 mld. USD"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "V kinech kraloval nový Spider-Man, po celém světě vydělal asi dvě a půl miliardy dolarů. Na konci roku k němu přibyli noví Avengers. Podrobnosti uslyšíte v našem filmovém magazínu desátého ledna."
+  },
+  {
+   "who": 0,
+   "text": "Otázka pro vás doma. Co byl váš nejlepší okamžik roku 2026? Řekněte to někomu u stolu.",
+   "pauza": 8
+  },
+  {
+   "who": 1,
+   "text": "To je dobrý nápad na dnešní večer. A komu ho říct nemůžete osobně, tomu zavolejte."
+  },
+  {
+   "who": 0,
+   "text": "Děkuji, Marku. Vám všem přejeme klidný večer, hodně zdraví a šťastný nový rok 2027."
+  },
+  {
+   "who": 1,
+   "text": "Šťastný nový rok. Na viděnou."
+  }
+ ]
+}

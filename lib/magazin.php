@@ -12,13 +12,16 @@ function mz_nedele($rok, $mes, $n = 1) { $d = new DateTime(sprintf('%04d-%02d-01
 function mz_termin($ted, $serie = 'penize') { $n = MZ_SERIE[$serie]; $d = (new DateTime('@' . $ted))->setTimezone(new DateTimeZone('Europe/Prague')); $t = mz_nedele((int)$d->format('Y'), (int)$d->format('n'), $n);
   if ($ted > $t + 900) { $d->modify('first day of next month'); $t = mz_nedele((int)$d->format('Y'), (int)$d->format('n'), $n); } return $t; }
 
+/* mimořádný díl má pevné časy vysílání; po posledním vrací 0 */
+function mz_pevny($d, $ted) { foreach ((array)($d['vysilani'] ?? []) as $v) { $t = (new DateTime($v, new DateTimeZone('Europe/Prague')))->getTimestamp(); if ($ted <= $t + 900) return $t; } return 0; }
+
 function mz_cti($id) { global $MZ; return vs_json("$MZ/$id.json.php", []); }
 /* díly z repozitáře se při prvním čtení (a po opravě) zapíší do úložiště */
 function mz_import() { global $MZ;
   foreach (glob(__DIR__ . '/magazin-*.json') ?: [] as $f) { $id = substr(basename($f, '.json'), 8); if ($id === 'sablona') continue; $c = "$MZ/$id.json.php";
     if (is_file($c) && filemtime($c) >= filemtime($f)) continue;
     $j = json_decode((string)file_get_contents($f), true); if (is_array($j) && !empty($j['radky'])) vs_put($c, $j); } }
-function mz_posledni($serie = 'penize') { global $MZ; mz_import(); $s = glob("$MZ/" . ($serie === 'kino' ? 'kino-*' : '2*') . '.json.php') ?: []; rsort($s);
+function mz_posledni($serie = 'penize') { global $MZ; mz_import(); $s = glob("$MZ/" . ($serie === 'penize' ? '2*' : $serie . '-*') . '.json.php') ?: []; rsort($s);
   foreach ($s as $f) { $d = vs_json($f, []); if (!empty($d['schvaleno'])) return $d; } return null; }
 
 function mz_cislo($x, $des = 2) { return str_replace('.', ',', rtrim(rtrim(number_format((float)$x, $des, '.', ''), '0'), '.')); }

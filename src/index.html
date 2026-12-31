@@ -1382,7 +1382,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         title: n.n,
         persona: o[0],
         scene: { id: "studio" },
-        labels: [{ text: n.okno ? ("kino" === n.serie ? "AI POŘAD · FILMOVÝ MAGAZÍN" : "AI POŘAD · NENÍ TO PORADENSTVÍ") : n.stitek ? n.stitek + " · VIRTUÁLNÍ MODERÁTOŘI" : "POŘAD S HOSTY · FIKTIVNÍ POSTAVY", color: "#6d28d9" }],
+        labels: [{ text: n.okno ? ("kino" === n.serie ? "AI POŘAD · FILMOVÝ MAGAZÍN" : "rok" === n.serie ? "AI POŘAD · OHLÉDNUTÍ ZA ROKEM" : "AI POŘAD · NENÍ TO PORADENSTVÍ") : n.stitek ? n.stitek + " · VIRTUÁLNÍ MODERÁTOŘI" : "POŘAD S HOSTY · FIKTIVNÍ POSTAVY", color: "#6d28d9" }],
         brand: n.n,
         src: n.src || "redakce Naší TV",
       },
@@ -2151,7 +2151,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       .then(function (j) {
         ntvMagPosun = j.now ? j.now * 1000 - Date.now() : 0;
         var nove = [];
-        [[j.dil, j.termin, "dlg-magazin", "🏙️"], j.kino && [j.kino.dil, j.kino.termin, "dlg-magazin-kino", "🎬"]].forEach(function (v) {
+        [[j.dil, j.termin, "dlg-magazin", "🏙️"], j.kino && [j.kino.dil, j.kino.termin, "dlg-magazin-kino", "🎬"], j.rok && [j.rok.dil, j.rok.termin, "dlg-rok", "🎆"]].forEach(function (v) {
           if (!v || !v[0]) return;
           var d = v[0];
           d.okno = 1;
