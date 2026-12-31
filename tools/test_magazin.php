@@ -1,8 +1,8 @@
 <?php
 /* php tools/test_magazin.php – termíny, díl z repozitáře a sestavení návrhu šablonou (v dočasné kopii) */
 date_default_timezone_set('Europe/Prague');
-$R = dirname(__DIR__); $T = sys_get_temp_dir() . '/mz' . getmypid(); mkdir("$T/lib/magazin", 0755, true); mkdir("$T/data/trhy", 0755, true);
-foreach (['lib/magazin.php', 'lib/vstore.php', 'lib/magazin-sablona.json', 'lib/magazin/2026-12.json'] as $f) copy("$R/$f", "$T/$f");
+$R = dirname(__DIR__); $T = sys_get_temp_dir() . '/mz' . getmypid(); mkdir("$T/lib", 0755, true); mkdir("$T/data/trhy", 0755, true);
+foreach (['lib/magazin.php', 'lib/vstore.php', 'lib/magazin-sablona.json', 'lib/magazin-2026-12.json'] as $f) copy("$R/$f", "$T/$f");
 require "$T/lib/magazin.php"; $n = 0; function ok($c, $t) { global $n; $n++; if (!$c) { echo "CHYBA: $t\n"; exit(1); } }
 ok(date('Y-m-d H:i', mz_termin(strtotime('2026-12-31 16:00'))) === '2027-01-03 19:00', 'první termín');
 ok(date('Y-m-d', mz_termin(strtotime('2027-01-04'))) === '2027-02-07', 'další měsíc');

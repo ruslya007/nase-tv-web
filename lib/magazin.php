@@ -1,5 +1,5 @@
 <?php
-/* Naše TV – měsíční magazín „U okna“. Díly: lib/magazin/*.json (připravené redakcí) a data/magazin/*.json.php (úložiště serveru).
+/* Naše TV – měsíční magazín „U okna“. Díly: lib/magazin-RRRR-MM.json (připravené redakcí) a data/magazin/*.json.php (úložiště serveru).
    Na konci měsíce se ze šablony a čísel serveru sestaví návrh dalšího dílu (bez AI). Vysílá se jen schválený díl. */
 require_once __DIR__ . '/vstore.php';
 $MZ = __DIR__ . '/../data/magazin';
@@ -14,7 +14,7 @@ function mz_termin($ted) { $d = (new DateTime('@' . $ted))->setTimezone(new Date
 function mz_cti($id) { global $MZ; return vs_json("$MZ/$id.json.php", []); }
 /* díly z repozitáře se při prvním čtení (a po opravě) zapíší do úložiště */
 function mz_import() { global $MZ;
-  foreach (glob(__DIR__ . '/magazin/*.json') ?: [] as $f) { $id = basename($f, '.json'); $c = "$MZ/$id.json.php";
+  foreach (glob(__DIR__ . '/magazin-2*.json') ?: [] as $f) { $id = substr(basename($f, '.json'), 8); $c = "$MZ/$id.json.php";
     if (is_file($c) && filemtime($c) >= filemtime($f)) continue;
     $j = json_decode((string)file_get_contents($f), true); if (is_array($j) && !empty($j['radky'])) vs_put($c, $j); } }
 function mz_posledni() { global $MZ; mz_import(); $s = glob("$MZ/*.json.php") ?: []; rsort($s);
