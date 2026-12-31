@@ -13,8 +13,13 @@ const Z=[z('a','Vláda schválila rozpočet na příští rok','domaci','A, B, C
  ...['Nemocnice v Brně otevře novou kliniku pro seniory','Ceny elektřiny od ledna mírně klesnou domácnostem, potvrdil regulátor','Most přes Labe dostane příští rok novou konstrukci','Hasiči zasahovali u požáru skladu v Ostravě celou noc a uhasili plameny'].map((t,i)=>z('x'+i,t,'domaci','L'))];
 const H=P.vyber(Z,ted);je(H.length<=5,true,'nejvýš pět');je(H[0].uid,'a','víc zdrojů napřed');je(H.some(x=>['b','c','d','f','g',undefined].includes(x.uid)),false,'zdvojení, sport, úřad, staré, kultura, ukázka');
 je(P.technika(Z,ted,[]).uid,'e');je(P.technika(Z,ted,[{uid:'e'}]),null,'nezazní dvakrát');je(P.technika(Z,ted,[]).z,'G');
-const C={ropa:{h:88.09,d:'2026-12-29',proc:-5.3,rozdil:-4.96},plyn:{h:2.62,d:'2026-12-29',proc:0.04,rozdil:0},benzin:{h:36.4,d:'2026-12-14',proc:1,rozdil:.4},nafta:{h:40.21,d:'2026-12-14'},eurusd:{h:1.0662,d:'2026-12-29',proc:.2,rozdil:.002}};
-const c=P.ceny(C);je(c.suroviny.map(x=>x.n+' '+x.h+' '+x.t).join('|').replace(/\s/g,' '),'Ropa Brent 88,09 USD za barel ▼ −5,3 % za týden|Zemní plyn (USA) 2,62 USD za MMBtu ► beze změny za týden|Benzin Natural 95 36,40 Kč/l ▲ +0,40 Kč za týden|Nafta 40,21 Kč/l ');
-je(c.kurz[0].h,'1,0662 USD');je(P.ceny(null),{suroviny:[],kurz:[]});
-je(P.bloky(Z,C,ted).map(b=>b.n),['HLAVNÍ ZPRÁVY','SUROVINY A PALIVA','EURO A DOLAR'].concat(H.some(x=>x.uid==='e')?[]:['TECHNOLOGIE']));je(P.bloky([],null,ted),[]);
+const C={plyn:{h:2.62,d:'2026-12-29',per:'t',proc:0.04,rozdil:0,z:'EIA'},ropa:{h:88.09,d:'2026-12-29',per:'t',proc:-5.3,rozdil:-4.96,z:'EIA'},nafta:{h:40.21,d:'2026-12-14',z:'ČSÚ'},benzin:{h:36.4,d:'2026-12-14',per:'t',proc:1,rozdil:.4,z:'ČSÚ'},eurczk:{h:24.1,d:'2026-12-30',per:'t',proc:.2,rozdil:.05,z:'ECB'},btc:{h:91234,d:'2026-12-31',z:'redakce'},
+ inflace:{h:2.4,d:'2026-11-01',per:'m',proc:0,rozdil:0,z:'ČSÚ'},hdp:{h:-1.7,d:'2026-07-01',per:'q',proc:-5,rozdil:-.4,z:'Eurostat'},dluh:{h:352511,d:'2026-04-01',per:'q',proc:.4,rozdil:1362,z:'Eurostat'}};
+const c=P.ceny(C),w=L=>L.map(x=>[x.n,x.h,x.t,x.d].filter(Boolean).join(' ')).join('|').replace(/\s/g,' ');
+je(w(c.sur),'Zemní plyn (USA) 2,62 USD za MMBtu ► beze změny za týden 29. 12.|Ropa Brent 88,09 USD za barel ▼ −5,3 % za týden 29. 12.|Nafta 40,21 Kč/l 14. 12.|Benzin Natural 95 36,40 Kč/l ▲ +0,40 Kč za týden 14. 12.','pořadí ze Studia');
+je(w(c.men),'1 euro 24,10 Kč ▲ +0,2 % za týden 30. 12.|Bitcoin 91 234 USD 31. 12.');
+je(w(c.cr),'Meziroční inflace 2,4 % ► beze změny za měsíc listopad 2026|HDP meziročně pokles 1,7 % ▼ −0,4 bodu za čtvrtletí 3. čtvrtletí 2026|Veřejný dluh na obyvatele 352 511 Kč ▲ +1 362 Kč za čtvrtletí 2. čtvrtletí 2026');
+je(P.ceny(null),{sur:[],men:[],cr:[]});const B=P.bloky(Z,C,ted,{veta:{t:'Věta redakce',do:ted/1e3+60},skryt:['a']});
+je(B.map(b=>b.n).slice(0,5),['HLAVNÍ ZPRÁVY','NAŠE TV','SUROVINY A PALIVA','MĚNY','ČESKO V ČÍSLECH']);je(B[2].z,'EIA, ČSÚ');je(B[0].zpravy.some(x=>x.uid==='a'),false,'stažená zpráva');
+je(P.bloky(Z,null,ted,{veta:{t:'Prošlá',do:ted/1e3-1}}).some(b=>b.n==='NAŠE TV'),false);je(P.bloky([],null,ted),[]);
 console.log('Žlutá lišta v pořádku ('+n+' kontrol)');
