@@ -1,5 +1,5 @@
 /* Naše TV 2.91 – žlutá lišta. Samostatný prvek nad obrazem: nezná pořady, neresetuje se při jejich střídání a sama si bere data.
-   Koluje v blocích: hlavní zprávy (nejvýš 5 celých vět) → suroviny a paliva → euro a dolar → jedna zpráva z technologií. */
+   Koluje v blocích: hlavní zprávy (nejvýš 5 celých vět) → suroviny a paliva → euro a dolar → jedna zpráva z technologií. Co v ní je, řídí Studio → Řízení vysílání (api/rizeni.php). */
 (function (w) {
   "use strict";
   var RYCHLOST = 6.4, MEZERA = 5;   /* cqw za sekundu, cqw mezi bloky */
@@ -59,28 +59,40 @@
 
   /* ---------- ceny ---------- */
   function cislo(n, m) { return Number(n).toLocaleString("cs-CZ", { minimumFractionDigits: m, maximumFractionDigits: m }); }
-  function den(d) { var p = d.split("-"); return +p[2] + ". " + +p[1] + "."; }
-  function trend(c, vKc) {
+  var MES = ["leden", "únor", "březen", "duben", "květen", "červen", "červenec", "srpen", "září", "říjen", "listopad", "prosinec"];
+  function den(d, per) { var p = d.split("-"); return "m" === per ? MES[p[1] - 1] + " " + p[0] : "q" === per ? Math.ceil(p[1] / 3) + ". čtvrtletí " + p[0] : +p[2] + ". " + +p[1] + "."; }
+  /* název v liště, zápis hodnoty, jednotka změny: % relativně, Kč nebo procentní body; b = barva šipky má smysl jen u cen */
+  var UK = {
+    ropa: ["sur", "Ropa Brent", function (h) { return cislo(h, 2) + " USD za barel"; }, "%", 1],
+    plyn: ["sur", "Zemní plyn (USA)", function (h) { return cislo(h, 2) + " USD za MMBtu"; }, "%", 1],
+    benzin: ["sur", "Benzin Natural 95", function (h) { return cislo(h, 2) + " Kč/l"; }, "Kč", 1],
+    nafta: ["sur", "Nafta", function (h) { return cislo(h, 2) + " Kč/l"; }, "Kč", 1],
+    eurczk: ["men", "1 euro", function (h) { return cislo(h, 2) + " Kč"; }, "%", 1],
+    usdczk: ["men", "1 dolar", function (h) { return cislo(h, 2) + " Kč"; }, "%", 1],
+    eurusd: ["men", "1 euro", function (h) { return cislo(h, 4) + " USD"; }, "%", 1],
+    btc: ["men", "Bitcoin", function (h) { return cislo(h, 0) + " USD"; }, "%", 1],
+    inflace: ["cr", "Meziroční inflace", function (h) { return cislo(h, 1) + " %"; }, "b", 0],
+    hdp: ["cr", "HDP meziročně", function (h) { return (h > 0 ? "růst " : h < 0 ? "pokles " : "") + cislo(Math.abs(h), 1) + " %"; }, "b", 0],
+    dluh: ["cr", "Veřejný dluh na obyvatele", function (h) { return cislo(h, 0) + " Kč"; }, "Kč0", 0]
+  }, ZA = { t: " za týden", m: " za měsíc", q: " za čtvrtletí" };
+  function trend(c, j) {
     if (c.proc === undefined) return { t: "", s: 0 };
-    var s = vKc ? Math.round(c.rozdil * 100) : Math.round(c.proc * 10), k = s > 0 ? "▲ +" : s < 0 ? "▼ −" : "► ";
-    return { t: (s ? k + (vKc ? cislo(Math.abs(c.rozdil), 2) + " Kč" : cislo(Math.abs(c.proc), 1) + " %") : "► beze změny") + " za týden", s: s > 0 ? 1 : s < 0 ? -1 : 0 };
+    var m = "Kč" === j ? 2 : "Kč0" === j ? 0 : 1, x = "%" === j ? c.proc : c.rozdil, s = Math.round(x * Math.pow(10, m)), a = cislo(Math.abs(x), m) + ("%" === j ? " %" : "b" === j ? " bodu" : " Kč");
+    return { t: (s ? (s > 0 ? "▲ +" : "▼ −") + a : "► beze změny") + (ZA[c.per] || ZA.t), s: s > 0 ? 1 : s < 0 ? -1 : 0 };
   }
+  /* pořadí určuje Studio: server posílá jen zapnuté ukazatele v jejich pořadí */
   function ceny(C) {
-    var S = [], K = [];
-    function p(kam, k, n, h, vKc) { var c = C && C[k]; if (c) { var t = trend(c, vKc); kam.push({ n: n, h: h(c), t: t.t, s: t.s, d: den(c.d) }); } }
-    p(S, "ropa", "Ropa Brent", function (c) { return cislo(c.h, 2) + " USD za barel"; });
-    p(S, "plyn", "Zemní plyn (USA)", function (c) { return cislo(c.h, 2) + " USD za MMBtu"; });
-    p(S, "benzin", "Benzin Natural 95", function (c) { return cislo(c.h, 2) + " Kč/l"; }, 1);
-    p(S, "nafta", "Nafta", function (c) { return cislo(c.h, 2) + " Kč/l"; }, 1);
-    p(K, "eurusd", "1 euro", function (c) { return cislo(c.h, 4) + " USD"; });
-    return { suroviny: S, kurz: K };
+    var o = { sur: [], men: [], cr: [] };
+    Object.keys(C || {}).forEach(function (k) { var u = UK[k], c = C[k]; if (!u || !c) return; var t = trend(c, u[3]); o[u[0]].push({ k: k, n: u[1], h: u[2](c.h), t: t.t, s: u[4] ? t.s : 0, d: den(c.d, c.per), z: c.z || "" }); });
+    return o;
   }
-  /* celé kolo: seznam bloků; prázdný blok se vynechá */
-  function bloky(Z, C, ted) {
+  /* celé kolo: seznam bloků; prázdný blok se vynechá. r = nastavení ze Studia */
+  function bloky(Z, C, ted, r) {
+    r = r || {}; var skryt = r.skryt || []; Z = (Z || []).filter(function (t) { return skryt.indexOf(t.uid) < 0; });
     var B = [], H = vyber(Z, ted), T = technika(Z, ted, H), c = ceny(C);
     H.length && B.push({ n: "HLAVNÍ ZPRÁVY", zpravy: H });
-    c.suroviny.length && B.push({ n: "SUROVINY A PALIVA", ceny: c.suroviny, z: "EIA, ČSÚ" });
-    c.kurz.length && B.push({ n: "EURO A DOLAR", ceny: c.kurz, z: "ECB" });
+    r.veta && r.veta.do * 1e3 > ted && B.push({ n: "NAŠE TV", zpravy: [{ v: r.veta.t, z: "" }] });
+    [["sur", "SUROVINY A PALIVA"], ["men", "MĚNY"], ["cr", "ČESKO V ČÍSLECH"]].forEach(function (s) { var L = c[s[0]]; L.length && B.push({ n: s[1], ceny: L, z: L.map(function (x) { return x.z; }).filter(function (x, i, A) { return x && A.indexOf(x) === i; }).join(", ") }); });
     T && B.push({ n: "TECHNOLOGIE", zpravy: [T] });
     return B;
   }
@@ -90,20 +102,21 @@
   var CSS = "#pas{position:absolute;z-index:6;overflow:hidden;container-type:inline-size;pointer-events:none;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#pas[hidden]{display:none}#pas .pr{position:absolute;left:0;right:0;bottom:3.4cqw;height:3.4cqw;background:rgba(255,210,31,.99);color:#111;overflow:hidden;box-shadow:0 -.15cqw .5cqw rgba(0,0,0,.25)}" +
     "#pas .pn{position:absolute;left:0;top:0;bottom:0;z-index:2;display:flex;align-items:center;padding:0 1.3cqw;background:#2457b8;color:#fff;font-weight:800;font-size:1.65cqw;letter-spacing:.12cqw}#pas .bl{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;font-weight:700;font-size:1.7cqw;will-change:transform}" +
     "#pas .bl>b{background:#12305c;color:#fff;border-radius:.4cqw;padding:.35cqw .9cqw;font-size:1.35cqw;letter-spacing:.08cqw;margin-right:1.4cqw}#pas .bl small{font-size:1.25cqw;font-weight:600;color:#4a3d00;margin-left:.7cqw}#pas .bl i{font-style:normal;margin:0 1.5cqw;color:#2457b8}#pas .up{color:#0b5d2a}#pas .dn{color:#a3121f}#pas .bl em{font-style:normal;margin-left:.7cqw}" +
+    "#pas .mi{position:absolute;left:0;right:0;bottom:6.8cqw;min-height:5cqw;background:rgba(200,20,45,.99);color:#fff;display:flex;align-items:stretch;font-weight:800;font-size:2.2cqw;line-height:1.2}#pas .mi[hidden]{display:none}#pas .mi b{flex:none;display:flex;align-items:center;padding:0 1.3cqw;background:rgba(110,6,20,.99);font-size:1.7cqw;letter-spacing:.12cqw}#pas .mi span{padding:.6cqw 1.6cqw;align-self:center}" +
     "#pas .zk{position:absolute;left:0;right:0;bottom:0;height:3.4cqw;background:rgba(13,95,196,.99);color:#fff;display:flex;align-items:center;padding:0 3cqw;font-weight:700;font-size:1.4cqw}#pas .zk[hidden]{display:none}" +
     "@container (max-width:560px){#pas .pr{height:5cqw;bottom:2.4cqw}#pas .bl{font-size:2.9cqw}#pas .bl>b{font-size:2.2cqw}#pas .bl small{font-size:2cqw}#pas .pn{font-size:2.3cqw}}" +
     "#stage .svc .tk>*{visibility:hidden}#stage .svc .bmp-tick{visibility:hidden}";
-  var el, pr, zk, scena, data = {}, C = null, fronta = [], jede = [], stoji = false, klid = w.matchMedia && matchMedia("(prefers-reduced-motion: reduce)"), cas = 0, posl = null;
+  var el, pr, zk, mi, scena, data = {}, C = null, R = {}, fronta = [], jede = [], stoji = false, klid = w.matchMedia && matchMedia("(prefers-reduced-motion: reduce)"), cas = 0, posl = null;
   function e(z, t, c) { var x = document.createElement(z); t && (x.textContent = t); c && (x.className = c); return x; }
   function uzel(b) {
     var u = e("div", "", "bl"); u.appendChild(e("b", b.n));
-    (b.zpravy || []).forEach(function (x, i) { i && u.appendChild(e("i", "●")); u.appendChild(e("span", x.v)); x.z && u.appendChild(e("small", x.z)); });
+    (b.zpravy || []).forEach(function (x, i) { i && u.appendChild(e("i", "●")); var v = e("span", x.v); x.uid && (v.dataset.uid = x.uid); u.appendChild(v); x.z && u.appendChild(e("small", x.z)); });
     (b.ceny || []).forEach(function (x, i) { i && u.appendChild(e("i", "●")); u.appendChild(e("span", x.n + " " + x.h)); x.t && u.appendChild(e("em", x.t, x.s > 0 ? "up" : x.s < 0 ? "dn" : "")); u.appendChild(e("small", x.d)); });
     b.ceny && b.z && u.appendChild(e("small", "Zdroj: " + b.z));
     return u;
   }
   function dalsi() {
-    if (!fronta.length) fronta = bloky(data.zpravy ? data.zpravy() : [], C, Date.now());
+    if (!fronta.length) fronta = bloky(data.zpravy ? data.zpravy() : [], C, Date.now(), R);
     return fronta.shift();
   }
   /* každý blok jede sám stálou rychlostí; další navazuje přesně na konec předchozího, takže výměna dat není vidět */
@@ -131,29 +144,43 @@
     if (el.previousSibling !== scena) scena.parentNode.insertBefore(el, scena.nextSibling);   /* režim čtyř oken scénu přesouvá */
     var S = scena.clientWidth, H = scena.clientHeight, s = Math.min(S, H * 16 / 9);
     if (!s) return;
-    el.style.width = s + "px"; el.style.height = s * 0.095 + "px"; el.style.left = scena.offsetLeft + (S - s) / 2 + "px"; el.style.top = scena.offsetTop + (H + s * 0.5625) / 2 - s * 0.095 + "px";
+    el.style.width = s + "px"; el.style.height = s * 0.2 + "px"; el.style.left = scena.offsetLeft + (S - s) / 2 + "px"; el.style.top = scena.offsetTop + (H + s * 0.5625) / 2 - s * 0.2 + "px";
   }
   function tik() {
     var k = scena.querySelector(".svc"), ma = !!k && data.bezi();
-    if (ma && !vypust.mame) { if (!fronta.length) fronta = bloky(data.zpravy(), C, Date.now()); vypust.mame = !!fronta.length; }
-    el.hidden = !(ma && vypust.mame);
+    if (ma && !vypust.mame) { if (!fronta.length) fronta = bloky(data.zpravy(), C, Date.now(), R); vypust.mame = !!fronta.length; }
+    var h = R.mim && R.mim.do * 1e3 > Date.now() ? R.mim.t : "", jdeLista = R.lista !== false && vypust.mame;
+    if (mi.lastChild.textContent !== h) mi.lastChild.textContent = h; mi.hidden = !h;
+    pr.style.visibility = jdeLista ? "" : "hidden";
+    el.hidden = !ma;
     if (el.hidden) return;
     /* pod lištou bývá řádek se zdrojem; kde ho obraz nemá, doplní se – u reklamy s jejím označením */
     if (el.previousSibling !== scena) mira();
-    if (k !== posl) { posl = k; mira(); var r = k.querySelector(".bmp-tick span"), t = r ? r.textContent.split("   •   ")[0] : ""; zk.hidden = !!k.querySelector(".foot"); zk.textContent = /^REKLAMA/.test(t) ? t : "Naše TV · freecztv.online"; }
+    if (k !== posl) { posl = k; mira(); var r = k.querySelector(".bmp-tick span"), t = r ? r.textContent.split("   •   ")[0] : ""; zk.r = /^REKLAMA/.test(t); zk.foot = !!k.querySelector(".foot"); zk.textContent = zk.r ? t : "Naše TV · freecztv.online"; }
+    zk.hidden = zk.foot || (!jdeLista && !zk.r);
     var st = !!data.stoji(); if (st !== stoji) { stoji = st; jede.forEach(function (x) { var c = x.a.currentTime; st ? x.a.pause() : (x.a.startTime = (document.timeline.currentTime || 0) - c); }); }
     if (!stoji) klid && klid.matches ? klidne() : vypust();
   }
   function trhy() { fetch("api/trhy.php").then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) C = j.ceny; }).catch(function () {}); }
+  function rizeni() {
+    fetch("api/rizeni.php?a=verejne").then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok) return;
+      var posun = Date.now() / 1e3 - j.now;   /* hodiny diváka nemusí jít přesně */
+      [j.veta, j.mim].forEach(function (x) { x && (x.do += posun); });
+      if (JSON.stringify([j.skryt, j.veta && j.veta.t]) !== JSON.stringify([R.skryt, R.veta && R.veta.t])) fronta = [];   /* stažená zpráva už do dalšího bloku nepůjde */
+      R = j;
+      pr.querySelectorAll("[data-uid]").forEach(function (x) { if (j.skryt.indexOf(x.dataset.uid) >= 0) x.style.visibility = "hidden"; });   /* i ta, která právě jede */
+    }).catch(function () {});
+  }
   /* d = { zpravy(), bezi(), stoji() } */
   function start(s, d) {
     if (el || !s.animate) return;
     scena = s; data = d;
     var y = e("style"); y.textContent = CSS; document.head.appendChild(y);
     el = e("div"); el.id = "pas"; el.hidden = true; el.setAttribute("aria-hidden", "true");
-    pr = e("div", "", "pr"); pr.appendChild(e("div", "PŘEHLED", "pn")); zk = e("div", "", "zk"); el.append(pr, zk); s.parentNode.insertBefore(el, s.nextSibling);
+    pr = e("div", "", "pr"); pr.appendChild(e("div", "PŘEHLED", "pn")); zk = e("div", "", "zk"); mi = e("div", "", "mi"); mi.hidden = true; mi.append(e("b", "MIMOŘÁDNĚ"), e("span")); el.append(pr, zk, mi); s.parentNode.insertBefore(el, s.nextSibling);
     w.ResizeObserver && new ResizeObserver(mira).observe(s); w.addEventListener("resize", mira);
-    trhy(); setInterval(trhy, 18e5); setInterval(tik, 250);
+    trhy(); rizeni(); setInterval(trhy, 6e5); setInterval(rizeni, 6e4); setInterval(tik, 250);
   }
   w.NTV_PAS = { start: start, vyber: vyber, technika: technika, veta: veta, ceny: ceny, bloky: bloky, stav: function () { return { jede: jede.length, blok: jede.map(function (x) { return [x.u.textContent.slice(0, 40), Math.round(x.a.currentTime)]; }) }; } };
 })("undefined" !== typeof window ? window : globalThis);
