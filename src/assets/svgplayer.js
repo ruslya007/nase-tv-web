@@ -4769,17 +4769,17 @@
     (i("path", { d: "M80 0H0V80", fill: "none", stroke: "rgba(255,255,255,.06)", "stroke-width": 2 }, g),
       i("rect", { width: 1600, height: 900, fill: "url(#" + y + ")" }, u));
     var k = null != n.dress ? n.dress >>> 0 : r(n.title),
-      x = c.avatar || n.klip ? h(u, c, n) : null;
+      x = n.okno && t.NTV_OKNO ? t.NTV_OKNO(u, n) : c.avatar || n.klip ? h(u, c, n) : null;
     x || i("rect", { width: 1600, height: 900, fill: "url(#" + m + ")" }, u);
     var M = null,
       L = null,
       E = null,
       T =
-        !c.avatar || n.klip || l.sceneOnly
+        !c.avatar || n.klip || n.okno || l.sceneOnly
           ? null
           : q(n.persona, { mode: "live", badge: !1, view: [0.12, 0, 0.9, 1.22], mood: n.mood || "neutral" });
     // 2.65: postava s fotkou (persona.foto) – Portrait3D: výřez postavy, mrkání, ústa podle hlasu, dýchání
-    var FO = c.avatar && !n.klip && !l.sceneOnly && n.persona && n.persona.foto && t.Portrait3D ? n.persona.foto : null;
+    var FO = c.avatar && !n.klip && !n.okno && !l.sceneOnly && n.persona && n.persona.foto && t.Portrait3D ? n.persona.foto : null;
     var STRIH = null;
     if (FO) {
       T = null;
@@ -4830,7 +4830,7 @@
         "cqw;pointer-events:none";
       var C = t.PresenterRig(E, T);
       L = RIG(C, n.persona);
-    } else if (c.avatar && !n.klip && !l.sceneOnly && n.cast && n.cast.length > 1) {
+    } else if (c.avatar && !n.klip && !n.okno && !l.sceneOnly && n.cast && n.cast.length > 1) {
       var F = n.cast.length,
         R = 960,
         S = F <= 2 ? 0.74 : 3 === F ? 0.62 : 0.5;
@@ -4890,7 +4890,7 @@
                 : "moderátor · AI"));
         }),
         (L = M[0]));
-    } else !c.avatar || n.klip || l.sceneOnly || (L = w(u, c, k, n.persona || null));
+    } else !c.avatar || n.klip || n.okno || l.sceneOnly || (L = w(u, c, k, n.persona || null));
     /* 2.86: 3D studio (assets/studio3d.js), jinak stejná sestava se stolem nakresleným stylem */
     var D3 = null, KRATCE = FO && !n.segments.some(function (z) { return z.words.length > 1; });
     if (FO) {
@@ -4914,7 +4914,7 @@
     var D = a("logo", _);
     ((D.innerHTML = A() + "<span></span>"), (D.querySelector("span").textContent = n.station || "Naše TV"));
     var I = a("panel", d);
-    (n.klip && (I.style.cssText += ";display:none!important"),
+    ((n.klip || n.okno) && (I.style.cssText += ";display:none!important"),
       (I.style.left = (T ? 41 : n.cast && n.cast.length > 1 ? 63 : c.avatar ? (FO ? 38.5 : 37) : 5) + "cqw"));
     FO && !n.board && !n.rink && (D3 ? I.classList.add("nizky") : (I.style.top = KRATCE ? "33cqw" : "18cqw"));
     var U =
@@ -5295,7 +5295,7 @@
             (O.scrollTop = s.offsetTop - kt[0].offsetTop);   /* celé řádky, čtený řádek nahoře */
         }
       }
-      if (((B.style.width = Math.min(100, (e / n.duration) * 100) + "%"), x && x.update(e), M)) {
+      if ((n.okno && x && x.rec && x.rec(e, 0 | n.segments[a].who, n.env.charAt(Math.floor(e * n.fps)) || "0", a), (B.style.width = Math.min(100, (e / n.duration) * 100) + "%"), x && x.update(e), M)) {
         var f = n.env.charAt(Math.floor(e * n.fps)) || "0",
           d = 0 | n.segments[a].who;
         (M.forEach(function (t, i) {

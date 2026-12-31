@@ -156,12 +156,14 @@ def sestav():
     sp=mini((R/'src/assets/svgplayer.js').read_text(encoding='utf-8').replace('__MODERATORI__',mod))
     (R/'assets/svgplayer.js').write_text(sp,encoding='utf-8');hv=hashlib.md5(sp.encode()).hexdigest()[:8]
     pj=mini((R/'src/assets/pas.js').read_text(encoding='utf-8'));(R/'assets/pas.js').write_text(pj,encoding='utf-8');pa=hashlib.md5(pj.encode()).hexdigest()[:8];print('assets/pas.js',len(pj.encode()),'B')
+    ok=mini((R/'src/assets/okno.js').read_text(encoding='utf-8'));(R/'assets/okno.js').write_text(ok,encoding='utf-8');ov=hashlib.md5(ok.encode()).hexdigest()[:8];print('assets/okno.js',len(ok.encode()),'B')
     for p in PAGES:
         s=each_script((R/'src'/p).read_text(encoding='utf-8'),mini)
         s=re.sub(r'svgplayer\.js\?v=[0-9a-f]+','svgplayer.js?v='+hv,s);s=re.sub(r'vyroci\.js\?v=[0-9a-f]+','vyroci.js?v='+vy,s)
         s=re.sub(r'studio3d\.js\?v=[0-9a-f]+','studio3d.js?v='+hashlib.md5((R/'assets/studio3d.js').read_bytes()).hexdigest()[:8],s)
         s=re.sub(r'souvislosti\.js\?v=[0-9a-f]+','souvislosti.js?v='+so,s)
         s=re.sub(r'pas\.js\?v=[0-9a-f]+','pas.js?v='+pa,s)
+        s=re.sub(r'okno\.js\?v=[0-9a-f]+','okno.js?v='+ov,s)
         s=re.sub(r'porady\.js\?v=[0-9a-f]+','porady.js?v='+po,s)
         s=re.sub(r'silvestr\.js\?v=[0-9a-f]+','silvestr.js?v='+si,s)
         s=re.sub(r'senior\.js\?v=[0-9a-f]+','senior.js?v='+se,s)
