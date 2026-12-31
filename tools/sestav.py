@@ -86,6 +86,25 @@ def souvislosti():
     if chyby:sys.exit('Chyba v src/souvislosti.txt: '+'; '.join(chyby[:14]))
     js=mini((R/'src/assets/souvislosti.js').read_text(encoding='utf-8').replace('__SOUVISLOSTI__',json.dumps(D,ensure_ascii=False)))
     (R/'assets/souvislosti.js').write_text(js,encoding='utf-8');print('assets/souvislosti.js',len(js.encode()),'B,',len(D),'témat,',len(vid),'textů');return hashlib.md5(js.encode()).hexdigest()[:8]
+def porady():
+    """src/porady.txt -> assets/porady.js; hlídá hlavičky, moderátory, délku replik a délku pořadu"""
+    lide={m['id'] for m in json.loads((R/'assets/moderatori.json').read_text(encoding='utf-8'))['moderatori']}
+    D=[];chyby=[]
+    for n,l in enumerate((R/'src/porady.txt').read_text(encoding='utf-8').split('\n'),1):
+        l=l.strip()
+        if not l or l.startswith('#'):continue
+        if l.startswith('= '):
+            x=[c.strip() for c in l[2:].split('|')]
+            if len(x)!=7 or x[2] not in lide or x[3] not in lide or any(d['k']==x[0] for d in D):chyby.append(f'řádek {n}: hlavička');continue
+            D.append({'k':x[0],'n':x[1],'cast':[x[2],x[3]],'stitek':x[4],'d':x[5],'src':x[6],'radky':[]});continue
+        m=re.fullmatch(r'([12]): (.+)',l);z=re.fullmatch(r'pauza (\d+)',l)
+        if D and m and len(m[2])<=320:D[-1]['radky'].append({'who':int(m[1])-1,'text':m[2]})
+        elif D and z and D[-1]['radky'] and 3<=int(z[1])<=30:D[-1]['radky'][-1]['pauza']=int(z[1])
+        else:chyby.append(f'řádek {n}: replika')
+    chyby+=[f'pořad {d["k"]}: krátký' for d in D if sum(len(r['text']) for r in d['radky'])<1500]
+    if chyby:sys.exit('Chyba v src/porady.txt: '+'; '.join(chyby[:12]))
+    js='/* Dlouhé pořady, vytváří tools/sestav.py ze src/porady.txt */\nwindow.NTV_PORADY='+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';'
+    (R/'assets/porady.js').write_text(js,encoding='utf-8');print('assets/porady.js',len(js.encode()),'B,',len(D),'pořadů');return hashlib.md5(js.encode()).hexdigest()[:8]
 def silvestr():
     """src/silvestr.txt + src/assets/silvestr.js -> assets/silvestr.js; hlídá moderátory, podklady, délku textů a neznějící názvy webů"""
     lide={p.stem.replace('-cut','') for p in (R/'assets/foto').glob('*-cut.webp')};D=[];chyby=[]
@@ -129,6 +148,7 @@ def sestav():
     vy=vyroci()
     so=souvislosti()
     si=silvestr()
+    po=porady()
     M=json.loads((R/'assets/moderatori.json').read_text(encoding='utf-8'))['moderatori']
     for s in('specialni-projekty','dovolena','propusteni'):   # neaktivní: stav určuje složka
         for f in sorted((R/'assets/moderatori/neaktivni'/s).glob('*.json')):M.append({**json.loads(f.read_text(encoding='utf-8')),'stav':s})
@@ -142,6 +162,7 @@ def sestav():
         s=re.sub(r'studio3d\.js\?v=[0-9a-f]+','studio3d.js?v='+hashlib.md5((R/'assets/studio3d.js').read_bytes()).hexdigest()[:8],s)
         s=re.sub(r'souvislosti\.js\?v=[0-9a-f]+','souvislosti.js?v='+so,s)
         s=re.sub(r'pas\.js\?v=[0-9a-f]+','pas.js?v='+pa,s)
+        s=re.sub(r'porady\.js\?v=[0-9a-f]+','porady.js?v='+po,s)
         s=re.sub(r'silvestr\.js\?v=[0-9a-f]+','silvestr.js?v='+si,s)
         s=re.sub(r'senior\.js\?v=[0-9a-f]+','senior.js?v='+se,s)
         s=re.sub(r'mapa\.js\?v=[0-9a-f]+','mapa.js?v='+hashlib.md5((R/'assets/mapa.js').read_bytes()).hexdigest()[:8],s)
