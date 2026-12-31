@@ -105,7 +105,7 @@
     "#pas .mi{position:absolute;left:0;right:0;bottom:6.8cqw;min-height:5cqw;background:rgba(200,20,45,.99);color:#fff;display:flex;align-items:stretch;font-weight:800;font-size:2.2cqw;line-height:1.2}#pas .mi[hidden]{display:none}#pas .mi b{flex:none;display:flex;align-items:center;padding:0 1.3cqw;background:rgba(110,6,20,.99);font-size:1.7cqw;letter-spacing:.12cqw}#pas .mi span{padding:.6cqw 1.6cqw;align-self:center}" +
     "#pas .zk{position:absolute;left:0;right:0;bottom:0;height:3.4cqw;background:rgba(13,95,196,.99);color:#fff;display:flex;align-items:center;padding:0 3cqw;font-weight:700;font-size:1.4cqw}#pas .zk[hidden]{display:none}" +
     "@container (max-width:560px){#pas .pr{height:5cqw;bottom:2.4cqw}#pas .bl{font-size:2.9cqw}#pas .bl>b{font-size:2.2cqw}#pas .bl small{font-size:2cqw}#pas .pn{font-size:2.3cqw}}" +
-    "#stage .svc .tk>*{visibility:hidden}#stage .svc .bmp-tick{visibility:hidden}";
+    "#stage .svc .tk>*,#stage.bezlisty .svc .tk{visibility:hidden}#stage .svc .bmp-tick{visibility:hidden}";
   var el, pr, zk, mi, scena, data = {}, C = null, R = {}, fronta = [], jede = [], stoji = false, klid = w.matchMedia && matchMedia("(prefers-reduced-motion: reduce)"), cas = 0, posl = null;
   function e(z, t, c) { var x = document.createElement(z); t && (x.textContent = t); c && (x.className = c); return x; }
   function uzel(b) {
@@ -151,7 +151,7 @@
     if (ma && !vypust.mame) { if (!fronta.length) fronta = bloky(data.zpravy(), C, Date.now(), R); vypust.mame = !!fronta.length; }
     var h = R.mim && R.mim.do * 1e3 > Date.now() ? R.mim.t : "", jdeLista = R.lista !== false && vypust.mame;
     if (mi.lastChild.textContent !== h) mi.lastChild.textContent = h; mi.hidden = !h;
-    pr.style.visibility = jdeLista ? "" : "hidden";
+    pr.style.visibility = jdeLista ? "" : "hidden"; scena.classList.toggle("bezlisty", !jdeLista);
     el.hidden = !ma;
     if (el.hidden) return;
     /* pod lištou bývá řádek se zdrojem; kde ho obraz nemá, doplní se – u reklamy s jejím označením */
