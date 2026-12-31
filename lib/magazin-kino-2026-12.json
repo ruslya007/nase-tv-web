@@ -1,0 +1,211 @@
+{
+ "id": "kino-2026-12",
+ "serie": "kino",
+ "n": "U okna: kino",
+ "d": "Jednou za měsíc obzor světového a českého filmu.",
+ "schvaleno": true,
+ "premiera": "2027-01-10",
+ "udaje": "31. 12. 2026",
+ "cast": [
+  "lucie",
+  "krystof"
+ ],
+ "jmena": [
+  "Lucie Kramperová",
+  "Adam Verner"
+ ],
+ "role": [
+  "virtuální moderátorka · AI",
+  "vymyšlený host · AI"
+ ],
+ "stitek": "FILMOVÝ MAGAZÍN",
+ "src": "Deadline, Box Office Report, Wikipedia, ČFTA, Archyde, Cinemart; údaje k 31. 12. 2026",
+ "radky": [
+  {
+   "who": 0,
+   "text": "Dobrý den, tady je U okna a dnes se bude mluvit o filmu. Proti mně sedí Adam Verner, vymyšlený filmový publicista našeho pořadu.",
+   "karta": {
+    "n": "Kino U okna",
+    "r": [
+     [
+      "Pořad",
+      "obzor světového filmu"
+     ],
+     [
+      "Vychází",
+      "jednou měsíčně"
+     ],
+     [
+      "Údaje",
+      "k 31. 12. 2026"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Dobrý den. Máme za sebou silný konec roku 2026, takže je o čem mluvit."
+  },
+  {
+   "who": 0,
+   "text": "Začněme u pokladen. Kdo teď vede?",
+   "karta": {
+    "n": "Vánoční kina ve světě (od premiéry)",
+    "r": [
+     [
+      "Avengers: Doomsday",
+      "asi 1,59 mld. USD"
+     ],
+     [
+      "Duna: část třetí",
+      "téměř 400 mil. USD"
+     ],
+     [
+      "Jumanji: Open World",
+      "114 mil. USD po startu"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Jednoznačně Avengers: Doomsday. Po dvou víkendech má po celém světě zhruba miliardu a půl dolarů. Studio Disney s ním v roce 2026 jako první překonalo šest miliard dolarů ročních tržeb."
+  },
+  {
+   "who": 0,
+   "text": "A kdo ho stíhá?"
+  },
+  {
+   "who": 1,
+   "text": "Nové Jumanji začalo se sto čtrnácti miliony a třetí Duna se blíží ke čtyřem stům milionům. Byl to rok velkých pokračování."
+  },
+  {
+   "who": 0,
+   "text": "Byl loni i někdo větší?"
+  },
+  {
+   "who": 1,
+   "text": "Ano. Nový Spider-Man s podtitulem Brand New Day se stal ve Spojených státech a Kanadě nejvýdělečnějším filmem všech dob."
+  },
+  {
+   "who": 0,
+   "text": "Teď ceny. Sezona se rozbíhá.",
+   "karta": {
+    "n": "Termíny sezony 2027",
+    "r": [
+     [
+      "10. 1.",
+      "Zlaté glóby"
+     ],
+     [
+      "21. 1.",
+      "nominace na Oscary"
+     ],
+     [
+      "14. 3.",
+      "předávání Oscarů"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Zlaté glóby se udílejí desátého ledna. Nejvíc nominací, devět, má Odyssea režiséra Christophera Nolana. Nominace na Oscary přijdou jednadvacátého ledna a samotný večer čtrnáctého března."
+  },
+  {
+   "who": 0,
+   "text": "Jak je na tom český film?",
+   "karta": {
+    "n": "Česká stopa u Oscarů",
+    "r": [
+     [
+      "Kdyby se holubi proměnili ve zlato",
+      "do užšího výběru neprošel"
+     ],
+     [
+      "Rehearsals for a Revolution",
+      "v užším výběru ve dvou kategoriích"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Český kandidát, dokument Pepy Lubojacki Kdyby se holubi proměnili ve zlato, do užšího výběru neprošel. Přesto má Praha o důvod k radosti víc."
+  },
+  {
+   "who": 0,
+   "text": "O jaký?"
+  },
+  {
+   "who": 1,
+   "text": "Dokument Rehearsals for a Revolution o čtyřech desetiletích íránských dějin vyrobila pražská společnost. V užším výběru je za Velkou Británii, a to jako mezinárodní film i jako dokument."
+  },
+  {
+   "who": 0,
+   "text": "Ten film s holuby ale úplně neodepisujme."
+  },
+  {
+   "who": 1,
+   "text": "Určitě ne. Na festivalu v Berlíně vyhrál cenu za nejlepší dokument. Kdo ho ještě neviděl, má si ho najít."
+  },
+  {
+   "who": 0,
+   "text": "Co nás čeká v českých kinech v lednu?",
+   "karta": {
+    "n": "Lednové premiéry v Česku",
+    "r": [
+     [
+      "7. 1.",
+      "Lajna – konečně film!"
+     ],
+     [
+      "7. 1.",
+      "Vlkodlak"
+     ],
+     [
+      "14. 1.",
+      "Děti krve a kostí"
+     ],
+     [
+      "21. 1.",
+      "Expedice Galejník"
+     ],
+     [
+      "28. 1.",
+      "Pod Sněžkou"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Hodně domácí komedie. Na sedmého ledna byly ohlášeny Lajna – konečně film a Vlkodlak. Čtrnáctého má dorazit fantasy Děti krve a kostí. Jednadvacátého Expedice Galejník a osmadvacátého horská komedie Pod Sněžkou."
+  },
+  {
+   "who": 0,
+   "text": "A na co se těšit dál?"
+  },
+  {
+   "who": 1,
+   "text": "Dvanáctého února má jít do amerických kin a sálů IMAX nová Narnie, Čarodějův synovec, v režii Grety Gerwig. Na internetovou platformu se dostane až v dubnu."
+  },
+  {
+   "who": 0,
+   "text": "Otázka pro diváky. Který film vás loni v kině nejvíc dostal? Zkuste si vzpomenout.",
+   "pauza": 8
+  },
+  {
+   "who": 1,
+   "text": "A pokud žádný, leden je dobrá příležitost to napravit. Jen si před cestou ověřte program svého kina, data premiér se ještě mohou měnit."
+  },
+  {
+   "who": 0,
+   "text": "Děkuji. A vás zveme k oknu do kina zase za měsíc."
+  },
+  {
+   "who": 1,
+   "text": "Na viděnou."
+  }
+ ]
+}

@@ -5,19 +5,20 @@ require_once __DIR__ . '/vstore.php';
 $MZ = __DIR__ . '/../data/magazin';
 if (!is_dir($MZ)) @mkdir($MZ, 0755, true);
 
-/* první neděle měsíce v 19:00 pražského času */
-function mz_nedele($rok, $mes) { $d = new DateTime(sprintf('%04d-%02d-01 19:00', $rok, $mes), new DateTimeZone('Europe/Prague'));
-  while ($d->format('w') !== '0') $d->modify('+1 day'); return $d->getTimestamp(); }
-function mz_termin($ted) { $d = (new DateTime('@' . $ted))->setTimezone(new DateTimeZone('Europe/Prague')); $t = mz_nedele((int)$d->format('Y'), (int)$d->format('n'));
-  if ($ted > $t + 900) { $d->modify('first day of next month'); $t = mz_nedele((int)$d->format('Y'), (int)$d->format('n')); } return $t; }
+/* n-tá neděle měsíce v 19:00 pražského času; peníze mají první, kino druhou */
+const MZ_SERIE = ['penize' => 1, 'kino' => 2];
+function mz_nedele($rok, $mes, $n = 1) { $d = new DateTime(sprintf('%04d-%02d-01 19:00', $rok, $mes), new DateTimeZone('Europe/Prague'));
+  while ($d->format('w') !== '0') $d->modify('+1 day'); $d->modify('+' . ($n - 1) . ' week'); return $d->getTimestamp(); }
+function mz_termin($ted, $serie = 'penize') { $n = MZ_SERIE[$serie]; $d = (new DateTime('@' . $ted))->setTimezone(new DateTimeZone('Europe/Prague')); $t = mz_nedele((int)$d->format('Y'), (int)$d->format('n'), $n);
+  if ($ted > $t + 900) { $d->modify('first day of next month'); $t = mz_nedele((int)$d->format('Y'), (int)$d->format('n'), $n); } return $t; }
 
 function mz_cti($id) { global $MZ; return vs_json("$MZ/$id.json.php", []); }
 /* díly z repozitáře se při prvním čtení (a po opravě) zapíší do úložiště */
 function mz_import() { global $MZ;
-  foreach (glob(__DIR__ . '/magazin-2*.json') ?: [] as $f) { $id = substr(basename($f, '.json'), 8); $c = "$MZ/$id.json.php";
+  foreach (glob(__DIR__ . '/magazin-*.json') ?: [] as $f) { $id = substr(basename($f, '.json'), 8); if ($id === 'sablona') continue; $c = "$MZ/$id.json.php";
     if (is_file($c) && filemtime($c) >= filemtime($f)) continue;
     $j = json_decode((string)file_get_contents($f), true); if (is_array($j) && !empty($j['radky'])) vs_put($c, $j); } }
-function mz_posledni() { global $MZ; mz_import(); $s = glob("$MZ/*.json.php") ?: []; rsort($s);
+function mz_posledni($serie = 'penize') { global $MZ; mz_import(); $s = glob("$MZ/" . ($serie === 'kino' ? 'kino-*' : '2*') . '.json.php') ?: []; rsort($s);
   foreach ($s as $f) { $d = vs_json($f, []); if (!empty($d['schvaleno'])) return $d; } return null; }
 
 function mz_cislo($x, $des = 2) { return str_replace('.', ',', rtrim(rtrim(number_format((float)$x, $des, '.', ''), '0'), '.')); }

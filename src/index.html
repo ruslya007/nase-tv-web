@@ -1382,7 +1382,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         title: n.n,
         persona: o[0],
         scene: { id: "studio" },
-        labels: [{ text: n.okno ? "AI POŘAD · NENÍ TO PORADENSTVÍ" : n.stitek ? n.stitek + " · VIRTUÁLNÍ MODERÁTOŘI" : "POŘAD S HOSTY · FIKTIVNÍ POSTAVY", color: "#6d28d9" }],
+        labels: [{ text: n.okno ? ("kino" === n.serie ? "AI POŘAD · FILMOVÝ MAGAZÍN" : "AI POŘAD · NENÍ TO PORADENSTVÍ") : n.stitek ? n.stitek + " · VIRTUÁLNÍ MODERÁTOŘI" : "POŘAD S HOSTY · FIKTIVNÍ POSTAVY", color: "#6d28d9" }],
         brand: n.n,
         src: n.src || "redakce Naší TV",
       },
@@ -1391,7 +1391,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       i,
       20,
     );
-    return ((l.cast = o), (l.hostTag = !1), n.okno && (l.okno = { jmena: n.jmena, role: n.role, premiera: n.premiera, udaje: n.udaje }), l);
+    return ((l.cast = o), (l.hostTag = !1), n.okno && (l.okno = { serie: n.serie, jmena: n.jmena, role: n.role, premiera: n.premiera, udaje: n.udaje }), l);
   }
   function nt(t, e) {
     var n =
@@ -2143,19 +2143,24 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       },
     };
   }
-  /* měsíční magazín „U okna“: poslední schválený díl, první neděle v měsíci v 19:00 */
-  var ntvMag = null, ntvMagTermin = 0, ntvMagOdvysilan = 0, ntvMagPosun = 0;
+  /* měsíční magazíny „U okna“: peníze první neděli, kino druhou neděli v 19:00 */
+  var ntvMag = [], ntvMagOdvysilan = {}, ntvMagPosun = 0;
   function ntvMagNacti() {
     fetch("api/magazin.php", { credentials: "omit" })
       .then(function (r) { return r.json(); })
       .then(function (j) {
-        ntvMagTermin = j.termin || 0;
         ntvMagPosun = j.now ? j.now * 1000 - Date.now() : 0;
-        if (!j.ok || !j.dil) return;
-        ntvMag = j.dil;
-        ntvMag.okno = 1;
-        Sn = Sn.filter(function (x) { return "dlg-magazin" !== x.id; });
-        Sn.unshift({ id: "dlg-magazin", n: ntvMag.n, ico: "🏙️", bg: "linear-gradient(135deg,#1f4fbf,#7fb0ee)", host: ntvMag.cast[0], d: ntvMag.d, dlg: ntvMag });
+        var nove = [];
+        [[j.dil, j.termin, "dlg-magazin", "🏙️"], j.kino && [j.kino.dil, j.kino.termin, "dlg-magazin-kino", "🎬"]].forEach(function (v) {
+          if (!v || !v[0]) return;
+          var d = v[0];
+          d.okno = 1;
+          d.termin = v[1] || 0;
+          nove.push(d);
+          Sn = Sn.filter(function (x) { return v[2] !== x.id; });
+          Sn.unshift({ id: v[2], n: d.n, ico: v[3], bg: "linear-gradient(135deg,#1f4fbf,#7fb0ee)", host: d.cast[0], d: d.d, dlg: d });
+        });
+        ntvMag = nove;
       })
       .catch(function () {});
   }
@@ -2163,10 +2168,13 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
   setInterval(ntvMagNacti, 36e5);
   setInterval(function () {
     var t = (Date.now() + ntvMagPosun) / 1000;
-    if (!ntvMag || !ntvMagTermin || ntvMagOdvysilan === ntvMagTermin || t < ntvMagTermin || t > ntvMagTermin + 300 || !Lt || ie || "main" !== Ne) return;
-    ntvMagOdvysilan = ntvMagTermin;
-    It();
-    he(ntvDlg(ntvMag), pe);
+    ntvMag.some(function (d) {
+      if (ntvMagOdvysilan[d.id] === d.termin || t < d.termin || t > d.termin + 300 || !Lt || ie || "main" !== Ne) return !1;
+      ntvMagOdvysilan[d.id] = d.termin;
+      It();
+      he(ntvDlg(d), pe);
+      return !0;
+    });
   }, 1000);
   function ntvNahradni() {
     if (!ntvNacteno) {
@@ -2183,7 +2191,9 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
         pridej(ntvHlaseni("Stále náhradní vysílání", "Připomínáme, že obnovování zpráv má stále výpadek. Pokračujeme náhradními pořady."));
       };
     var P = window.NTV_PORADY || [];
-    ntvMag && pridej(ntvDlg(ntvMag));
+    ntvMag.forEach(function (d) {
+      pridej(ntvDlg(d));
+    });
     P.length && pridej(ntvDlg(P[(2 * k) % P.length]));
     pridej(ntvPovidani(5 * (2 * k), "simona"));
     if (_.length) pridej(ntvDlg(_[k % _.length]));
