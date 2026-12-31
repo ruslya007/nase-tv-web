@@ -5,6 +5,14 @@
   function el(tag, a, p) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; }
   function text(p, x, y, s, o) { var e = el("text", Object.assign({ x: x, y: y, "font-family": "Segoe UI, Arial, sans-serif", "font-size": 30, fill: "#0d2f66" }, o || {}), p); e.textContent = s; return e; }
   function nahoda(s) { return function () { return (s = (s * 16807) % 2147483647) / 2147483647; }; }
+  /* poznámka o prvním vysílání, ať divák pozná opakování; dnes = RRRR-MM-DD v Praze */
+  function eter(premiera, udaje, dnes) {
+    if (!premiera) return udaje ? "Údaje k " + udaje : "";
+    var p = premiera.split("-"), den = +p[2] + ". " + +p[1] + ". " + p[0];
+    var s = dnes === premiera ? "PREMIÉRA " + den : dnes < premiera ? "PŘEDPREMIÉRA · premiéra " + den : "ARCHIV · poprvé vysíláno " + den;
+    return s + (udaje ? " · údaje k " + udaje : "");
+  }
+  w.NTV_OKNO_ETER = eter;
   w.NTV_OKNO = function (svg, klip) {
     var id = "okno" + Math.random().toString(36).slice(2, 8), g = el("g", {}, svg), d = el("defs", {}, g), r = nahoda(1977);
     var grad = function (n, a, b) { var l = el("linearGradient", { id: id + n, x1: 0, y1: 0, x2: 0, y2: 1 }, d); el("stop", { offset: 0, "stop-color": a }, l); el("stop", { offset: 1, "stop-color": b }, l); return "url(#" + id + n + ")"; };
@@ -52,6 +60,13 @@
     [752, 826].forEach(function (x) { el("path", { d: "M" + x + " 608h28v32h-28z M" + (x + 28) + " 614q16 2 0 18", fill: "#fff", stroke: "#3f6fb5", "stroke-width": 3 }, g); });
     var jm = klip.okno.jmena || [], role = klip.okno.role || [];
     [[270, 0], [1010, 1]].forEach(function (v) { el("rect", { x: v[0], y: 176, width: 320, height: 66, rx: 6, fill: "#fff", opacity: 0.92 }, g); text(g, v[0] + 16, 204, jm[v[1]] || "", { "font-weight": 700, "font-size": 26 }); text(g, v[0] + 16, 230, role[v[1]] || "", { "font-size": 19 }); });
+    var dnes = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Prague" }).format(new Date()), pozn = eter(klip.okno.premiera, klip.okno.udaje, dnes);
+    if (pozn) {
+      var cast = pozn.split(" · údaje ");
+      el("rect", { x: 594, y: 176, width: 412, height: 62, rx: 8, fill: "#0d2f66" }, g);
+      text(g, 800, cast[1] ? 201 : 215, cast[0], { fill: "#fff", "font-size": 21, "font-weight": 700, "text-anchor": "middle" });
+      if (cast[1]) text(g, 800, 228, "údaje " + cast[1], { fill: "#fff", "font-size": 19, "text-anchor": "middle" });
+    }
     var karta = el("g", {}, g), tit = el("g", {}, g);
     var posledni = -1, kartaJe = null;
     function radky(s, n) { var o = [""]; String(s).split(/\s+/).forEach(function (v) { if ((o[o.length - 1] + " " + v).trim().length > n) o.push(v); else o[o.length - 1] = (o[o.length - 1] + " " + v).trim(); }); return o; }

@@ -8,7 +8,7 @@ if ($a === 'nahled' || $a === 'schvalit') {
   header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); header('Referrer-Policy: no-referrer');
   $id = (string)($_GET['id'] ?? ''); $k = (string)($_GET['k'] ?? '');
   if (!preg_match('/^\d{4}-\d{2}$/', $id) || !hash_equals(vs_sig($id, 'magazin'), $k) || !($d = mz_cti($id))) { http_response_code(403); exit('Neplatný odkaz.'); }
-  if ($a === 'schvalit' && $_SERVER['REQUEST_METHOD'] === 'POST') { $d['schvaleno'] = true; vs_put("$MZ/$id.json.php", $d); }
+  if ($a === 'schvalit' && $_SERVER['REQUEST_METHOD'] === 'POST') { $d['schvaleno'] = true; $d['premiera'] = date('Y-m-d', mz_termin(time())); vs_put("$MZ/$id.json.php", $d); }
   $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
   echo '<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:18px/1.5 sans-serif;max-width:44em;margin:auto;padding:16px"><h1>' . $e($d['n']) . ' – ' . $e($id) . '</h1>';
   foreach ($d['radky'] as $r) echo '<p><b>' . $e($d['jmena'][$r['who']] ?? '') . ':</b> ' . $e($r['text']) . '</p>';
