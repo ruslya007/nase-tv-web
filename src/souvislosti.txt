@@ -126,7 +126,7 @@ Robot je stroj, který podle programu vnímá okolí a sám vykonává práci. N
 Veřejná bezdrátová síť je pohodlná, ale není to místo pro bankovnictví a důležitá hesla. Bezpečnější je počkat na vlastní připojení nebo použít mobilní data. V každém zařízení se vyplatí mít zapnuté automatické aktualizace.
 Nové technologie se nejprve zkoušejí v malém a teprve potom se rozšiřují do běžného provozu. Důležitá je nejen cena pořízení, ale také spotřeba, servis a bezpečnost dat. Dobré řešení se pozná podle toho, že lidem opravdu ušetří čas nebo peníze.
 
-= vesmir | veda | vesmír|kosm|nasa(?!\p{L})|artemis|měsíc[ei]? (?:nasa|mise)|astronaut|družic|mars[ue]?(?!\p{L})|planet|hvězdář
+= vesmir | hvezdy | vesmír|kosm|nasa(?!\p{L})|artemis|měsíc[ei]? (?:nasa|mise)|astronaut|družic|mars[ue]?(?!\p{L})|planet|hvězdář
 Člověk poprvé vstoupil na Měsíc v červenci 1969 a zatím naposledy v prosinci 1972. Světlu trvá cesta z Měsíce na Zemi asi jednu a čtvrt sekundy. Ze Slunce k nám letí něco přes osm minut, takže i Slunce vidíme trochu v minulosti.
 
 = veda | veda | věd[ae](?!\p{L})|vědec|vědci|vědkyn|výzkum|objev(?!i|í)|univerzit|studi[ei](?!\p{L})|fyzik|matemat|chemi|biolog|profesor

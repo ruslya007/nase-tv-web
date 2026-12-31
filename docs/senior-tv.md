@@ -14,6 +14,8 @@ Personál: mezerník zastaví a pustí, šipka vpravo přejde dál.
 | 11:30–14:00 a 18:00–21:00 | klid, vzpomínky, písničky, málo úkolů |
 | 21:00–6:30 | jen velké hodiny, bez hlasu |
 
+O Silvestru a na Nový rok přibude přání; odpoledne, večer i v noci je na obrazovce napsáno, že rány venku jsou ohňostroj a nic se neděje.
+
 Úkol má vždy otázku, čas na přemýšlení a odpověď. Chyba se nehodnotí. Obrázky k zapamatování se vrátí asi po čtyřech minutách.
 
 ## Věra na začátku směny

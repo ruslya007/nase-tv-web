@@ -86,6 +86,9 @@ main{position:relative;min-height:0;display:flex;flex-direction:column;justify-c
   var B = {
     cas: function () { var t = d(), z = d(864e5), j = S.jmena[t.k], s = SVATKY[t.k], jz = SVATKY[z.k] || S.jmena[z.k]; return { nad: "Dnešní den", ot: "Dnes je " + DNY[t.dow] + " " + t.day + ". " + MES[t.month - 1] + " " + t.year + ".", od: "Je " + { zima: "zima", jaro: "jaro", "léto": "léto", podzim: "podzim" }[obdobi(t)] + (s ? ", " + s : "") + ". " + (j ? "Svátek má " + j + ". " : "") + (jz ? "Zítra " + (SVATKY[z.k] ? "je " : "má svátek ") + jz + "." : ""), mysli: 5, cti: 14, bezcary: 1 }; },
     pocasi: function () { return pocasi ? { nad: "Počasí", ot: pocasi, od: "Když jdete ven, oblékněte se podle počasí.", mysli: 7, cti: 6, bezcary: 1 } : null; },
+    /* 2.90: Silvestr a Nový rok; jindy karta není */
+    prani: function () { var t = d(); return "12-31" === t.k ? { nad: "Silvestrovské přání", ot: "Přejeme vám hezký poslední den roku.", od: "Ať je příští rok zdravý, klidný a mezi lidmi, které máte rádi.", mysli: 6, cti: 10, bezcary: 1 } : "01-01" === t.k ? { nad: "Novoroční přání", ot: "Šťastný nový rok " + t.year + "!", od: "Přejeme vám hodně zdraví, klidu a dobrých lidí kolem sebe.", mysli: 6, cti: 10, bezcary: 1 } : null; },
+    ohnostroj: function () { var t = d(); return "12-31" === t.k && t.h >= 15 ? { nad: "Dnes večer", ot: "Venku mohou být slyšet rány.", od: "To je silvestrovský ohňostroj. Nic se neděje, jste v bezpečí.", mysli: 6, cti: 10, bezcary: 1 } : null; },
     prislovi: function () { var x = ber("prislovi", S.prislovi); return { nad: "Dokončete přísloví", ot: x[0] + " …", od: x[1], mysli: 14, cti: 9, rekniOd: x[0] + " " + x[1] }; },
     hadanka: function () { var x = ber("hadanka", S.hadanka); return { nad: "Hádanka", ot: x[0], od: x[1], mysli: 22, cti: 9 }; },
     protiklad: function () { var x = ber("protiklad", S.protiklad); return { nad: "Řekněte opak", ot: "Jaký je opak slova „" + x[0] + "“?", od: x[1].charAt(0).toUpperCase() + x[1].slice(1) + ".", mysli: 10, cti: 6 }; },
@@ -112,8 +115,8 @@ main{position:relative;min-height:0;display:flex;flex-direction:column;justify-c
     klid: function () { var t = d(); return { nad: "", ot: ["Chvíle klidu", "Odpočívejte", "Zhluboka se nadechněte"][Math.floor(R() * 3)], od: "Je " + doba(t.h) + ".", mysli: 3, cti: 100, bezcary: 1, ticho: 1 }; }
   };
   var PLAN = {
-    aktivni: ["cas", "prislovi", "slova", "pohyb", "vyroci", "nepatri", "slova2", "vzpominka", "pocasi", "pocty", "mesto", "pisnicka", "zprava", "skupina", "chybi", "pohyb", "hadanka", "protiklad", "pranostika", "vzpominka", "pocty", "klid"],
-    klidna: ["cas", "klid", "prislovi", "vzpominka", "klid", "zprava", "pisnicka", "klid", "pocasi", "hadanka", "klid", "vzpominka"]
+    aktivni: ["cas", "prani", "ohnostroj", "prislovi", "slova", "pohyb", "vyroci", "nepatri", "slova2", "vzpominka", "pocasi", "pocty", "mesto", "pisnicka", "zprava", "skupina", "chybi", "pohyb", "hadanka", "protiklad", "pranostika", "vzpominka", "pocty", "klid"],
+    klidna: ["cas", "prani", "ohnostroj", "klid", "prislovi", "vzpominka", "klid", "zprava", "pisnicka", "klid", "pocasi", "hadanka", "klid", "vzpominka"]
   };
 
   /* ---------- Věra: úvod každé směny ---------- */
@@ -122,7 +125,7 @@ main{position:relative;min-height:0;display:flex;flex-direction:column;justify-c
   function uvodSmeny(t, f, znovu) {
     var o = t.h < 12 ? 0 : t.h < 18 ? 1 : 2, zdr = t.h < 10 ? "Dobré ráno." : ["Dobré dopoledne.", "Dobré odpoledne.", "Dobrý večer."][o], v = vyber(), K = [];
     K.push({ ot: zdr, od: znovu ? "Tady je zase Věra, vaše virtuální moderátorka." : "Jmenuji se Věra a budu vás dnes provázet. Jsem virtuální moderátorka.", mysli: 3, cti: 6 });
-    K.push(B.cas()); K.push(B.pocasi());
+    K.push(B.cas()); K.push(B.prani()); K.push(B.pocasi()); K.push(B.ohnostroj());
     if (v) K.push({ nad: "Výstraha", ot: "Meteorologové varují: " + v.titul.charAt(0).toLowerCase() + v.titul.slice(1) + ".", od: "Platí " + doKdy(v) + ". Než půjdete ven, domluvte se s personálem.", mysli: 5, cti: 9 });
     if (rezim && t.h >= 11.5 && t.h < 14) K.push({ nad: "Co nás čeká", ot: "Po obědě si odpočineme.", od: "Ve dvě hodiny začnou hádanky, písničky a povídání.", mysli: 5, cti: 7 });
     else K.push({ nad: "Co nás čeká", ot: ["Procvičíme si paměť, protáhneme se a zavzpomínáme.", "Čekají nás hádanky, písničky a povídání.", "Večer bude klidný. Zavzpomínáme si a odpočineme."][o], od: !rezim ? "Zapojit se může každý, jak chce." : o === 0 ? "Od půl dvanácté bude polední klid." : o === 1 ? "V šest hodin začne klidný večer." : "Od devíti hodin tu budou jen hodiny.", mysli: 6, cti: 8 });
@@ -177,7 +180,7 @@ main{position:relative;min-height:0;display:flex;flex-direction:column;justify-c
     var L = PLAN[f], p = null, n = 0; while (!p && n++ < L.length + 1) p = B[L[poz++ % L.length]](); ukaz(p || B.cas());
   }
   /* v noci jen čas a uklidnění, bez hlasu; každou minutu se přepíše */
-  function nocni() { cislo++; zrus(); akt = { noc: 1 }; uvod = []; $("tv").className = ""; var t = d(); $("hl").className = ""; $("ot").style.fontSize = ""; $("hl").style.setProperty("--z", 1); text("nad", ""); text("ot", hm(t)); text("od", t.h >= 21 ? "Je večer, čas jít spát. Dobrou noc." : t.h < 4.5 ? "Je noc. Spěte dál." : "Je brzy ráno. Ještě můžete odpočívat."); $("od").className = "je"; $("mo").hidden = true; $("ob").hidden = true; $("ca").style.visibility = "hidden"; rychNoc(); }
+  function nocni() { cislo++; zrus(); akt = { noc: 1 }; uvod = []; $("tv").className = ""; var t = d(); $("hl").className = ""; $("ot").style.fontSize = ""; $("hl").style.setProperty("--z", 1); text("nad", ""); text("ot", hm(t)); text("od", ("01-01" === t.k ? "Šťastný nový rok " + t.year + ". " : "") + ("12-31" === t.k && t.h >= 21 || "01-01" === t.k && t.h < 3 ? "Rány venku jsou ohňostroj, nic se neděje. " : "") + (t.h >= 21 ? "Je večer, čas jít spát. Dobrou noc." : t.h < 4.5 ? "Je noc. Spěte dál." : "Je brzy ráno. Ještě můžete odpočívat.")); $("od").className = "je"; $("mo").hidden = true; $("ob").hidden = true; $("ca").style.visibility = "hidden"; rychNoc(); }
   function rychNoc() { var o = { t: 15000, f: dalsi, od: Date.now() }; casy.push(o); o.id = setTimeout(dalsi, o.t); }
   function hodiny() { var t = d(); $("hod").textContent = hm(t); $("den").innerHTML = "<b></b> <span></span>"; $("den").firstChild.textContent = DNY[t.dow].charAt(0).toUpperCase() + DNY[t.dow].slice(1) + ", " + t.day + ". " + MES[t.month - 1]; $("den").lastChild.textContent = doba(t.h); vystraha(); if (bezi && !pauza && akt && akt.cti >= 50 && faze(t.h) !== "noc" && smena(t) !== odvysilano.replace("x", "")) dalsi();   /* začátek směny přeruší jen klid a povídání, otázku nechá doběhnout */ if (Date.now() - start > 20 * 36e5 && t.hour === 3 && posl && Date.now() - posl < 36e5) location.reload(); }
 

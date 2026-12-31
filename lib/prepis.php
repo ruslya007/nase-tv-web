@@ -18,10 +18,19 @@ function px_stat($title, $text) { $S = px_pravidla()['statistika'] ?? []; $t = $
 function px_stat_uprav($title, $text) { $S = px_pravidla()['statistika'] ?? []; $max = (int)($S['max_cisel'] ?? 4);
   if (preg_match('/^(.{3,120}?)\s+-\s+([^-]{4,40}20\d\d)$/u', $title, $m) && mb_strlen(trim($text)) >= 12) return [rtrim(preg_split('/(?<=[.!?])\s+(?=\p{Lu})/u', trim($text))[0], '. '), 'Vyplývá to z nových údajů Českého statistického úřadu za období ' . $m[2] . '.'];
   $o = []; $n = 0; foreach (preg_split('/(?<=[.!?])\s+(?=\p{Lu})/u', trim($text)) ?: [] as $v) { $c = count(px_cisla($v)); if ($o && $n + $c > $max) break; $o[] = $v; $n += $c; } $k = implode(' ', $o); return [$title, px_stat($title, $k) !== '' ? $k : $text]; }   /* zkrácení nesmí vypustit to zajímavé */
+/* 2.90: titulky, které mají smysl jen na webu (kvíz, ONLINE přenos, odpověď na žádost o informace); slova v lib/prevzeti.json */
+function px_mimo_tv($title) { return px_slovo($title, px_pravidla()['nadpis_nepouzivat_slova'] ?? []) !== ''; }
+/* 2.90: „30. prosince 2026 Začátek nového roku…“ → datum vydání, které web přilepil před titulek, se nečte. Datum vzdálené víc než tři dny od vydání je součást zprávy a zůstává. */
+const PX_MESICE = ['ledna', 'února', 'března', 'dubna', 'května', 'června', 'července', 'srpna', 'září', 'října', 'listopadu', 'prosince'];
+function px_bez_data($title, $kdy) { $title = (string)$title;
+  if (!preg_match('/^(\d{1,2})\.\s*(?:(' . implode('|', PX_MESICE) . ')|(\d{1,2})\.)\s*(20\d\d)\s*[-–:|]?\s+(?=\p{Lu})/u', $title, $m)) return $title;
+  $me = $m[2] !== '' ? array_search($m[2], PX_MESICE, true) + 1 : (int)$m[3];
+  return abs(mktime(12, 0, 0, $me, (int)$m[1], (int)$m[4]) - (int)$kdy) > 3 * 86400 ? $title : substr($title, strlen($m[0])); }
 /* ROZHODNUTÍ o jedné zprávě. $r = záznam zdroje z registru, $potvrdilo = počet nezávislých vydavatelů, $urad = potvrzuje ji úřad */
 function px_rozhodni($sid, $r, $potvrdilo, $urad, $title, $text, $link, $citliva) {
   $P = px_pravidla(); $cat = $r['cat'] ?? ''; $trida = $cat === 'firmy' ? 'firma' : (mb_stripos((string)($r['owner'] ?? ''), 'úřad') !== false ? 'urad' : 'media');
   if (px_slovo($title . ' ' . $text, $P['nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'reklama, soutěž nebo horoskop'];
+  if (px_mimo_tv($title)) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'internetový kvíz, průběžný přenos nebo odpověď úřadu na dotaz – v televizi nedává smysl'];
   if (px_stat_zdroj($sid) && px_stat($title, $text) === '') return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'běžný statistický údaj bez zajímavého zjištění'];
   if ($trida === 'urad' && !$citliva && px_slovo($title, $P['urad_nepouzivat_slova'] ?? [])) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'provozní oznámení úřadu'];
   if ($trida === 'firma' && (px_slovo($title, $P['firma_nepouzivat_slova'] ?? []) || px_slovo($title . ' ' . $text, $P['firma_alkohol_slova'] ?? []))) return ['trida' => $trida, 'uziti' => 'nepouzivat', 'proc' => 'prodejní nebo provozní sdělení firmy, nebo alkohol'];
@@ -50,7 +59,7 @@ function px_cap_plati($it, $meta = null) { if (strpos((string)($it['src'] ?? '')
   static $M = null; if ($meta === null) { if ($M === null) { $s = (string)@file_get_contents(__DIR__ . '/../data/feedcache/chmu-cap.meta.php'); $M = json_decode(substr($s, (int)strpos($s, '{')), true) ?: []; } $meta = $M; }
   $p = $meta['cap']['platne'][$it['prepis']['puv']['title'] ?? $it['title']] ?? null; return $p !== null && ($p['do'] ? $p['do'] > time() : (int)($meta['cap']['kdy'] ?? 0) > time() - 6 * 3600); }   /* „do odvolání“ jen když jsme seznam úspěšně četli v posledních 6 hodinách */
 /* smí zpráva ven? */
-function px_ven($it, $idx, $rezim = null) { if (px_stat_zdroj('', (string)($it['src'] ?? '')) && !empty($it['auto'])) {   /* i starší statistiky, zařazené před tímto pravidlem */
+function px_ven($it, $idx, $rezim = null) { if (!empty($it['auto']) && px_mimo_tv($it['title'] ?? '')) return false; if (px_stat_zdroj('', (string)($it['src'] ?? '')) && !empty($it['auto'])) {   /* i starší statistiky, zařazené před tímto pravidlem */
     if (preg_match('/^(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d\d)\s/u', (string)$it['title'], $m) && mktime(0, 0, 0, (int)$m[2], (int)$m[1], (int)$m[3]) < time() - 7 * 86400) return false; if (px_stat($it['prepis']['puv']['title'] ?? $it['title'], $it['prepis']['puv']['text'] ?? $it['text']) === '') return false; }
   $p = px_info($it); if (!$p || $p['uziti'] !== 'prepis' || $p['stav'] === 'hotovo') return true;
   if (!empty($p['jen']) || ($rezim ?? px_rezim()) === 'prisne') return false;
@@ -59,6 +68,7 @@ function px_ven($it, $idx, $rezim = null) { if (px_stat_zdroj('', (string)($it['
 function px_jmenuje_web($it) { return (bool)preg_match('/[\p{L}\d-]+\.(?:cz|sk|eu|com|info|net|org|tv)(?![\p{L}\d])|ČTK/u', $it['title'] . ' ' . $it['text']); }
 /* znění, které jde ven */
 function px_vydej($it) { if (px_stat_zdroj('', (string)($it['src'] ?? ''))) $it['title'] = preg_replace('/^\d{1,2}\.\s*\d{1,2}\.\s*20\d\d\s+/u', '', (string)$it['title']);
+  if (!empty($it['auto']) && empty($it['audio']) && empty($it['video'])) $it['title'] = px_bez_data($it['title'], $it['vyd'] ?? $it['ts'] ?? time());   /* hotový hlas už datum čte, tam titulek zůstane */
   $p = px_info($it); if (!$p || $p['stav'] === 'hotovo' || $p['uziti'] === 'doslova' || $p['trida'] === 'urad') return $it;
   $it['text'] = ''; $it['jen_odkaz'] = 1; return $it; }   /* 2.82: jen titulek. Zdroj je napsaný na obrazovce a u odkazu, nahlas se nečte */
 

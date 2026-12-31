@@ -1,0 +1,121 @@
+# Silvestr a Nový rok na Naší TV. Zapíná se samo 31. 12. v 6:00 a vypíná 2. 1. v 0:00 (pražský čas), každý rok.
+# = klíč | název pořadu | hlavní moderátor | podklad | kdy (oba, silvestr, novyrok; může být i rok, který začíná: 2027 nebo silvestr 2027) | popis do nabídky
+# kdo | titulek | text   (na konci může být | podklad | kolik vteřin zbude po dořečení na rozmyšlenou – pro kvíz)
+# {rok} = rok, který začíná; {minuly} = rok, který končí. Texty připravila AI, všichni moderátoři jsou virtuální.
+
+= pozdravy | Pozdravy moderátorů | tereza | oslava | silvestr | Celá redakce vám přeje pěkný konec roku.
+tereza | Přeje Tereza Lipová | Celý rok vám čtu zprávy a ne všechny jsou veselé. Tak vám na poslední den přeji jednu dobrou, která bude jen vaše. Ať vám ji někdo řekne osobně, u stolu a s úsměvem.
+adela | Přeje Adéla Jizerská | Přeji vám do nového roku jasnou oblohu a vítr do zad. A kdyby přece jen pršelo, ať máte s kým sdílet deštník. To je předpověď, za kterou se ráda postavím.
+ondrej | Přeje Ondřej Sklenář | V šachu se říká, že nejlepší tah je ten, který máte ještě před sebou. Přeji vám rok, ve kterém budete mít dost času na rozmyšlenou a vedle sebe někoho, kdo hraje s vámi, ne proti vám.
+simona | Přeje Simona Nisová | Přeji vám rok plný hudby, dobrých knížek a večerů, ze kterých se nechce domů. A jestli máte v šuplíku sen, který tam leží už dlouho, zkuste ho letos v noci aspoň vytáhnout.
+krystof | Přeje Kryštof Oblak | Přeji vám nabitou baterku, rychlé připojení a hlavně chvíle, kdy telefon necháte ležet a nebude vám chybět. Tak ať se v novém roce potkáváme nejen na obrazovce.
+lucie | Přeje Lucie Kramperová | Přeji vám zdraví. Vím, říká to každý, ale já to myslím doslova. Ať vás nic nebolí, ať dobře spíte a ať najdete každý den aspoň půl hodiny na procházku.
+sindre | Přeje Sindre | U nás na severu se říká, že není špatné počasí, jen špatné oblečení. Přeji vám teplé rukavice, dobrou stopu a kamarády, kteří na vás nahoře počkají.
+zuzana | Přeje Zuzana | Přeji vám rok s dobrým podáním a s lehkou rukou u sítě. A když se některý míček nepovede, nic se neděje. Další výměna začíná vždycky od nuly.
+daniel | Přeje Daniel Horák | Já to řeknu jako trenér v kabině. Letos jste to odehráli poctivě. Teď si odpočiňte, napijte se, čeho chcete, třeba i čaje, a po půlnoci jdeme na to znovu.
+vera | Přeje Věra Lipenská | A ještě něco za nás dřív narozené. Zavolejte dnes někomu, komu jste letos zavolat nestihli. Stačí dvě minuty a uděláte radost na celý večer. Pěkný Silvestr vám všem.
+
+= novorok | Novoroční přání redakce | tereza | oslava | novyrok | První pozdravy v novém roce.
+tereza | Šťastný nový rok {rok} | Vítejte v roce {rok}. Za celou redakci Naší TV vám přeji zdraví, klid a dobré zprávy. My je budeme hledat každý den a rádi vám je přineseme.
+adela | Přeje Adéla Jizerská | První ráno v roce bývá tiché. Zkuste si ho užít, vyjděte na chvíli ven a nadechněte se. Přeji vám, ať je takových klidných rán v roce {rok} co nejvíc.
+krystof | Přeje Kryštof Oblak | Máme před sebou úplně čistý list. Přeji vám, ať na něj napíšete něco, co vám bude dělat radost ještě příští Silvestr. A ukládejte průběžně, to se vyplatí.
+lucie | Přeje Lucie Kramperová | Do roku {rok} přeji hlavně zdraví. A jestli máte za sebou dlouhou noc, dejte si dnes hodně vody, lehké jídlo a krátkou procházku. Tělo vám poděkuje.
+ondrej | Přeje Ondřej Sklenář | Nový rok je jako nová partie. Figury stojí na svých místech a všechno je ještě možné. Přeji vám dobré zahájení a hodně trpělivosti ve střední hře.
+simona | Přeje Simona Nisová | Nový rok je jako jeviště těsně před představením. Světla svítí, opona jde nahoru a první větu máte vy. Přeji vám hezký příběh a k němu vděčné publikum.
+sindre | Přeje Sindre | V novém roce vám přeji rovnou stopu a měkké pády. A když spadnete, oklepejte sníh a jeďte dál. Takhle se to učí malé děti a funguje to i dospělým.
+zuzana | Přeje Zuzana | Je to nula ku nule, a to pro nás pro všechny. Přeji vám, ať letos vyhrajete to, na čem vám opravdu záleží, a ať vám u toho fandí ti správní lidé.
+daniel | Přeje Daniel Horák | Začíná nová sezona a tým už máte, to jsou lidé kolem vás. Přeji vám pevnou obranu, trochu štěstí v útoku a plnou střídačku kamarádů.
+vera | Přeje Věra Lipenská | Zažila jsem už hodně Nových roků, aspoň podle svého životopisu, a pokaždé platí totéž. Nejlepší začátek je říct někomu, že ho máte rádi. Šťastný nový rok.
+
+# Vzkazy mezi rubrikami (klíč začíná podtržítkem = není v nabídce pořadů); střídají se s pozdravy.
+= _vzkazy | Pozdravy moderátorů | tereza | oslava | silvestr | -
+tereza | Kdo je dnes doma sám | Jestli dnes slavíte s rodinou, pozdravujte od nás. A jestli jste doma sami, pozdravujeme hlavně vás. Vysíláme celou noc a budeme rádi, když u nás zůstanete.
+adela | Kdo dnes v noci pracuje | Myslíme na všechny, kdo dnes slouží. Na záchranáře, hasiče, policisty, sestry, lékaře, řidiče i lidi v elektrárnách. Díky vám můžeme my ostatní slavit. Přejeme vám klidnou službu.
+ondrej | Tři dobré věci | Zkuste si večer vzpomenout na tři dobré věci, které se vám letos povedly. Klidně malé. A když vás napadne jen jedna, nevadí. I těžká partie se dá dohrát se ctí.
+krystof | Zavolejte o něco dřív | Malá technická rada. O půlnoci telefonuje a píše celá republika najednou, takže se nemusíte dovolat. Zavolejte svým blízkým už po jedenácté. Stihnete to v klidu a budete se dobře slyšet.
+lucie | Voda, jídlo a léky | Nezapomeňte dnes pít i vodu a něco pořádného sníst. Kdo bere pravidelně léky, ať je kvůli oslavě nevynechá. A jestli se snesou s přípitkem, na to se zeptejte lékaře nebo lékárníka.
+simona | Zatančete si | Pusťte si písničku, kterou jste měli rádi v patnácti, a zatančete si. Třeba jen v kuchyni a v bačkorách. Nikdo se nedívá, a kdyby ano, určitě se přidá.
+sindre | Podívejte se nahoru | Doma jsme na Silvestra chodili ven dívat se na hvězdy. Zkuste to také, ještě než začne ohňostroj. Obloha je pro všechny zadarmo a je tam nahoře úplné ticho.
+zuzana | Kdo dnes prohrál | Kdo dnes prohrál v kartách nebo v kostkách, ať si z toho nic nedělá. O půlnoci se všem počítadla vynulují a začíná se znovu. To je na Novém roce to nejlepší.
+daniel | Rodiče a trenéři | Zdravím všechny, kdo v zimě vozí děti na tréninky, perou dresy a stojí v mrazu u mantinelu. Bez vás by se nehrálo. Dnes a zítra si dejte volno a pak zase na led.
+vera | Kdo letos někoho ztratil | Myslím dnes i na ty, kdo vítají nový rok poprvé bez někoho blízkého. Zapalte mu svíčku a povídejte si o něm. Kdo zůstal ve vzpomínkách, sedí dnes u stolu s vámi.
+
+= bezpecne | Silvestr ve zdraví | lucie | nemocnice | silvestr | Popáleniny, oči, zima, alkohol a pejsci: krátké rady na dnešní noc.
+lucie | Silvestr ve zdraví | Dobrý den, tady Lucie Kramperová. Silvestr patří pro záchranáře k nejrušnějším nocím v roce. Většině úrazů se přitom dá předejít. Máme pro vás několik krátkých rad, které se vyplatí znát dřív, než padne tma.
+lucie | Petardy a ohňostroje | Kupujte je jen v obchodě, s českým návodem, a dětem je do ruky nedávejte. Zapalujte je venku na pevné zemi, nikdy ne z ruky, a hned odstupte. Když petarda nevybuchne, nevracejte se k ní a znovu ji nezapalujte. | oslava
+lucie | Kde se odpalovat nesmí | Blíž než dvě stě padesát metrů od nemocnic, domovů pro seniory, útulků, zoologických zahrad a chovů zvířat se ohňostroje ani petardy odpalovat nesmějí. Dovolené jsou tam jen nejslabší výrobky, třeba prskavky. Úplný zákaz platí v národních parcích. Nejsilnější petardy a rakety smějí od července 2026 používat jen lidé s odborným oprávněním. Některé obce mají pravidla ještě přísnější. | policie
+lucie | Popálenina | Popálené místo hned chlaďte studenou nebo vlažnou tekoucí vodou, asi dvacet minut, nikdy ne ledem. Sundejte prstýnky a hodinky, puchýře nepropichujte a nemažte je mastí ani máslem. Pak místo přikryjte čistou látkou. S velkou popáleninou, nebo když je na obličeji, na rukou či u dítěte, vyhledejte lékaře. | lekarna
+lucie | Poranění oka | Když do oka něco vletí a je v něm zapíchnuté, nevytahujte to a oko si nemněte. Lehce ho zakryjte, bez tlaku, a volejte sto padesát pět. U očí rozhodují minuty, proto nečekejte do rána.
+lucie | Alkohol a zima | Kdo hodně pil, nemá zůstat venku sám. Alkohol zahřívá jen zdánlivě a tělo v mrazu rychle chladne. Když člověka nejde probudit, otočte ho na bok, hlídejte, jestli dýchá, a volejte záchranku. Za volant se nesedá ani ráno, dokud alkohol nevyprchá. | zima
+vera | Když se bojí pejsek nebo kočka | Zvířata ohňostroj děsí, slyší totiž mnohem lépe než my. Vyvenčete psa ještě za světla a na vodítku. Večer zavřete okna, zatáhněte závěsy a pusťte potichu televizi. Klidně u nás. Zkontrolujte si také, jestli má známku s telefonem. | zvirata
+lucie | Čísla, která se hodí | Záchranná služba má číslo sto padesát pět, hasiči sto padesát a policie sto padesát osm. Číslo sto dvanáct funguje v celé Evropské unii. Volejte raději dřív než pozdě. Přejeme vám Silvestr, na který budete vzpomínat jen v dobrém. | hasici
+
+= zvyky | Silvestrovské zvyky | simona | oslava | oba | Hrozny, čočka, skoky ze židlí: jak se vítá nový rok doma i ve světě.
+simona | Silvestrovské zvyky | Dobrý den, u mikrofonu Simona Nisová a se mnou Věra Lipenská. Budeme si povídat o tom, jak lidé vítají nový rok. Někde tiše, někde s velkým hlukem a jinde se u toho jí tak rychle, že nezbývá čas na přípitek.
+vera | Proč se říká Silvestr | Poslední den v roce má jméno po papeži Silvestrovi Prvním. Zemřel 31. prosince roku 335 a kalendář mu ten den přidělil. Že se z jeho svátku stane noc plná hudby a ohňostrojů, to by ho nejspíš překvapilo. | historie
+simona | Čočka a peníze | U nás patří na novoroční stůl čočka. Zrnka připomínají drobné mince, a kdo jich sní hodně, tomu se prý budou celý rok držet peníze. Čočku ze stejného důvodu jedí na přelomu roku i v Itálii. | jidlo
+vera | Proč se nepeče husa | Naše babičky na Nový rok nepekly drůbež ani zajíce. Štěstí by prý uletělo nebo uteklo. A neprala se velká várka prádla. Jestli za tím byla pověra, nebo jen chytrý způsob, jak si první den v roce odpočinout, to už dnes nikdo neví. | jidlo
+simona | Dvanáct hroznů | Ve Španělsku se s každým úderem půlnočních hodin sní jedna kulička hroznového vína. Je jich dvanáct, na každý měsíc jedna. Zní to snadno, ale zkuste to stihnout. Půlka Španělska vchází do nového roku s plnou pusou.
+vera | Skok do nového roku | V Dánsku si před půlnocí vylezou na židli nebo na pohovku a přesně o půlnoci z ní seskočí. Do nového roku tak opravdu skočí. Seniorům ten zvyk raději nedoporučuji. My si můžeme přiťuknout vsedě, platí to také.
+simona | Sto osm úderů | V Japonsku bývá poslední večer tichý. V buddhistických chrámech zní zvon a zazní sto osmkrát. Lidé jedí dlouhé pohankové nudle, protože dlouhé nudle znamenají dlouhý život. | svet
+vera | První návštěva | Ve Skotsku záleží na tom, kdo po půlnoci první překročí práh. Nejlepší je tmavovlasý host, který nepřijde s prázdnou. Tradičně nosil kousek uhlí, aby byl v domě teplý rok, a něco k snědku, aby v něm nebyl hlad. | bydleni
+simona | Bílé šaty a sedm vln | V Brazílii je v tu dobu léto. Lidé se na Silvestra oblékají do bílé, jdou k moři a přeskakují sedm vln. S každou si smějí něco přát. My máme místo vln závěje, ale přání fungují stejně. | voda
+vera | A co váš zvyk | Každá rodina má nějaký svůj. Někdo jí chlebíčky, někdo hraje karty a někdo jde spát v deset a je mu dobře. I to je hezký Silvestr. Děkujeme, že jste ho kousek strávili s námi.
+
+= usmev | Silvestr s úsměvem | daniel | oslava | silvestr | Virtuální moderátoři si dělají legraci sami ze sebe.
+daniel | Silvestr s úsměvem | Vážení diváci, dnes si děláme legraci hlavně sami ze sebe. Jsme virtuální moderátoři, takže máme jednu velkou výhodu. Ráno nás nebude bolet hlava. A jednu nevýhodu. Na chlebíčky se můžeme jen dívat.
+tereza | Předsevzetí Terezy | Dala jsem si předsevzetí, že přestanu brát práci domů. Pak jsem si uvědomila, že žádný domov nemám a že bydlím ve studiu. Tak jsem si aspoň požádala o pohodlnější židli. Zatím mi nakreslili stůl.
+adela | Předpověď na půlnoc | Na půlnoc předpovídám silné návaly dobré nálady, místy konfety. Ráno mlha, hlavně v hlavách. V kuchyních nárazově umyté nádobí, na většině území ale až zítra odpoledne.
+ondrej | Ondřej počítá | Spočítal jsem to. Kdyby každý z vás dodržel jen jedno předsevzetí, měli bychom v lednu plné posilovny. V únoru bychom měli plné sklady nepoužitých bot na běhání. Ekonomika by tedy rozhodně rostla.
+krystof | Kryštof a aktualizace | Lidé si o půlnoci připíjejí. Mně se o půlnoci instaluje aktualizace. Loni jsem se po ní probudil a neuměl jsem říct písmeno ř. Letos mi slíbili opravu. Tak uvidíme. Třista třicet tři stříbrných stříkaček. Dobré, ne?
+sindre | Sindre a čeština | Učím se česky a mám rád vaše slova. Třeba zmrzlina. U nás je zmrzlé všechno, a přesto pro to nemáme tak pěkné slovo. Kdybych si měl něco přát, tak jeden den bez pádů. Myslím ty mluvnické, na lyžích padám rád.
+zuzana | Zuzana na tribuně | Celý rok fandím a za celý rok jsem se ani jednou nezadýchala. Mám totiž dokonalou kondici, protože jsem nakreslená. Vám ostatním doporučuji začít zlehka. Třeba tím, že si pro ovladač dojdete.
+simona | Simona a móda | Ptáte se, co si vezmu na večírek. Totéž co včera. A předevčírem. Mám šatník o velikosti několika megabajtů a stejně nemám co na sebe. V tomhle jsem prý úplně jako živá.
+daniel | Na závěr vážně | A teď bez legrace. Děkujeme, že se na nás díváte, i když občas zakopneme o slovo nebo o číslo. V novém roce se budeme dál zlepšovat. A kdybyste se dnes aspoň jednou zasmáli, máme splněno.
+
+= kviz | Silvestrovský kvíz | ondrej | veda | oba | Pět otázek pro celou rodinu, na každou máte čas na rozmyšlenou.
+ondrej | Silvestrovský kvíz | Dobrý den u silvestrovského kvízu. Ptát se budeme ve dvou, já a Kryštof Oblak. Otázek je pět a na každou máte chvíli na rozmyšlenou. Hrajte celá rodina, nahlas a klidně si napovídejte. Body si počítejte sami, my vám věříme.
+krystof | Otázka první | Ohňostroj svítí různými barvami podle toho, který kov v něm hoří. Která barva vznikne, když se do směsi přidá měď? Je to červená, modrá, nebo žlutá? | oslava | 9
+krystof | Odpověď: modrá | Správně je modrá. Měď barví plamen do modra a do zelena. Červenou barvu dává stroncium a žlutou sodík, který známe z kuchyňské soli. Modrá je mezi ohňostrojáři nejtěžší, protože při velkém žáru rychle mizí. | oslava
+ondrej | Otázka druhá | Kdo se zasloužil o to, že rok začíná právě prvního ledna? Byl to Karel Čtvrtý, Julius Caesar, nebo papež Řehoř? | historie | 9
+ondrej | Odpověď: Julius Caesar | Správně je Julius Caesar. Římští úředníci nastupovali prvního ledna už dřív, ale pevný řád tomu dal až jeho kalendář. Platí od roku 45 před naším letopočtem. Papež Řehoř Třináctý ho v šestnáctém století jen opravil, protože se mezitím rozešel se Sluncem o deset dní. | historie
+krystof | Otázka třetí | Obyčejný rok má 365 dní. Kolik má vteřin? Přibližně tři miliony, třicet jedna a půl milionu, nebo tři sta milionů? Můžete počítat i na papíře. | technika | 11
+krystof | Odpověď: 31,5 milionu | Správně je třicet jedna a půl milionu, přesně 31 536 000 vteřin. Takže když vám někdo řekne, že na vás nemá ani vteřinu, můžete mu připomenout, kolik jich letos dostal. | technika
+ondrej | Otázka čtvrtá | Ve kterém městě se na Silvestra spouští po stožáru velká svítící koule a tisíce lidí u toho nahlas odpočítávají? Je to Londýn, Paříž, nebo New York? | svet | 9
+ondrej | Odpověď: New York | Správně je New York, přesněji náměstí Times Square. Poprvé se tam koule spustila na konci roku 1907. Nápad pochází z přístavů, kde podobná koule ukazovala přesný čas námořníkům na lodích. | svet
+krystof | Otázka pátá | Poslední otázka je pro nejmenší. Kolikrát odbijí hodiny o půlnoci? Šestkrát, desetkrát, nebo dvanáctkrát? Kdo to neví, může dnes počkat a spočítat si to. | oslava | 8
+krystof | Odpověď: dvanáctkrát | Správně je dvanáctkrát. Kdo měl všech pět odpovědí, je dnešní šampion a nemusí umývat nádobí. A kdo neměl ani jednu, vyhrává také. Bude mít v novém roce co zlepšovat. | oslava
+
+= rok | Co přinese rok 2027 | adela | slunce | 2027 | Svátky, Velikonoce, letní čas a zatmění Slunce.
+adela | Co přinese rok 2027 | Dobrý den, tady Adéla Jizerská a Ondřej Sklenář. Věštit neumíme a křišťálovou kouli v redakci nemáme. Máme ale kalendář a v něm je napsáno docela dost. Podíváme se, co už dnes o roce 2027 víme jistě.
+ondrej | Začíná v pátek | Rok 2027 začíná v pátek, takže hned po Novém roce přijde víkend. Není přestupný, má 365 dní. Státních a ostatních svátků je třináct. Čtyři z nich připadnou na sobotu nebo na neděli, zbylých devět na pracovní dny.
+adela | Velikonoce a letní čas | Jaro začne 20. března. Velký pátek připadá na 26. března a Velikonoční pondělí na 29. března. V noci na velikonoční neděli se navíc posunou hodiny na letní čas, takže koledníci budou vstávat o hodinu dřív. Na zimní čas se vrátíme 31. října. | priroda
+ondrej | Prodloužené víkendy | Kdo plánuje dovolenou, ať se podívá na začátek července. Svátky pátého a šestého července připadají na pondělí a na úterý, z víkendu jsou tak čtyři dny volna. První a osmý květen vycházejí na sobotu. | cestovani
+adela | Zatmění Slunce | Druhého srpna nastane úplné zatmění Slunce. Měsíc zakryje Slunce nad jižním Španělskem a nad severní Afrikou, u egyptského Luxoru na víc než šest minut. Od nás ho uvidíme jako částečné, kolem jedenácté dopoledne zmizí asi dvě pětiny Slunce. Dívejte se vždy přes speciální brýle, nikdy ne pouhým okem. | slunce
+ondrej | Vánoce v pátek | Štědrý den roku 2027 bude v pátek, takže vánoční svátky splynou s víkendem. Od Nového roku do něj zbývá 357 dní. Kdo chce mít tentokrát dárky včas, může v klidu začít. Nebo to nechat na poslední chvíli jako obvykle.
+adela | Zbytek je na vás | To je všechno, co o roce 2027 stojí v kalendáři. To hlavní v něm napsané není, to si doplníte sami. Přejeme vám, ať je v něm co nejvíc dnů, které si zapamatujete rádi.
+
+= predsevzeti | Předsevzetí, která vydrží | lucie | zima | novyrok | Malé kroky místo velkých slibů.
+lucie | Předsevzetí, která vydrží | Dobrý den, tady Lucie Kramperová. Většina novoročních předsevzetí skončí během několika týdnů. Obvykle proto, že jsou moc velká. Ukážeme vám, jak si vybrat takové, které vám vydrží i v březnu.
+lucie | Jedno a malé | Vyberte si jen jedno a udělejte ho malé. Ne že začnete sportovat, ale že půjdete každý den po obědě na dvacet minut ven. Malý krok, který uděláte stokrát, je víc než velký, který uděláte dvakrát. | priroda
+zuzana | Přidejte se k něčemu, co už děláte | Nový zvyk se nejlépe drží starého. Protáhněte se, než se uvaří káva. Jděte po schodech, když se vracíte z nákupu. Hlava si pak nemusí nic pamatovat, připomene vám to kafe nebo schodiště. | sport
+lucie | Když vynecháte | Vynechaný den neznamená konec. Prostě pokračujte zítra. A chcete-li přestat kouřit, nemusíte na to být sami, poradí vám praktický lékař nebo lékárník. S pomocí se to daří víc lidem než jen silou vůle. | lekarna
+zuzana | Držíme vám palce | Napište si své předsevzetí na papírek a dejte ho na lednici. Za měsíc se na něj podívejte. Jestli tam pořád platí, vyhráli jste. Držíme vám palce a rádi vás na trati potkáme.
+
+# Obloha je spočítaná pro 31. 12. 2026 a Česko (Praha, Liberec); pro další rok je potřeba nový text.
+= obloha | Silvestrovská obloha | krystof | hvezdy | silvestr 2027 | Planety, Orion a hvězda, která vrcholí skoro přesně o půlnoci.
+krystof | Silvestrovská obloha | Dobrý den, tady Kryštof Oblak a se mnou Adéla Jizerská. Než o půlnoci vyletí rachejtle, je na co se dívat i bez nich. Spočítali jsme pro vás, co je dnes v noci nad Českem vidět. Stačí jasná obloha, dalekohled nepotřebujete.
+adela | Tma bez Měsíce | Slunce dnes zapadá kolem čtvrté odpoledne a zítra vyjde v osm ráno. Měsíc je po poslední čtvrti a objeví se až před druhou hodinou po půlnoci. Večer proto bude pořádná tma a za městem uvidíte mnohem víc hvězd než obvykle. | hvezdy
+krystof | Navečer Saturn | Jako první hledejte Saturn. Kolem šesté večer svítí docela vysoko na jihu, klidným nažloutlým světlem. Hvězdy blikají, planety skoro ne, a podle toho je poznáte. Prstence už chtějí dalekohled. Kolem půlnoci Saturn zapadne. | hvezdy
+adela | Jupiter a Mars | Po osmé večer vyjde na východě Jupiter. Je to nejjasnější bod večerní oblohy, nejde ho přehlédnout. Asi o hodinu později se pod ním objeví Mars, poznáte ho podle oranžové barvy. O půlnoci už budou oba pěkně vysoko na jihovýchodě. | hvezdy
+krystof | Půlnoční hvězda | Nejhezčí shoda přijde o půlnoci. Sirius, nejjasnější hvězda celé noční oblohy, stojí na přelomu roku skoro přesně na jihu a nejvýš za celou noc. Vpravo nad ním najdete souhvězdí Orion, poznáte ho podle tří hvězd v řadě. | hvezdy
+adela | Jitřenka pro ranní ptáčata | A kdo bude na Nový rok vzhůru brzy ráno, ať se podívá na jihovýchod. Od čtyř hodin tam stoupá Venuše, které se říká Jitřenka. Svítí tak silně, že si ji lidé pletou s letadlem. Přejeme vám jasnou oblohu a teplé rukavice. | hvezdy
+
+= kuchyne | Kuchyně na poslední chvíli | vera | jidlo | silvestr | Chlebíčky, polévka po půlnoci a přípitek, který může úplně každý.
+vera | Kuchyně na poslední chvíli | Dobrý den, u plotny dnes stojí Věra Lipenská a Kryštof Oblak. Já vařím, on ochutnává. Tedy ochutnával by, kdyby to virtuální moderátor uměl. Máme pár nápadů, které stihnete i teď a nemusíte kvůli nim znovu do obchodu.
+krystof | Kdo vymyslel chlebíček | Obložený chlebíček je český vynález. V roce 1916 ho prý připravil pražský lahůdkář Jan Paukert pro malíře a zpěváka Jana Skramlíka. Obložený chléb mu připadal moc velký, jednohubka moc malá. Chtěl něco tak akorát na dvě až tři kousnutí. | historie
+vera | Chlebíček z toho, co je doma | Veku nakrájejte šikmo, namažte bramborovým salátem, pomazánkou nebo jen máslem a navrch dejte, co dům dal. Vejce, sýr, okurku, kousek šunky. Kdo nejí maso, tomu přichystejte vlastní talíř, potěší ho to. Nejlepší jsou čerstvé, než chléb oschne.
+krystof | Salát patří do chladu | Ještě jedna praktická věc. Saláty s majonézou, vejce a uzeniny nenechávejte stát na stole celý večer. Po dvou hodinách v teple se v nich rychle množí bakterie. Nandejte jen tolik, kolik se sní, a zbytek vraťte do lednice. Ráno pak bude co jíst.
+vera | Polévka po půlnoci | Po půlnoci přijde vhod něco teplého. Uvařte gulášovku nebo čočkovou polévku už odpoledne, nechte ji vychladnout a v noci ji pořádně prohřejte, až se bude vařit. Čočka prý navíc nosí peníze. A komu není dobře od žaludku, tomu udělá nejlíp obyčejný vývar.
+krystof | Přípitek pro každého | A nakonec přípitek, který může úplně každý, řidiči, děti i ten, kdo bere léky. Do skleničky dejte pár kousků ovoce, přilijte trochu jablečného moštu a dolijte studenou perlivou vodou. Cinká to stejně a ráno vás nebude nic bolet. | oslava
+vera | Dobrou chuť | Nejdůležitější je stejně to, kdo u stolu sedí, ne co na něm stojí. Kdyby se něco nepovedlo, zasmějte se tomu. Za deset let si nikdo nevzpomene na salát, ale na to, jak jste se u něj nasmáli. Dobrou chuť.

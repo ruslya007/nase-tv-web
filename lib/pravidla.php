@@ -35,7 +35,7 @@ function pr_defaults() {
     /* jak se rozhoduje (body): slovo v nadpisu / slovo v textu / bonus výchozí rubriky kanálu */
     'body' => ['nadpis' => 3, 'text' => 1, 'vychozi' => 2],
     /* zprávy, které autopilot nezařadí sám, ale pošle ke schválení (stačí základ slova) */
-    'citliva' => ['zemř', 'zahyn', 'úmrt', 'mrtv', 'obět', 'tragéd', 'tragick', 'popra', 'vražd', 'zabil', 'zabit', 'smrt', 'pohřb', 'sebevra', 'znásil', 'sexuál', 'pedofil', 'zneuží', 'týrán', 'teror', 'útok', 'střelb', 'bomb', 'výbuch', 'válk', 'vojsk', 'armád', 'raket', 'dron', 'ukrajin', 'rusk', 'putin', 'izrael', 'gaza', 'gazy', 'gazu', 'hamás', 'íránu', 'migra', 'uprchl', 'islám', 'náboženst', 'soud', 'obžal', 'obvin', 'policie', 'zadrž', 'kriminal', 'podvod', 'korupc', 'úplat', 'vazb', 'vězen', 'babiš', 'fiala', 'okamura', 'rakušan', 'vláda', 'vládní', 'premiér', 'ministr', 'prezident', 'poslan', 'senát', 'sněmovn', 'opozic', 'koalic', 'volb', 'hnutí ano', 'pirát', 'stačilo', 'politi', 'demonstr', 'protest', 'stávk', 'česká televiz', 'poplat', 'dezinform', 'epidemi', 'očkov'],
+    'citliva' => ['zemř', 'zahyn', 'úmrt', 'mrtv', 'obět', 'tragéd', 'tragick', 'popra', 'vražd', 'zabil', 'zabit', 'zastřel', 'postřel', 'smrt', 'pohřb', 'sebevra', 'znásil', 'sexuál', 'pedofil', 'zneuží', 'týrán', 'teror', 'útok', 'střelb', 'bomb', 'výbuch', 'válk', 'vojsk', 'armád', 'raket', 'dron', 'ukrajin', 'rusk', 'putin', 'izrael', 'gaza', 'gazy', 'gazu', 'hamás', 'íránu', 'migra', 'uprchl', 'islám', 'náboženst', 'soud', 'obžal', 'obvin', 'policie', 'zadrž', 'kriminal', 'podvod', 'korupc', 'úplat', 'vazb', 'vězen', 'babiš', 'fiala', 'okamura', 'rakušan', 'vláda', 'vládní', 'premiér', 'ministr', 'prezident', 'poslan', 'senát', 'sněmovn', 'opozic', 'koalic', 'volb', 'hnutí ano', 'pirát', 'stačilo', 'politi', 'demonstr', 'protest', 'stávk', 'česká televiz', 'poplat', 'dezinform', 'epidemi', 'očkov'],
     'zkratky_stran' => ['ODS', 'SPD', 'STAN', 'ANO', 'TOP 09', 'KDU-ČSL', 'ČSSD'],
     'radost' => ['vyhrál', 'vítěz', 'zvítěz', 'ocenění', 'cenu za', 'cena za', 'ceny za', 'úspěch', 'rekord', 'otevř', 'výstav', 'festival', 'koncert', 'oslav', 'jubile', 'narodil', 'pomoc', 'sbírk', 'dobrovol', 'zachránil', 'nový park', 'obnov', 'opraven', 'zdarma', 'vánoč', 'advent', 'jarmark', 'tradic'],
     'varovani' => ['výstrah', 'varov', 'uzavř', 'uzavír', 'omezen', 'objížď', 'nehod', 'náledí', 'vichřic', 'povod', 'požár', 'smog', 'mráz', 'sněh', 'kalamit', 'výpadek', 'odstáv', 'nebezpeč'],
@@ -268,6 +268,9 @@ function pr_jiny_vyznam($stem, $all) {
     return false; }
   return true; }
 /* ---------- třídění jedné zprávy (s vysvětlením) ---------- */
+/* 2.90: „premiér“ je i předseda vlády, Cannes a Karlovy Vary jsou i města – do rubriky Film patří, jen když je řeč o filmu, divadle nebo festivalu */
+const PR_FILM_DVOJI = ['premiér', 'cannes', 'karlovy vary'];
+function pr_je_film($all) { return (bool)preg_match('/(?<![\p{L}\p{N}])(film|kin(?:o|a|ech|ům|u|em)(?!\p{L})|seriál|režis|herec|hereč|herc|festival|snímek|snímk|premiér(?:a|u|y|ou|ě|e)?\s+(?:film|seriál|snímk|pohádk|komedi|inscenac))/iu', (string)$all); }
 function pr_classify($title, $text, $def = 'domaci', $o = []) {
   $R = pr_load(); $B = $R['body'];
   $nt = pr_norm($title); $nx = pr_norm($text); $tt = pr_tokens($nt); $tx = pr_tokens($nx);
@@ -275,10 +278,11 @@ function pr_classify($title, $text, $def = 'domaci', $o = []) {
   if (!isset($byId[$def]) || empty($byId[$def]['on'])) $def = isset($byId['domaci']) ? 'domaci' : $ids[0];
   /* výchozí rubrika kanálu (např. Počasí, Sport) platí jen s důkazem: když v nadpisu ani textu není žádné její klíčové slovo,
      zpráva se nezařadí do úzké rubriky jen proto, že ji kanál přinesl (dříve skončil třeba spor miliardářů v Počasí) */
+  if ($def === 'film' && !pr_je_film($title . ' ' . $text)) $byId['film']['kw'] = array_values(array_diff($byId['film']['kw'], PR_FILM_DVOJI));
   if (!in_array($def, ['domaci', 'region', 'zahranici', 'ostatni'], true) && !empty($byId[$def]['kw'])
       && !pr_hits($byId[$def]['kw'], $nt, $tt) && !pr_hits($byId[$def]['kw'], $nx, $tx) && isset($byId['domaci']) && !empty($byId['domaci']['on'])) $def = 'domaci';
-  $sc = []; $why = [];
-  foreach ($R['rubriky'] as $r) { if (empty($r['on'])) continue;
+  $sc = []; $why = []; $film = pr_je_film($title . ' ' . $text);
+  foreach ($R['rubriky'] as $r) { if (empty($r['on'])) continue; if ($r['id'] === 'film' && !$film) $r['kw'] = array_values(array_diff($r['kw'], PR_FILM_DVOJI));
     $ht = $r['kw'] ? pr_hits($r['kw'], $nt, $tt) : []; $hx = $r['kw'] ? array_values(array_diff(pr_hits($r['kw'], $nx, $tx), $ht)) : [];
     $s = $B['nadpis'] * count($ht) + $B['text'] * count($hx) + ($r['id'] === $def ? $B['vychozi'] : 0);
     $sc[$r['id']] = $s; $why[$r['id']] = ['nadpis' => $ht, 'text' => $hx, 'vychozi' => $r['id'] === $def]; }
