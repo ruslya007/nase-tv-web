@@ -52,9 +52,10 @@
       var usta = el("ellipse", { cx: 36, cy: 381, rx: 10, ry: 2, fill: "#9c3f4d" }, hlava);
       return { trup: trup, hlava: hlava, ruka: ruka, oko: oko, usta: usta };
     }
+    var kino = klip.okno.serie === "kino";
     var P = [
-      postava(470, 1, { z: true, plet: "#f0c3a4", vlasy: "#6b3f26", sako: "#1f4fbf", rukav: "#2a5fd0", nohy: "#24406e" }),
-      postava(1130, -1, { plet: "#e9b896", vlasy: "#8b8f99", sako: "#5b7fb8", rukav: "#6a8fc8", nohy: "#31476b" }),
+      postava(470, 1, { z: true, plet: "#f0c3a4", vlasy: kino ? "#c08a45" : "#6b3f26", sako: kino ? "#4a86d8" : "#1f4fbf", rukav: kino ? "#5a95e4" : "#2a5fd0", nohy: "#24406e" }),
+      postava(1130, -1, { plet: "#e9b896", vlasy: kino ? "#3a2a22" : "#8b8f99", sako: kino ? "#24508f" : "#5b7fb8", rukav: kino ? "#2e5fa6" : "#6a8fc8", nohy: "#31476b" }),
     ];
     el("path", { d: "M720 640h160v16H720z M792 656h16v150h-16z M750 806h100v14H750z", fill: "#3f6fb5" }, g);
     [752, 826].forEach(function (x) { el("path", { d: "M" + x + " 608h28v32h-28z M" + (x + 28) + " 614q16 2 0 18", fill: "#fff", stroke: "#3f6fb5", "stroke-width": 3 }, g); });
