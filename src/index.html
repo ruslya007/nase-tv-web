@@ -15125,8 +15125,16 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
       a = n[1],
       r = [];
     if (n[0]) {
-      var i = (Pn() * a) % o.length;
-      for (e = 0; e < a; e++) r.push(o[(i + e) % o.length]);
+      /* Věčné partie: první je vždy jedna z velkých partií (v:1), po dnech se střídají. */
+      var g = o.filter(function (t) {
+          return t.v;
+        }),
+        h = o.filter(function (t) {
+          return !t.v;
+        });
+      g.length && r.push(g[Pn() % g.length]);
+      var i = (Pn() * (a - r.length)) % h.length;
+      for (e = 0; r.length < a; e++) r.push(h[(i + e) % h.length]);
     } else {
       var s = 7919 * Pn() + 13;
       for (e = 0; e < a; e++) ((s = (1103515245 * s + 12345) >>> 0), r.push(o[(s >>> 8) % o.length]));
@@ -15234,6 +15242,25 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
             });
           }));
       }),
+      "kuriozity" === t &&
+        o.push(
+          { kind: "bumper", type: "kultura", title: "Kuriozita na závěr", btitle: e.name, ticker: e.name },
+          {
+            kind: "show",
+            title: "Šachisté proti dámistům",
+            host: n,
+            m: function () {
+              return tt({
+                title: "Šachisté proti dámistům",
+                text: "A na závěr kuriozita, tentokrát z fotbalového hřiště. V červnu 1989 se v Minské šachové škole utkali šachisté s hráči dámy. Šachisté vyhráli tři ku dvěma. Za ně dali góly Kacnelson, Rakovščik a Kogan, za dámisty Šulman a Gantman. V devadesáté minutě dostali dámisté penaltu. Zahrával ji Bunimovič, ale brankář šachistů Bortkevič ji chytil.",
+                src: "vyprávění o zápase, redakce ho neověřila z nezávislého zdroje",
+                persona: n,
+                labels: [{ text: e.name.toUpperCase(), color: "#7a5230" }],
+                brand: e.name,
+              });
+            },
+          },
+        ),
       { items: o, name: e.name }
     );
   }
@@ -15728,7 +15755,7 @@ body.dark .demo{background:#EAF2FF;color:#13305E}body.dark .like.on{background:#
           !(function (t) {
             if (window.SACHY_DB) return t();
             var e = document.createElement("script");
-            ((e.src = "assets/sachy_db.js?v=1"),
+            ((e.src = "assets/sachy_db.js?v=2"),
               (e.onload = t),
               (e.onerror = function () {
                 try {
