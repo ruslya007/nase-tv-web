@@ -98,6 +98,11 @@
   }
 
   /* ---------- pás ---------- */
+  /* při výpadku zpráv to lišta řekne sama, místo věty redakce */
+  function nast() {
+    if (!data.vypadek || !data.vypadek()) return R;
+    return Object.assign({}, R, { veta: { t: "Dočasný výpadek obnovování zpráv, vysíláme náhradní pořady.", do: 4102444800 } });
+  }
   /* .99: plně neprůhledný pás přes WebGL plátno vyřízne v Chromu stejně vysoký kus plátna nahoře */
   var CSS = "#pas{position:absolute;z-index:6;overflow:hidden;container-type:inline-size;pointer-events:none;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}#pas[hidden]{display:none}#pas .pr{position:absolute;left:0;right:0;bottom:3.4cqw;height:3.4cqw;background:rgba(255,210,31,.99);color:#111;overflow:hidden;box-shadow:0 -.15cqw .5cqw rgba(0,0,0,.25)}" +
     "#pas .pn{position:absolute;left:0;top:0;bottom:0;z-index:2;display:flex;align-items:center;padding:0 1.3cqw;background:#2457b8;color:#fff;font-weight:800;font-size:1.65cqw;letter-spacing:.12cqw}#pas .bl{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;font-weight:700;font-size:1.7cqw;will-change:transform}" +
@@ -116,7 +121,7 @@
     return u;
   }
   function dalsi() {
-    if (!fronta.length) fronta = bloky(data.zpravy ? data.zpravy() : [], C, Date.now(), R);
+    if (!fronta.length) fronta = bloky(data.zpravy ? data.zpravy() : [], C, Date.now(), nast());
     return fronta.shift();
   }
   /* každý blok jede sám stálou rychlostí; další navazuje přesně na konec předchozího, takže výměna dat není vidět */
@@ -148,7 +153,7 @@
   }
   function tik() {
     var k = scena.querySelector(".svc"), ma = !!k && data.bezi();
-    if (ma && !vypust.mame) { if (!fronta.length) fronta = bloky(data.zpravy(), C, Date.now(), R); vypust.mame = !!fronta.length; }
+    if (ma && !vypust.mame) { if (!fronta.length) fronta = bloky(data.zpravy(), C, Date.now(), nast()); vypust.mame = !!fronta.length; }
     var h = R.mim && R.mim.do * 1e3 > Date.now() ? R.mim.t : "", jdeLista = R.lista !== false && vypust.mame;
     if (mi.lastChild.textContent !== h) mi.lastChild.textContent = h; mi.hidden = !h;
     pr.style.visibility = jdeLista ? "" : "hidden"; scena.classList.toggle("bezlisty", !jdeLista);

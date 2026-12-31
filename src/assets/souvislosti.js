@@ -46,6 +46,13 @@
   }
   w.NTV_SOUV = {
     min: MIN,
+    tema: function (k) {
+      var n = [];
+      T.forEach(function (t) {
+        t.k === k && (n = t.v.slice());
+      });
+      return n;
+    },
     temata: function (z) {
       return temata(z).map(function (t) { return t.k; });
     },
