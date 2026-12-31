@@ -25,5 +25,6 @@
  "firma_alkohol_slova": ["pivo", "piva", "pivovar", "vinařství", "vinice", "víno", "vína", "likér", "destil", "lihovin", "rum ", "whisky", "vodka", "beer", "brewery", "wine"],
  "urad_nepouzivat_slova": ["výběrové řízení", "výběrového řízení", "volná místa", "volné pracovní", "volná pracovní", "konkurz", "úřední hodiny", "úřední deska", "ročenka", "pozvánka", "avízo", "zasedání zastupitelstva", "program jednání", "veřejná zakázka", "záměr prodeje", "záměr pronájmu", "zpravodaj", "newsletter", "fotosoutěž", "anketa"],
  "nepouzivat_slova": ["horoskop", "soutěž o", "soutěžte", "komerční sdělení", "advertorial", "placená inzerce", "sponzorovaný", "reklamní sdělení", "slevový", "křížovk"],
+ "nadpis_nepouzivat_slova": ["kvíz:", "kvíz pro ", "kvíz o ", "kvíz –", "kvíz -", "v kvízu", "online:", "otestujte", "žádost o informac", "žádosti o informac", "poskytnutí informac", "poskytnuté informac"],
  "jen_odkaz_slova": ["komentář", "glosa", "názor:", "rozhovor", "recenze", "reportáž", "esej", "fejeton", "analýza", "podcast", "blog", "exkluzivně", "investigat", "vyšetřování redakce", "zjištění redakce", "jen pro předplatitele", "premium", "příběh", "zpověď", "fotogalerie", "video:", "online:", "živě:"]
 }
