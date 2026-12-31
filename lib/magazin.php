@@ -36,7 +36,7 @@ function mz_sestav($id) {
   if (count($vety) < 3) return null;
   $vety[0]['karta'] = ['n' => 'Čísla měsíce', 'r' => array_slice($karta, 0, 4)];
   $R = array_merge($T['uvod'], $vety, $T['zaver']);
-  return ['id' => $id, 'n' => $T['n'], 'd' => $T['d'], 'schvaleno' => false, 'cast' => $T['cast'], 'jmena' => $T['jmena'], 'role' => $T['role'],
+  return ['id' => $id, 'n' => $T['n'], 'd' => $T['d'], 'schvaleno' => false, 'udaje' => date('j. n. Y'), 'cast' => $T['cast'], 'jmena' => $T['jmena'], 'role' => $T['role'],
     'stitek' => $T['stitek'], 'src' => 'U.S. EIA, ECB, ČSÚ, Eurostat; sestaveno šablonou ' . date('j. n. Y'), 'radky' => $R]; }
 /* volá autopilot: poslední tři dny v měsíci připraví návrh, pokud díl ještě není */
 function mz_mesicne($ted = null) { global $MZ; $ted = $ted ?: time(); mz_import(); $id = date('Y-m', $ted);

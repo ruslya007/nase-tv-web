@@ -30,6 +30,7 @@ jobs:
       - run: node tools/test_souvislosti.js
       - run: node tools/test_silvestr.js
       - run: node tools/test_lista.js
+      - run: node tools/test_okno.js
       - run: php tools/test_trhy.php
       - run: php tools/test_magazin.php
       - run: php tools/test_schvaleni.php
