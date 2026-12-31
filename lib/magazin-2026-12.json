@@ -1,0 +1,323 @@
+{
+ "id": "2026-12",
+ "mesic": "prosinec 2026",
+ "n": "U okna: peníze a trendy",
+ "d": "Jednou za měsíc o trendech a penězích. Obecné informace, ne investiční poradenství.",
+ "schvaleno": true,
+ "cast": [
+  "tereza",
+  "ondrej"
+ ],
+ "jmena": [
+  "Tereza Lipová",
+  "Marek Oulický"
+ ],
+ "role": [
+  "virtuální moderátorka · AI",
+  "vymyšlený host · AI"
+ ],
+ "stitek": "MAGAZÍN · NENÍ TO INVESTIČNÍ PORADENSTVÍ",
+ "src": "ČNB, FXStreet, Financial Gurkha, Backtest, Marketsall; údaje k 29. 12. 2026",
+ "radky": [
+  {
+   "who": 0,
+   "text": "Dobrý den a vítejte U okna. Jednou za měsíc si tady povídáme o penězích a o tom, co se právě mění. Proti mně sedí Marek Oulický, vymyšlený host našeho pořadu.",
+   "karta": {
+    "n": "Než začneme",
+    "r": [
+     [
+      "Pořad",
+      "obecné informace"
+     ],
+     [
+      "Není to",
+      "investiční poradenství"
+     ],
+     [
+      "Údaje",
+      "k 29. 12. 2026"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Dobrý den. A hned na začátku poctivě. Neřeknu vám, který konkrétní cenný papír koupit. To záleží na vašich příjmech, dluzích, rezervě a na tom, kdy budete peníze potřebovat."
+  },
+  {
+   "who": 0,
+   "text": "Tak začneme rokem, který právě končí. Kdybyste ho měl popsat jednou větou?"
+  },
+  {
+   "who": 1,
+   "text": "Rok velkých otáček. Co se ještě na jaře zdálo jako jistota, na konci roku jistotou nebylo.",
+   "karta": {
+    "n": "Rok 2026 (do 29. 12.)",
+    "r": [
+     [
+      "Americké akcie S&P 500",
+      "asi +8 %"
+     ],
+     [
+      "Zlato",
+      "asi −18 %"
+     ],
+     [
+      "Bitcoin",
+      "asi −45 %"
+     ],
+     [
+      "Ropa Brent",
+      "asi +47 %"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 0,
+   "text": "Vezměme to po řadě. Akcie."
+  },
+  {
+   "who": 1,
+   "text": "Velký americký index je za rok zhruba o osm procent výš, počítáno v dolarech. Jenže cesta byla hrbolatá. Na začátku října byl na rekordu a do poloviny prosince potom spadl asi o dvanáct procent."
+  },
+  {
+   "who": 0,
+   "text": "Co za tím bylo?"
+  },
+  {
+   "who": 1,
+   "text": "Hlavně vystřízlivění kolem firem spojených s umělou inteligencí a vyšší americké úroky. Zajímavé je, že průměrná firma v indexu si vedla lépe než index jako celek. Táhli ji jiní než dřívější hvězdy."
+  },
+  {
+   "who": 0,
+   "text": "Zlato lidé berou jako přístav v bouři. Letos?"
+  },
+  {
+   "who": 1,
+   "text": "Letos ukázalo, že i přístav se houpe. V lednu bylo na rekordu, potom asi třetinu hodnoty z vrcholu ztratilo. Zlato nevyplácí žádný úrok, a když úroky rostou, drží se hůř."
+  },
+  {
+   "who": 0,
+   "text": "A bitcoin?"
+  },
+  {
+   "who": 1,
+   "text": "Ten ztratil skoro polovinu. Kdo do něj dal peníze, které potřeboval na nájem nebo na auto, měl velmi těžký rok."
+  },
+  {
+   "who": 0,
+   "text": "Pojďme domů. Co koruna, ceny a úroky?",
+   "karta": {
+    "n": "Česko",
+    "r": [
+     [
+      "Inflace (listopad)",
+      "2,4 % meziročně"
+     ],
+     [
+      "Repo sazba ČNB",
+      "4 %"
+     ],
+     [
+      "Prognóza inflace 2027",
+      "3,2 % (ČNB, podzim)"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Inflace byla v listopadu dvě celé čtyři desetiny procenta. Česká národní banka nechala v prosinci základní sazbu na čtyřech procentech."
+  },
+  {
+   "who": 0,
+   "text": "Takže klid?"
+  },
+  {
+   "who": 1,
+   "text": "Úplně ne. Podzimní prognóza centrální banky čeká pro příští rok v průměru asi tři celé dvě desetiny procenta. Peníze, které leží na účtu bez úroku, tím pádem ztrácejí."
+  },
+  {
+   "who": 0,
+   "text": "Jaké trendy budete v příštím roce sledovat?",
+   "karta": {
+    "n": "Na co se dívat v roce 2027",
+    "r": [
+     [
+      "1",
+      "ceny a úroky"
+     ],
+     [
+      "2",
+      "výnosy z umělé inteligence"
+     ],
+     [
+      "3",
+      "energie a ropa"
+     ],
+     [
+      "4",
+      "bezpečnost kryptoměn"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Čtyři. Zaprvé jestli se ceny na začátku roku znovu rozběhnou a co udělají banky s úroky. Zadruhé jestli obrovské výdaje na umělou inteligenci začnou opravdu vydělávat."
+  },
+  {
+   "who": 1,
+   "text": "Zatřetí energie, protože drahá ropa se časem promítne skoro do všeho. A začtvrté kryptoměny, kde se letos hodně mluvilo o budoucí bezpečnosti jejich šifrování."
+  },
+  {
+   "who": 0,
+   "text": "Teď to, na co diváci čekají. Kam s penězi?"
+  },
+  {
+   "who": 1,
+   "text": "Nejdřív dvě věci, které nejsou investice. Splatit drahé dluhy, třeba spotřebitelské úvěry a dluh na kartě. A mít rezervu aspoň na tři až šest měsíců výdajů.",
+   "karta": {
+    "n": "Nejdřív",
+    "r": [
+     [
+      "1. krok",
+      "splatit drahé dluhy"
+     ],
+     [
+      "2. krok",
+      "rezerva 3–6 měsíců"
+     ],
+     [
+      "Kde ji mít",
+      "účet s pojištěným vkladem"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 0,
+   "text": "Kde tu rezervu držet?"
+  },
+  {
+   "who": 1,
+   "text": "Na spořicím účtu nebo termínovaném vkladu u banky, kde se na ni vztahuje pojištění vkladů. To kryje do výše sto tisíc eur na člověka a banku. Úroky se liší, takže stojí za to porovnat."
+  },
+  {
+   "who": 0,
+   "text": "Dobře. Rezervu mám. Peníze budu potřebovat za dva roky, třeba na rekonstrukci."
+  },
+  {
+   "who": 1,
+   "text": "Pak bych riziko nehledal. Na dva roky se obvykle hodí termínovaný vklad nebo státní a podobně bezpečné dluhopisy. Akcie mohou spadnout právě ve chvíli, kdy potřebujete platit."
+  },
+  {
+   "who": 0,
+   "text": "A když mám před sebou pět let?"
+  },
+  {
+   "who": 1,
+   "text": "Tam dává smysl směs. Část bezpečná, část v akciích přes široce rozložený fond. Čím hůř byste snášel pokles, tím menší by akciová část měla být."
+  },
+  {
+   "who": 0,
+   "text": "Deset let a víc, třeba na důchod nebo pro děti?",
+   "karta": {
+    "n": "Podle doby, na kterou peníze odkládáte",
+    "r": [
+     [
+      "do 2 let",
+      "vklady, bezpečné dluhopisy"
+     ],
+     [
+      "3–7 let",
+      "směs dluhopisů a akcií"
+     ],
+     [
+      "10 let a víc",
+      "hlavně široké akciové fondy"
+     ],
+     [
+      "zlato, krypto",
+      "jen malá doplňková část"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Pak mají historicky smysl hlavně široce rozložené akciové fondy a pravidelné ukládání. Každý měsíc stejnou částku. Když je draho, koupíte méně, když je levno, koupíte víc."
+  },
+  {
+   "who": 0,
+   "text": "Proč zrovna široce rozložené?"
+  },
+  {
+   "who": 1,
+   "text": "Protože nikdo spolehlivě neví, která firma nebo obor vyhraje. Letošek to ukázal. Široký fond vsází na celek, ne na jednoho koně."
+  },
+  {
+   "who": 0,
+   "text": "Zlato a kryptoměny tedy ne?"
+  },
+  {
+   "who": 1,
+   "text": "Zlato může být malá pojistka, ne základ. U kryptoměn počítejte s tím, že můžete přijít o hodně, nebo o všechno. Dávejte tam jen to, co opravdu oželíte."
+  },
+  {
+   "who": 0,
+   "text": "Na co lidé nejčastěji zapomínají?",
+   "karta": {
+    "n": "Zkontrolujte si",
+    "r": [
+     [
+      "Poplatky",
+      "ročně i jednorázově"
+     ],
+     [
+      "Daně",
+      "podmínky osvobození"
+     ],
+     [
+      "Firmu",
+      "má povolení od ČNB?"
+     ],
+     [
+      "Slib jistého výnosu",
+      "varovný signál"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Na poplatky. Jedno procento ročně navíc vypadá jako drobnost, ale za dvacet let z něj jsou velké peníze. A na daně, protože záleží i na tom, jak dlouho investici držíte."
+  },
+  {
+   "who": 0,
+   "text": "A podvody?"
+  },
+  {
+   "who": 1,
+   "text": "Kdo slibuje vysoký a jistý výnos, spěchá na vás nebo chce přístup do vašeho počítače, tomu nevěřte. Firmu si ověřte v seznamech České národní banky."
+  },
+  {
+   "who": 0,
+   "text": "Otázka pro diváky. Jak dlouho vám vystačí rezerva, kdyby příští měsíc nepřišel žádný příjem? Zkuste si to teď spočítat.",
+   "pauza": 8
+  },
+  {
+   "who": 1,
+   "text": "Pokud je to méně než tři měsíce, máte první předsevzetí do nového roku."
+  },
+  {
+   "who": 0,
+   "text": "Děkuji za návštěvu. A vás zveme k oknu zase za měsíc. Připomínáme, že šlo o obecné informace, ne o doporučení pro vaši osobní situaci."
+  },
+  {
+   "who": 1,
+   "text": "Na viděnou a klidný nový rok."
+  }
+ ]
+}

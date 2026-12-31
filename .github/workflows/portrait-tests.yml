@@ -31,6 +31,7 @@ jobs:
       - run: node tools/test_silvestr.js
       - run: node tools/test_lista.js
       - run: php tools/test_trhy.php
+      - run: php tools/test_magazin.php
       - run: php tools/test_schvaleni.php
 
       - run: php tools/test_fronta.php

@@ -11,6 +11,7 @@ function done($a) { echo json_encode($a, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED
 $k = (string)($_GET['k'] ?? '');
 if (!hash_equals(vs_sig('cron', 'run'), $k)) done(['ok' => false, 'error' => 'Neplatný klíč.']);
 ignore_user_abort(true); @set_time_limit(60);
+require_once __DIR__ . '/../lib/magazin.php'; mz_mesicne();   /* konec měsíce: návrh magazínu ke schválení */
 $cfg = vs_config();
 if (empty($cfg['enabled']) && empty($_GET['force'])) done(['ok' => true, 'skip' => 'vypnuto']);
 if (empty($_GET['force']) && time() - (int)$cfg['last_run'] < max(1, (float)$cfg['every_h']) * 3600 - 120) done(['ok' => true, 'skip' => 'ještě není čas']);

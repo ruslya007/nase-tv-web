@@ -1,0 +1,108 @@
+{
+ "n": "U okna: peníze a trendy",
+ "d": "Jednou za měsíc o trendech a penězích. Obecné informace, ne investiční poradenství.",
+ "cast": [
+  "tereza",
+  "ondrej"
+ ],
+ "jmena": [
+  "Tereza Lipová",
+  "Marek Oulický"
+ ],
+ "role": [
+  "virtuální moderátorka · AI",
+  "vymyšlený host · AI"
+ ],
+ "stitek": "MAGAZÍN · NENÍ TO INVESTIČNÍ PORADENSTVÍ",
+ "uvod": [
+  {
+   "who": 0,
+   "text": "Dobrý den a vítejte U okna. Proti mně sedí Marek Oulický, vymyšlený host našeho pořadu. Projdeme čísla posledních týdnů."
+  },
+  {
+   "who": 1,
+   "text": "Dobrý den. Jako vždy: říkáme obecné informace, ne doporučení pro vaši osobní situaci."
+  },
+  {
+   "who": 0,
+   "text": "Co se tedy změnilo?"
+  }
+ ],
+ "rady": {
+  "inflace": {
+   "n": "Inflace",
+   "j": "%",
+   "veta": "Meziroční inflace",
+   "slovy": "procenta"
+  },
+  "eurczk": {
+   "n": "Kurz eura",
+   "j": "Kč",
+   "veta": "Cena eura v korunách",
+   "slovy": "koruny"
+  },
+  "usdczk": {
+   "n": "Kurz dolaru",
+   "j": "Kč",
+   "veta": "Cena dolaru v korunách",
+   "slovy": "koruny"
+  },
+  "benzin": {
+   "n": "Benzin",
+   "j": "Kč/l",
+   "veta": "Cena benzinu",
+   "slovy": "koruny za litr"
+  },
+  "nafta": {
+   "n": "Nafta",
+   "j": "Kč/l",
+   "veta": "Cena nafty",
+   "slovy": "koruny za litr"
+  },
+  "ropa": {
+   "n": "Ropa Brent",
+   "j": "USD",
+   "veta": "Cena ropy",
+   "slovy": "dolaru za barel"
+  }
+ },
+ "zaver": [
+  {
+   "who": 0,
+   "text": "A co si z toho má divák odnést pro své peníze?",
+   "karta": {
+    "n": "Podle doby, na kterou peníze odkládáte",
+    "r": [
+     [
+      "do 2 let",
+      "vklady, bezpečné dluhopisy"
+     ],
+     [
+      "3–7 let",
+      "směs dluhopisů a akcií"
+     ],
+     [
+      "10 let a víc",
+      "hlavně široké akciové fondy"
+     ],
+     [
+      "zlato, krypto",
+      "jen malá doplňková část"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 1,
+   "text": "Nejdřív splatit drahé dluhy a mít rezervu na tři až šest měsíců. Na krátkou dobu patří peníze do bezpečných vkladů nebo dluhopisů."
+  },
+  {
+   "who": 1,
+   "text": "Na deset let a víc dávají historicky smysl široce rozložené fondy a pravidelné ukládání. Hlídejte poplatky a nevěřte slibům jistého vysokého výnosu."
+  },
+  {
+   "who": 0,
+   "text": "Děkuji. A vás zveme k oknu zase za měsíc."
+  }
+ ]
+}
