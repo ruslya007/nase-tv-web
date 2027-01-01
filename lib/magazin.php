@@ -5,8 +5,8 @@ require_once __DIR__ . '/vstore.php';
 $MZ = __DIR__ . '/../data/magazin';
 if (!is_dir($MZ)) @mkdir($MZ, 0755, true);
 
-/* n-tá neděle měsíce v 19:00 pražského času; peníze mají první, kino druhou */
-const MZ_SERIE = ['penize' => 1, 'kino' => 2];
+/* n-tá neděle měsíce v 19:00 pražského času; peníze mají první, kino druhou, instituce třetí */
+const MZ_SERIE = ['penize' => 1, 'kino' => 2, 'inst' => 3];
 function mz_nedele($rok, $mes, $n = 1) { $d = new DateTime(sprintf('%04d-%02d-01 19:00', $rok, $mes), new DateTimeZone('Europe/Prague'));
   while ($d->format('w') !== '0') $d->modify('+1 day'); $d->modify('+' . ($n - 1) . ' week'); return $d->getTimestamp(); }
 function mz_termin($ted, $serie = 'penize') { $n = MZ_SERIE[$serie]; $d = (new DateTime('@' . $ted))->setTimezone(new DateTimeZone('Europe/Prague')); $t = mz_nedele((int)$d->format('Y'), (int)$d->format('n'), $n);

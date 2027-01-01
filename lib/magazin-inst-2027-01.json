@@ -1,0 +1,135 @@
+{
+ "id": "inst-2027-01",
+ "serie": "inst",
+ "n": "U okna: jak to funguje",
+ "d": "1. díl: Ústavní soud.",
+ "schvaleno": true,
+ "premiera": "2027-01-17",
+ "udaje": "2. 1. 2027",
+ "cast": [
+  "tereza",
+  "daniel"
+ ],
+ "jmena": [
+  "Tereza Lipová",
+  "Filip Jasan"
+ ],
+ "role": [
+  "virtuální moderátorka · AI",
+  "vymyšlený host · AI"
+ ],
+ "stitek": "VZDĚLÁVÁNÍ",
+ "src": "Ústava ČR, zákon o Ústavním soudu, usoud.cz, portal.gov.cz",
+ "radky": [
+  {
+   "who": 0,
+   "text": "Dobrý večer, tady je U okna. Dnes začínáme novou řadu o institucích. Proti mně sedí Filip Jasan, vymyšlený host."
+  },
+  {
+   "who": 1,
+   "text": "Dobrý večer. Začneme soudem, který sídlí v Brně."
+  },
+  {
+   "who": 0,
+   "text": "K čemu Ústavní soud je?"
+  },
+  {
+   "who": 1,
+   "text": "Hlídá, aby zákony i rozhodnutí úřadů a soudů byly v souladu s ústavou."
+  },
+  {
+   "who": 0,
+   "text": "Kdo v něm rozhoduje?"
+  },
+  {
+   "who": 1,
+   "text": "Patnáct soudců. Jmenuje je prezident se souhlasem Senátu, na deset let.",
+   "karta": {
+    "n": "Ústavní soud",
+    "r": [
+     [
+      "Sídlo",
+      "Brno"
+     ],
+     [
+      "Soudců",
+      "15"
+     ],
+     [
+      "Funkční období",
+      "10 let"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 0,
+   "text": "Může být někdo jmenován znovu?"
+  },
+  {
+   "who": 1,
+   "text": "Ano, může."
+  },
+  {
+   "who": 0,
+   "text": "Proč na tom tolik záleží?"
+  },
+  {
+   "who": 1,
+   "text": "I většina má své meze. Soud může zrušit zákon, který odporuje ústavě."
+  },
+  {
+   "who": 0,
+   "text": "Může se na něj obrátit každý?"
+  },
+  {
+   "who": 1,
+   "text": "Ústavní stížnost může podat člověk, do jehož základních práv zasáhl úřad nebo soud."
+  },
+  {
+   "who": 0,
+   "text": "Takže je to další odvolání?"
+  },
+  {
+   "who": 1,
+   "text": "Není. Posuzuje ochranu ústavních práv, ne každou chybu v rozsudku."
+  },
+  {
+   "who": 0,
+   "text": "Na co si dát pozor?"
+  },
+  {
+   "who": 1,
+   "text": "Nejdřív je potřeba využít opravné prostředky. Potom máte dva měsíce a musí vás zastupovat advokát.",
+   "karta": {
+    "n": "Ústavní stížnost",
+    "r": [
+     [
+      "Nejdřív",
+      "opravné prostředky"
+     ],
+     [
+      "Lhůta",
+      "2 měsíce"
+     ],
+     [
+      "Zastoupení",
+      "advokát"
+     ]
+    ]
+   }
+  },
+  {
+   "who": 0,
+   "text": "Kde si rozhodnutí přečtu?"
+  },
+  {
+   "who": 1,
+   "text": "Ve veřejné databázi NALUS."
+  },
+  {
+   "who": 0,
+   "text": "Děkuji. Příště se podíváme na Senát."
+  }
+ ]
+}
